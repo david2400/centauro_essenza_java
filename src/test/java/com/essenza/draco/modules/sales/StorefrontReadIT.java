@@ -38,7 +38,7 @@ class StorefrontReadIT {
         assertThat(url).matches("jdbc:.*_test(\\?.*)?");
         jdbc = new NamedParameterJdbcTemplate(new DriverManagerDataSource(url, System.getenv("MARKETPLACE_IT_DB_USER"),
                 System.getenv().getOrDefault("MARKETPLACE_IT_DB_PASSWORD", "")));
-        for (String t : List.of("storefront_shipping_rates", "storefront_access", "payments", "product_orders", "payment_types", "mp_offers", "mp_sellers",
+        for (String t : List.of("product_reviews", "storefront_shipping_rates", "storefront_access", "payments", "product_orders", "payment_types", "mp_offers", "mp_sellers",
                 "stock_items", "warehouses", "product_images", "product_skus", "products", "categories", "brands")) {
             sql("DROP TABLE IF EXISTS " + t);
         }
@@ -84,6 +84,9 @@ class StorefrontReadIT {
                   amount DECIMAL(15,2) NOT NULL, free_from DECIMAL(15,2), min_days INT, max_days INT, active TINYINT(1) NOT NULL DEFAULT 1,
                   updated_by VARCHAR(64), updated_by_name VARCHAR(120), updated_at DATETIME(6) NOT NULL,
                   UNIQUE KEY uk_storefront_shipping_rates_place (company_id, state_key, city_key))""");
+        sql("""
+                CREATE TABLE product_reviews (id BIGINT AUTO_INCREMENT PRIMARY KEY, id_product BIGINT, rating INT,
+                  is_approved TINYINT(1), deleted TINYINT(1) DEFAULT 0)""");
         store = new StorefrontJdbcAdapter(jdbc);
 
         sql("INSERT INTO categories VALUES (1, 'Ropa', 'ropa', 0), (2, 'Hogar', 'hogar', 0)");
@@ -123,6 +126,48 @@ class StorefrontReadIT {
         sql("""
                 INSERT INTO payment_types VALUES (5, 'Wompi', 'WOMPI', 'GATEWAY', 1, 60, 0), (6, 'Efectivo', NULL, 'CASH', 1, 10, 0),
                   (7, 'Mercado Pago', 'MERCADO_PAGO', 'GATEWAY', 0, 70, 0)""");
+        // Camisa: 5 y 4 (promedio 4,5). Mesa: 3 aprobada y una de 1 sin aprobar (promedio 3).
+        sql("INSERT INTO product_reviews (id_product, rating, is_approved, deleted) VALUES (10, 5, 1, 0), (10, 4, 1, 0), (20, 3, 1, 0),"
+                + " (20, 1, 0, 0), (20, 1, 1, 1)");
+    }
+
+    static StorefrontReadStore.SearchFilter marketplace(boolean deals, String condition, Integer minRating) {
+        return new StorefrontReadStore.SearchFilter(null, null, null, null, null, null, deals, condition, minRating);
+    }
+
+    @Test
+    void filtersByDealsConditionAndRatingAndSortsByDiscount() {
+        // Camisa: desde 99.000 (oferta) y antes 150.000 → en oferta. Mesa: sin precio antes.
+        assertThat(store.search(COMPANY, "COP", marketplace(true, null, null), "NEWEST", 0, 10).ids()).containsExactly(10L);
+        assertThat(store.search(COMPANY, "COP", marketplace(false, null, null), "DISCOUNT", 0, 10).ids()).containsExactly(10L, 20L);
+        // Lo propio de la tienda cuenta como nuevo; la mesa solo tiene una oferta usada.
+        assertThat(store.search(COMPANY, "COP", marketplace(false, "NEW", null), "NAME", 0, 10).ids()).containsExactly(10L);
+        assertThat(store.search(COMPANY, "COP", marketplace(false, "USED", null), "NAME", 0, 10).ids()).containsExactly(20L);
+        assertThat(store.search(COMPANY, "COP", marketplace(false, "REFURBISHED", null), "NAME", 0, 10).ids()).isEmpty();
+        // Solo reseñas aprobadas y no borradas.
+        assertThat(store.search(COMPANY, "COP", marketplace(false, null, 4), "NAME", 0, 10).ids()).containsExactly(10L);
+        assertThat(store.search(COMPANY, "COP", marketplace(false, null, 3), "NAME", 0, 10).ids()).containsExactly(10L, 20L);
+        assertThat(store.search(COMPANY, "COP", marketplace(true, "USED", null), "NAME", 0, 10).total()).isZero();
+    }
+
+    @Test
+    void facetsCountEachGroupWithoutItsOwnFilter() {
+        var all = store.facets(COMPANY, "COP", marketplace(false, null, null));
+        assertThat(all.categories()).extracting(c -> c.name() + ":" + c.products()).containsExactly("Hogar:1", "Ropa:1");
+        assertThat(all.brands()).extracting(b -> b.name() + ":" + b.products()).containsExactly("Andes:2");
+        assertThat(all.deals()).isEqualTo(1);
+        assertThat(all.conditions()).containsEntry("NEW", 1L).containsEntry("USED", 1L).containsEntry("REFURBISHED", 0L);
+        assertThat(all.rating4()).isEqualTo(1);
+        assertThat(all.rating3()).isEqualTo(2);
+
+        // Con "usado" elegido: las condiciones se cuentan sin ese filtro; lo demás, dentro de los usados.
+        var used = store.facets(COMPANY, "COP", marketplace(false, "USED", null));
+        assertThat(used.conditions()).containsEntry("NEW", 1L).containsEntry("USED", 1L);
+        assertThat(used.deals()).isZero();
+        assertThat(used.brands()).extracting(b -> b.name() + ":" + b.products()).containsExactly("Andes:1");
+        assertThat(used.categories()).extracting(c -> c.name() + ":" + c.products()).containsExactly("Hogar:1");
+        assertThat(used.rating4()).isZero();
+        assertThat(used.rating3()).isEqualTo(1);
     }
 
     @Test

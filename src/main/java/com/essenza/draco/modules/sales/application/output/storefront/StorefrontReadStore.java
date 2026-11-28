@@ -20,12 +20,43 @@ public interface StorefrontReadStore {
      * Filtros del catálogo. {@code like}: patrón ya escapado; {@code minPrice}/{@code maxPrice} se comparan con el
      * "desde" del producto (el menor precio entre la tienda, si tiene unidades, y las ofertas activas).
      */
-    record SearchFilter(String like, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId) {
+    record SearchFilter(String like, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId,
+                        boolean deals, String condition, Integer minRating) {
 
         public SearchFilter(String like, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice) {
             this(like, categoryId, brandId, minPrice, maxPrice, null);
         }
+
+        public SearchFilter(String like, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId) {
+            this(like, categoryId, brandId, minPrice, maxPrice, sellerId, false, null, null);
+        }
+
+        /** Mismo filtro sin una dimensión (para contar las opciones de esa dimensión dentro de los demás filtros). */
+        public SearchFilter without(Facet facet) {
+            return switch (facet) {
+                case CATEGORY -> new SearchFilter(like, null, brandId, minPrice, maxPrice, sellerId, deals, condition, minRating);
+                case BRAND -> new SearchFilter(like, categoryId, null, minPrice, maxPrice, sellerId, deals, condition, minRating);
+                case DEALS -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, false, condition, minRating);
+                case CONDITION -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, null, minRating);
+                case RATING -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, condition, null);
+            };
+        }
     }
+
+    enum Facet { CATEGORY, BRAND, DEALS, CONDITION, RATING }
+
+    record FacetCount(long id, String name, long products) {
+    }
+
+    /**
+     * Cuántos productos hay por opción de filtro dentro de la búsqueda actual. Cada dimensión se cuenta con los demás
+     * filtros aplicados pero sin el suyo (así se ve cuántos habría al cambiar esa opción).
+     */
+    record Facets(List<FacetCount> categories, List<FacetCount> brands, long deals, Map<String, Long> conditions, long rating4,
+                  long rating3) {
+    }
+
+    Facets facets(long companyId, String currency, SearchFilter filter);
 
     /** {@code sort}: NEWEST, NAME, PRICE_ASC o PRICE_DESC. */
     ProductPage search(long companyId, String currency, SearchFilter filter, String sort, int offset, int limit);
@@ -127,6 +158,14 @@ public interface StorefrontReadStore {
     }
 
     Map<Long, DeliveryRow> deliveries(Collection<Long> orderIds);
+
+    /** Primera vez que cada orden llegó a cada estado (de order_events). Solo estado y fecha: nunca notas ni actores. */
+    record StateRow(long orderId, String state, java.time.Instant at) {
+    }
+
+    default Map<Long, List<StateRow>> timelines(Collection<Long> orderIds) {
+        return Map.of();
+    }
 
     record SkuRef(long skuId, long productId, Long categoryId, BigDecimal price) {
     }

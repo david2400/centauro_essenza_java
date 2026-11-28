@@ -113,6 +113,45 @@ class StorefrontServiceTest {
     }
 
     @Test
+    void marketplaceFiltersAreNormalizedAndValidated() {
+        when(read.search(anyLong(), any(), any(StorefrontReadStore.SearchFilter.class), any(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyInt())).thenReturn(new StorefrontReadStore.ProductPage(List.of(), 0));
+        store.search(new StorefrontService.CatalogQuery(null, null, null, null, null, null, true, " used ", 4), "discount", 0, 24);
+        ArgumentCaptor<StorefrontReadStore.SearchFilter> filter = ArgumentCaptor.forClass(StorefrontReadStore.SearchFilter.class);
+        verify(read).search(eq(7L), eq("COP"), filter.capture(), eq("DISCOUNT"), eq(0), eq(24));
+        assertThat(filter.getValue().deals()).isTrue();
+        assertThat(filter.getValue().condition()).isEqualTo("USED");
+        assertThat(filter.getValue().minRating()).isEqualTo(4);
+
+        assertThatThrownBy(() -> store.search(new StorefrontService.CatalogQuery(null, null, null, null, null, null, false, "ROTO", null),
+                null, 0, 24)).isInstanceOf(OrderRuleViolation.class).hasMessageContaining("Condición");
+        assertThatThrownBy(() -> store.search(new StorefrontService.CatalogQuery(null, null, null, null, null, null, false, null, 6),
+                null, 0, 24)).isInstanceOf(OrderRuleViolation.class).hasMessageContaining("calificación");
+        assertThatThrownBy(() -> store.facets(new StorefrontService.CatalogQuery(null, null, null, new BigDecimal("9"), new BigDecimal("1"),
+                null, false, null, null))).hasMessageContaining("mínimo");
+    }
+
+    @Test
+    void facetsHideEmptyOptionsAndKeepOrder() {
+        Map<String, Long> conditions = new java.util.LinkedHashMap<>();
+        conditions.put("NEW", 4L);
+        conditions.put("USED", 1L);
+        conditions.put("REFURBISHED", 0L);
+        when(read.facets(eq(7L), eq("COP"), any(StorefrontReadStore.SearchFilter.class))).thenReturn(new StorefrontReadStore.Facets(
+                List.of(new StorefrontReadStore.FacetCount(2, "Hogar", 3)), List.of(new StorefrontReadStore.FacetCount(1, "Andes", 5)), 2,
+                conditions, 0, 2));
+        var facets = store.facets(new StorefrontService.CatalogQuery("lino", null, null, null, null, null, false, null, null));
+        assertThat(facets.categories()).extracting(o -> o.value() + ":" + o.label() + ":" + o.products()).containsExactly("2:Hogar:3");
+        assertThat(facets.brands()).extracting(o -> o.value() + ":" + o.products()).containsExactly("1:5");
+        assertThat(facets.deals()).isEqualTo(2);
+        assertThat(facets.conditions()).extracting(o -> o.value() + ":" + o.label()).containsExactly("NEW:Nuevo", "USED:Usado");
+        assertThat(facets.ratings()).extracting(o -> o.value() + ":" + o.products()).containsExactly("3:2");
+        ArgumentCaptor<StorefrontReadStore.SearchFilter> filter = ArgumentCaptor.forClass(StorefrontReadStore.SearchFilter.class);
+        verify(read).facets(eq(7L), eq("COP"), filter.capture());
+        assertThat(filter.getValue().like()).isEqualTo(StorefrontRules.likePattern("lino"));
+    }
+
+    @Test
     void sellerPageOnlyForApprovedSellersAndWithoutPrivateData() {
         when(read.seller(7L, "COP", 9L)).thenReturn(java.util.Optional.of(new StorefrontReadStore.SellerRow(9L, "Moda Andina", "Medellín",
                 "Ropa de lino", "http://inseguro.co", java.time.LocalDateTime.parse("2025-03-10T12:00:00"), 4)));
@@ -481,5 +520,18 @@ class StorefrontServiceTest {
         verify(purchases).create(created.capture());
         assertThat(created.getValue().details().discount().type()).isEqualTo("COUPON");
         assertThat(created.getValue().details().discount().couponCode()).isEqualTo("VERANO");
+    }
+
+    @Test
+    void timelineShowsOnlyPublicStatesInOrderWithoutInternalDetails() {
+        java.time.Instant t0 = java.time.Instant.parse("2026-11-01T15:00:00Z");
+        var rows = java.util.List.of(
+                new com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.StateRow(7, "SHIPPED", t0.plusSeconds(7200)),
+                new com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.StateRow(7, "PROCESSING", t0.plusSeconds(60)),
+                new com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.StateRow(7, "PAID", t0));
+        var steps = com.essenza.draco.modules.sales.application.services.storefront.StorefrontService.timeline(rows);
+        assertThat(steps).extracting(s -> s.state()).containsExactly("PAID", "SHIPPED");
+        assertThat(steps.get(1).at()).isEqualTo(t0.plusSeconds(7200));
+        assertThat(com.essenza.draco.modules.sales.application.services.storefront.StorefrontService.timeline(null)).isEmpty();
     }
 }

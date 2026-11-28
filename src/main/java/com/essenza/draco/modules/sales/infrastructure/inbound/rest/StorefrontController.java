@@ -27,6 +27,7 @@ import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponQuoteDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponRequest;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.FacetsDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PayRequest;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto;
@@ -90,7 +91,8 @@ public class StorefrontController {
     }
 
     @Operation(summary = "Products", description = "Productos a la venta. q: texto; category, brand y seller: id; min_price y "
-            + "max_price: sobre el precio desde; sort: NEWEST, NAME, PRICE_ASC o PRICE_DESC.")
+            + "max_price: sobre el precio desde; deals=true: solo con precio rebajado; condition: NEW, USED o REFURBISHED; "
+            + "min_rating: 1 a 5; sort: NEWEST, NAME, PRICE_ASC, PRICE_DESC o DISCOUNT (mayor descuento).")
     @GetMapping("/products")
     public ResponseEntity<PageDto<ProductCardDto>> products(@RequestParam(value = "q", required = false) String q,
                                                             @RequestParam(value = "category", required = false) Long category,
@@ -98,10 +100,30 @@ public class StorefrontController {
                                                             @RequestParam(value = "seller", required = false) Long seller,
                                                             @RequestParam(value = "min_price", required = false) BigDecimal minPrice,
                                                             @RequestParam(value = "max_price", required = false) BigDecimal maxPrice,
+                                                            @RequestParam(value = "deals", required = false) Boolean deals,
+                                                            @RequestParam(value = "condition", required = false) String condition,
+                                                            @RequestParam(value = "min_rating", required = false) Integer minRating,
                                                             @RequestParam(value = "sort", required = false) String sort,
                                                             @RequestParam(value = "page", required = false) Integer page,
                                                             @RequestParam(value = "size", required = false) Integer size) {
-        return cached(store.search(q, category, brand, minPrice, maxPrice, seller, sort, page, size));
+        return cached(store.search(new StorefrontService.CatalogQuery(q, category, brand, minPrice, maxPrice, seller,
+                Boolean.TRUE.equals(deals), condition, minRating), sort, page, size));
+    }
+
+    @Operation(summary = "Product facets", description = "Cuántos productos hay por categoría, marca, oferta, condición y "
+            + "calificación para la búsqueda actual (mismos parámetros que /products). Cada grupo se cuenta sin su propio filtro.")
+    @GetMapping("/products/facets")
+    public ResponseEntity<FacetsDto> facets(@RequestParam(value = "q", required = false) String q,
+                                            @RequestParam(value = "category", required = false) Long category,
+                                            @RequestParam(value = "brand", required = false) Long brand,
+                                            @RequestParam(value = "seller", required = false) Long seller,
+                                            @RequestParam(value = "min_price", required = false) BigDecimal minPrice,
+                                            @RequestParam(value = "max_price", required = false) BigDecimal maxPrice,
+                                            @RequestParam(value = "deals", required = false) Boolean deals,
+                                            @RequestParam(value = "condition", required = false) String condition,
+                                            @RequestParam(value = "min_rating", required = false) Integer minRating) {
+        return cached(store.facets(new StorefrontService.CatalogQuery(q, category, brand, minPrice, maxPrice, seller,
+                Boolean.TRUE.equals(deals), condition, minRating)));
     }
 
     @Operation(summary = "Product cards", description = "Tarjetas de los productos indicados (ids separados por coma, máximo 60), en "

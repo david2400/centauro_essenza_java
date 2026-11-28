@@ -101,6 +101,19 @@ public final class StorefrontDtos {
     public record QuickAddDto(long skuId, Long offerId, String sellerName, BigDecimal price, int available, String skuName) {
     }
 
+    /** Opción de un filtro con cuántos productos tendría la búsqueda actual al elegirla. */
+    public record FacetOptionDto(String value, String label, long products) {
+    }
+
+    /**
+     * Conteos de los filtros del catálogo para la búsqueda actual. Cada grupo se cuenta con los demás filtros aplicados
+     * pero sin el suyo. {@code conditions}: NEW, USED, REFURBISHED (solo las que tienen productos). {@code ratings}: 4 y 3
+     * (cuatro o más estrellas, tres o más).
+     */
+    public record FacetsDto(List<FacetOptionDto> categories, List<FacetOptionDto> brands, long deals, List<FacetOptionDto> conditions,
+                            List<FacetOptionDto> ratings) {
+    }
+
     public record PageDto<T>(List<T> items, int page, int size, long total) {
     }
 
@@ -185,8 +198,18 @@ public final class StorefrontDtos {
                                   String pickupHours) {
     }
 
+    /** Un paso del seguimiento: estado de la orden y cuándo llegó a él. */
+    public record StepViewDto(String state, Instant at) {
+    }
+
+    /** {@code timeline}: estados por los que pasó el subpedido, en orden (sin notas internas ni quién lo cambió). */
     public record SubOrderViewDto(String orderNumber, String sellerName, boolean store, String state, BigDecimal total,
-                                  List<LineViewDto> lines, DeliveryViewDto delivery) {
+                                  List<LineViewDto> lines, DeliveryViewDto delivery, List<StepViewDto> timeline) {
+
+        public SubOrderViewDto(String orderNumber, String sellerName, boolean store, String state, BigDecimal total,
+                               List<LineViewDto> lines, DeliveryViewDto delivery) {
+            this(orderNumber, sellerName, store, state, total, lines, delivery, List.of());
+        }
     }
 
     /** {@code checkoutUrl}: link de pago vigente; {@code canPay}: hay saldo y se puede generar uno nuevo. */

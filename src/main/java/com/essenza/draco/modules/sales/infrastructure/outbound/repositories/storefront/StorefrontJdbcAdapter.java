@@ -61,20 +61,44 @@ public class StorefrontJdbcAdapter implements StorefrontReadStore, StorefrontAcc
         this.jdbc = marketplaceJdbc;
     }
 
-    @Override
-    public ProductPage search(long companyId, String currency, SearchFilter filter, String sort, int offset, int limit) {
-        MapSqlParameterSource p = new MapSqlParameterSource("company", companyId).addValue("currency", currency);
+    /**
+     * Mayor "precio antes" entre los SKU vendibles del producto; hay oferta cuando supera al "desde" (igual que el
+     * precio tachado de la tarjeta).
+     */
+    static final String COMPARE_PRICE = "(SELECT MAX(s.compare_at_price) FROM product_skus s WHERE s.product_id = p.id_product AND "
+            + SELLABLE_SKU + ")";
+    static final String DEAL = COMPARE_PRICE + " > " + FROM_PRICE;
+    /** Fracción de descuento (0 a 1) para ordenar por "mayor descuento"; -1 sin oferta. */
+    static final String DISCOUNT = "COALESCE((" + COMPARE_PRICE + " - " + FROM_PRICE + ") / NULLIF(" + COMPARE_PRICE + ", 0), -1)";
+    /** Promedio de reseñas aprobadas (las mismas que muestra la tarjeta). */
+    static final String RATING = "(SELECT AVG(r.rating) FROM product_reviews r WHERE r.id_product = p.id_product"
+            + " AND r.deleted = 0 AND r.is_approved = 1)";
+    /** Lo que vende la tienda con sus unidades propias es nuevo; las ofertas declaran su condición. */
+    static final List<String> CONDITIONS = List.of("NEW", "USED", "REFURBISHED");
+
+    /** Productos con algo a la venta en la condición :{param}. */
+    static String conditionExists(String param) {
+        String offer = "EXISTS (SELECT 1 FROM mp_offers o JOIN mp_sellers m ON m.id = o.seller_id"
+                + " WHERE o.sku_id = s.id_sku AND o.company_id = :company AND o.status = 'ACTIVE' AND o.available_quantity > 0"
+                + " AND o.currency = :currency AND m.company_id = :company AND m.kind = 'EXTERNAL' AND m.status = 'APPROVED'"
+                + " AND o.item_condition = :" + param + ")";
+        String own = "(:" + param + " = 'NEW' AND " + OWN_AVAILABLE + " > 0)";
+        return "EXISTS (SELECT 1 FROM product_skus s WHERE s.product_id = p.id_product AND s.deleted = 0 AND s.active = 1"
+                + " AND (" + own + " OR " + offer + "))";
+    }
+
+    /** WHERE de la búsqueda pública con sus parámetros (empresa y moneda incluidas). */
+    private static StringBuilder where(SearchFilter filter, MapSqlParameterSource p) {
         StringBuilder where = new StringBuilder(" WHERE ").append(VISIBLE_PRODUCT);
         String like = filter.like();
-        Long categoryId = filter.categoryId();
         if (like != null) {
             where.append(" AND (p.name LIKE :like OR p.description LIKE :like OR EXISTS (SELECT 1 FROM product_skus x"
                     + " WHERE x.product_id = p.id_product AND x.deleted = 0 AND (x.code LIKE :like OR x.name LIKE :like)))");
             p.addValue("like", like);
         }
-        if (categoryId != null) {
+        if (filter.categoryId() != null) {
             where.append(" AND p.category_id = :category");
-            p.addValue("category", categoryId);
+            p.addValue("category", filter.categoryId());
         }
         if (filter.brandId() != null) {
             where.append(" AND p.brand_id = :brand");
@@ -92,17 +116,87 @@ public class StorefrontJdbcAdapter implements StorefrontReadStore, StorefrontAcc
             where.append(" AND ").append(FROM_PRICE).append(" <= :maxPrice");
             p.addValue("maxPrice", filter.maxPrice());
         }
+        if (filter.deals()) {
+            where.append(" AND ").append(DEAL);
+        }
+        if (filter.condition() != null) {
+            where.append(" AND ").append(conditionExists("condition"));
+            p.addValue("condition", filter.condition());
+        }
+        if (filter.minRating() != null) {
+            where.append(" AND ").append(RATING).append(" >= :minRating");
+            p.addValue("minRating", filter.minRating());
+        }
+        return where;
+    }
+
+    private static MapSqlParameterSource params(long companyId, String currency) {
+        return new MapSqlParameterSource("company", companyId).addValue("currency", currency);
+    }
+
+    @Override
+    public ProductPage search(long companyId, String currency, SearchFilter filter, String sort, int offset, int limit) {
+        MapSqlParameterSource p = params(companyId, currency);
+        StringBuilder where = where(filter, p);
         Long total = jdbc.queryForObject("SELECT COUNT(*) FROM products p" + where, p, Long.class);
         String order = switch (sort == null ? "NEWEST" : sort) {
             case "NAME" -> " ORDER BY p.name, p.id_product";
             case "PRICE_ASC" -> " ORDER BY " + FROM_PRICE + ", p.id_product DESC";
             case "PRICE_DESC" -> " ORDER BY " + FROM_PRICE + " DESC, p.id_product DESC";
+            case "DISCOUNT" -> " ORDER BY " + DISCOUNT + " DESC, p.id_product DESC";
             default -> " ORDER BY p.id_product DESC";
         };
         p.addValue("limit", limit).addValue("offset", offset);
         List<Long> ids = jdbc.queryForList("SELECT p.id_product FROM products p" + where + order + " LIMIT :limit OFFSET :offset", p,
                 Long.class);
         return new ProductPage(ids, total == null ? 0 : total);
+    }
+
+    /** Tope de opciones por grupo (las de más productos primero). */
+    static final int MAX_FACET_OPTIONS = 30;
+
+    @Override
+    public Facets facets(long companyId, String currency, SearchFilter filter) {
+        MapSqlParameterSource pc = params(companyId, currency);
+        List<FacetCount> categories = jdbc.query("SELECT c.id_category, c.name, COUNT(*) FROM products p"
+                        + " JOIN categories c ON c.id_category = p.category_id AND c.deleted = 0" + where(filter.without(Facet.CATEGORY), pc)
+                        + " GROUP BY c.id_category, c.name ORDER BY COUNT(*) DESC, c.name LIMIT " + MAX_FACET_OPTIONS, pc,
+                (rs, i) -> new FacetCount(rs.getLong(1), rs.getString(2), rs.getLong(3)));
+
+        MapSqlParameterSource pb = params(companyId, currency);
+        List<FacetCount> brands = jdbc.query("SELECT b.id_brand, b.name, COUNT(*) FROM products p"
+                        + " JOIN brands b ON b.id_brand = p.brand_id" + where(filter.without(Facet.BRAND), pb)
+                        + " GROUP BY b.id_brand, b.name ORDER BY COUNT(*) DESC, b.name LIMIT " + MAX_FACET_OPTIONS, pb,
+                (rs, i) -> new FacetCount(rs.getLong(1), rs.getString(2), rs.getLong(3)));
+
+        MapSqlParameterSource pd = params(companyId, currency);
+        Long deals = jdbc.queryForObject("SELECT COUNT(*) FROM products p" + where(filter.without(Facet.DEALS), pd) + " AND " + DEAL, pd,
+                Long.class);
+
+        MapSqlParameterSource pk = params(companyId, currency);
+        StringBuilder sums = new StringBuilder("SELECT ");
+        for (int i = 0; i < CONDITIONS.size(); i++) {
+            String param = "cond" + i;
+            pk.addValue(param, CONDITIONS.get(i));
+            sums.append(i == 0 ? "" : ", ").append("COALESCE(SUM(CASE WHEN ").append(conditionExists(param)).append(" THEN 1 ELSE 0 END), 0)");
+        }
+        StringBuilder conditionWhere = where(filter.without(Facet.CONDITION), pk);
+        Map<String, Long> conditions = new LinkedHashMap<>();
+        jdbc.query(sums + " FROM products p" + conditionWhere, pk, rs -> {
+            for (int i = 0; i < CONDITIONS.size(); i++) {
+                conditions.put(CONDITIONS.get(i), rs.getLong(i + 1));
+            }
+        });
+
+        MapSqlParameterSource pr = params(companyId, currency);
+        long[] ratings = new long[2];
+        jdbc.query("SELECT COALESCE(SUM(CASE WHEN " + RATING + " >= 4 THEN 1 ELSE 0 END), 0),"
+                + " COALESCE(SUM(CASE WHEN " + RATING + " >= 3 THEN 1 ELSE 0 END), 0) FROM products p"
+                + where(filter.without(Facet.RATING), pr), pr, rs -> {
+                    ratings[0] = rs.getLong(1);
+                    ratings[1] = rs.getLong(2);
+                });
+        return new Facets(categories, brands, deals == null ? 0 : deals, conditions, ratings[0], ratings[1]);
     }
 
     @Override
@@ -275,6 +369,27 @@ public class StorefrontJdbcAdapter implements StorefrontReadStore, StorefrontAcc
                             pickup ? blankToNull(rs.getString("store_name")) : null,
                             pickup ? blankToNull(rs.getString("store_address")) : null,
                             pickup ? blankToNull(rs.getString("opening_hours")) : null));
+                });
+        return result;
+    }
+
+    @Override
+    public Map<Long, List<StateRow>> timelines(Collection<Long> orderIds) {
+        Map<Long, List<StateRow>> result = new LinkedHashMap<>();
+        if (orderIds.isEmpty()) {
+            return result;
+        }
+        // created_at se guarda en UTC (OrderEventLogAdapter).
+        jdbc.query("SELECT order_id, to_state, MIN(created_at) AS reached_at FROM order_events"
+                        + " WHERE order_id IN (:ids) AND to_state IS NOT NULL"
+                        + " GROUP BY order_id, to_state ORDER BY order_id, reached_at",
+                new MapSqlParameterSource("ids", orderIds),
+                rs -> {
+                    LocalDateTime at = rs.getObject("reached_at", LocalDateTime.class);
+                    if (at != null) {
+                        result.computeIfAbsent(rs.getLong("order_id"), k -> new ArrayList<>())
+                                .add(new StateRow(rs.getLong("order_id"), rs.getString("to_state"), at.toInstant(ZoneOffset.UTC)));
+                    }
                 });
         return result;
     }

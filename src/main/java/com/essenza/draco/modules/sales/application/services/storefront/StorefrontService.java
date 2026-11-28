@@ -33,8 +33,11 @@ import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponQuoteDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponRequest;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.DeliveryViewDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.FacetOptionDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.FacetsDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.LineViewDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OptionDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.StepViewDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PaymentOptionDto;
@@ -105,7 +108,7 @@ public class StorefrontService {
     static final int MAX_PAGE = 48;
     /** Vigencia de los cupones: la misma zona que las órdenes del panel. */
     static final ZoneId ZONE = ZoneId.of("America/Bogota");
-    static final Set<String> SORTS = Set.of("NEWEST", "NAME", "PRICE_ASC", "PRICE_DESC");
+    static final Set<String> SORTS = Set.of("NEWEST", "NAME", "PRICE_ASC", "PRICE_DESC", "DISCOUNT");
 
     private final StorefrontReadStore read;
     private final StorefrontAccessStore access;
@@ -253,22 +256,72 @@ public class StorefrontService {
     /** Igual, y además {@code sellerId}: solo productos con ofertas a la venta de ese vendedor. */
     public PageDto<ProductCardDto> search(String q, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice,
                                           Long sellerId, String sort, Integer page, Integer size) {
+        return search(new CatalogQuery(q, categoryId, brandId, minPrice, maxPrice, sellerId, false, null, null), sort, page, size);
+    }
+
+    /**
+     * Filtros del catálogo tal como llegan de la tienda. {@code deals}: solo con precio rebajado; {@code condition}: NEW,
+     * USED o REFURBISHED; {@code minRating}: 1 a 5 (promedio de reseñas aprobadas).
+     */
+    public record CatalogQuery(String q, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId,
+                               boolean deals, String condition, Integer minRating) {
+    }
+
+    /** Catálogo con todos los filtros (incluidos ofertas, condición y calificación). */
+    public PageDto<ProductCardDto> search(CatalogQuery query, String sort, Integer page, Integer size) {
         long company = company();
-        if ((minPrice != null && minPrice.signum() < 0) || (maxPrice != null && maxPrice.signum() < 0)) {
-            throw new OrderRuleViolation("El precio no puede ser negativo.");
-        }
-        if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
-            throw new OrderRuleViolation("El precio mínimo no puede ser mayor que el máximo.");
-        }
+        StorefrontReadStore.SearchFilter filter = filter(query);
         int p = page == null || page < 0 ? 0 : Math.min(page, 1000);
         int s = size == null || size <= 0 ? 24 : Math.min(size, MAX_PAGE);
         String order = sort == null ? "NEWEST" : sort.trim().toUpperCase(Locale.ROOT);
         if (!SORTS.contains(order)) {
             throw new OrderRuleViolation("Orden no válido: " + sort + ".");
         }
-        StorefrontReadStore.ProductPage found = read.search(company, currency, new StorefrontReadStore.SearchFilter(
-                StorefrontRules.likePattern(q), categoryId, brandId, minPrice, maxPrice, sellerId), order, p * s, s);
+        StorefrontReadStore.ProductPage found = read.search(company, currency, filter, order, p * s, s);
         return new PageDto<>(cards(company, found.ids()), p, s, found.total());
+    }
+
+    /** Conteos de los filtros para la búsqueda actual (los mismos filtros que la búsqueda). */
+    public FacetsDto facets(CatalogQuery query) {
+        long company = company();
+        StorefrontReadStore.Facets f = read.facets(company, currency, filter(query));
+        List<FacetOptionDto> conditions = f.conditions().entrySet().stream().filter(e -> e.getValue() > 0)
+                .map(e -> new FacetOptionDto(e.getKey(), CONDITION_LABELS.get(e.getKey()), e.getValue())).toList();
+        List<FacetOptionDto> ratings = new ArrayList<>();
+        if (f.rating4() > 0) {
+            ratings.add(new FacetOptionDto("4", "4 estrellas o más", f.rating4()));
+        }
+        if (f.rating3() > 0) {
+            ratings.add(new FacetOptionDto("3", "3 estrellas o más", f.rating3()));
+        }
+        return new FacetsDto(
+                f.categories().stream().map(c -> new FacetOptionDto(String.valueOf(c.id()), c.name(), c.products())).toList(),
+                f.brands().stream().map(b -> new FacetOptionDto(String.valueOf(b.id()), b.name(), b.products())).toList(),
+                f.deals(), conditions, ratings);
+    }
+
+    static final Map<String, String> CONDITION_LABELS = Map.of("NEW", "Nuevo", "USED", "Usado", "REFURBISHED", "Reacondicionado");
+
+    private StorefrontReadStore.SearchFilter filter(CatalogQuery query) {
+        BigDecimal minPrice = query.minPrice();
+        BigDecimal maxPrice = query.maxPrice();
+        if ((minPrice != null && minPrice.signum() < 0) || (maxPrice != null && maxPrice.signum() < 0)) {
+            throw new OrderRuleViolation("El precio no puede ser negativo.");
+        }
+        if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
+            throw new OrderRuleViolation("El precio mínimo no puede ser mayor que el máximo.");
+        }
+        String condition = query.condition() == null || query.condition().isBlank() ? null
+                : query.condition().trim().toUpperCase(Locale.ROOT);
+        if (condition != null && !CONDITION_LABELS.containsKey(condition)) {
+            throw new OrderRuleViolation("Condición no válida: " + query.condition() + ".");
+        }
+        Integer minRating = query.minRating();
+        if (minRating != null && (minRating < 1 || minRating > 5)) {
+            throw new OrderRuleViolation("La calificación mínima va de 1 a 5.");
+        }
+        return new StorefrontReadStore.SearchFilter(StorefrontRules.likePattern(query.q()), query.categoryId(), query.brandId(),
+                minPrice, maxPrice, query.sellerId(), query.deals(), condition, minRating);
     }
 
     /** Tope de {@link #cards(List)}: una página de favoritos o de vistos recientemente. */
@@ -686,13 +739,26 @@ public class StorefrontService {
                         l -> new LineViewDto(l.name(), l.skuCode(), l.quantity(), l.unitPrice(), l.total(), l.skuId(), l.offerId(),
                                 l.productSlug()), Collectors.toList())));
         Map<Long, StorefrontReadStore.DeliveryRow> deliveries = read.deliveries(orderIds);
+        Map<Long, List<StorefrontReadStore.StateRow>> timelines = read.timelines(orderIds);
         boolean owed = p.pendingTotal() != null && p.pendingTotal().signum() > 0;
         String link = owed ? read.openCheckout(orderIds, clock.instant()).orElse(null) : null;
         return new OrderViewDto(p.number(), p.status(), p.currency(), p.total(), p.pendingTotal(), p.createdAt(), p.customerName(),
                 maskEmail(p.customerEmail()), link, owed && !"CANCELLED".equals(p.status()),
                 p.subOrders().stream().map(s -> new SubOrderViewDto(s.orderNumber(), s.external() ? s.sellerName() : storeName,
                         !s.external(), s.state(), s.total(), lines.getOrDefault(s.orderId(), List.of()),
-                        delivery(deliveries.get(s.orderId())))).toList());
+                        delivery(deliveries.get(s.orderId())), timeline(timelines.get(s.orderId())))).toList());
+    }
+
+    /** Estados públicos del seguimiento; los internos (p. ej. PROCESSING) no se muestran al comprador. */
+    static final java.util.Set<String> PUBLIC_STATES = java.util.Set.of("PAID", "READY", "SHIPPED", "DELIVERED", "CANCELLED");
+
+    public static List<StepViewDto> timeline(List<StorefrontReadStore.StateRow> rows) {
+        if (rows == null) {
+            return List.of();
+        }
+        return rows.stream().filter(r -> PUBLIC_STATES.contains(r.state()))
+                .sorted(java.util.Comparator.comparing(StorefrontReadStore.StateRow::at))
+                .map(r -> new StepViewDto(r.state(), r.at())).toList();
     }
 
     private static DeliveryViewDto delivery(StorefrontReadStore.DeliveryRow row) {
