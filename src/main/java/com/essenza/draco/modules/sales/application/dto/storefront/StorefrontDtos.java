@@ -50,7 +50,20 @@ public final class StorefrontDtos {
      * {@code sinceYear}: año en que fue aprobado para vender.
      */
     public record SellerProfileDto(Long id, String name, String city, String description, String website, Integer sinceYear,
-                                   int products) {
+                                   int products, SellerReputationDto reputation) {
+
+        public SellerProfileDto(Long id, String name, String city, String description, String website, Integer sinceYear,
+                                int products) {
+            this(id, name, city, description, website, sinceYear, products, null);
+        }
+    }
+
+    /**
+     * Reputación del vendedor en el último año. {@code level}: 1 a 5 ({@code null} = vendedor nuevo, pocas ventas);
+     * {@code sales}: ventas entregadas redondeadas hacia abajo; los demás son porcentajes ({@code onTime} vacío si aún
+     * no hay despachos con fecha límite).
+     */
+    public record SellerReputationDto(Integer level, long sales, Integer onTime, int cancelled, int claims) {
     }
 
     /** {@code priceFrom}: el menor precio entre la tienda y los vendedores; {@code sellers}: cuántos lo venden. */
@@ -119,8 +132,14 @@ public final class StorefrontDtos {
 
     /** {@code offerId} vacío = lo vende la tienda. {@code available}: hasta 10 (no se publica el número exacto). */
     /** {@code sellerId}: vendedor de la oferta (para enlazar su página); vacío cuando vende la tienda. */
+    /** {@code reputation}: del vendedor externo (vacío cuando vende la tienda). */
     public record OptionDto(Long offerId, String sellerName, boolean store, BigDecimal price, int available, Integer handlingDays,
-                            String condition, Long sellerId) {
+                            String condition, Long sellerId, SellerReputationDto reputation) {
+
+        public OptionDto(Long offerId, String sellerName, boolean store, BigDecimal price, int available, Integer handlingDays,
+                         String condition, Long sellerId) {
+            this(offerId, sellerName, store, price, available, handlingDays, condition, sellerId, null);
+        }
 
         public OptionDto(Long offerId, String sellerName, boolean store, BigDecimal price, int available, Integer handlingDays,
                          String condition) {
@@ -216,5 +235,22 @@ public final class StorefrontDtos {
     public record OrderViewDto(String purchaseNumber, String status, String currency, BigDecimal total, BigDecimal pendingTotal,
                                Instant createdAt, String customerName, String customerEmail, String checkoutUrl, boolean canPay,
                                List<SubOrderViewDto> subOrders) {
+    }
+
+    // ── Preguntas sobre un producto ────────────────────────────────────────
+
+    /** Pregunta respondida (lo único que se publica). Nunca dice quién preguntó ni quién respondió. */
+    public record QuestionDto(long id, String question, String answer, Instant askedAt, Instant answeredAt) {
+    }
+
+    public record QuestionRequest(String question) {
+    }
+
+    /** Bandeja del panel: pregunta con el producto al que se refiere. */
+    public record PanelQuestionDto(long id, long productId, String productName, String productSlug, String question, String answer,
+                                   String status, Instant askedAt, Instant answeredAt) {
+    }
+
+    public record AnswerRequest(String answer) {
     }
 }

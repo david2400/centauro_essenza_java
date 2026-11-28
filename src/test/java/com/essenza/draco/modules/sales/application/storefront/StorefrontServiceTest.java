@@ -160,6 +160,8 @@ class StorefrontServiceTest {
         assertThat(seller.sinceYear()).isEqualTo(2025);
         assertThat(seller.website()).isNull(); // solo https
         assertThat(seller.products()).isEqualTo(4);
+        assertThat(seller.reputation().level()).isNull(); // sin subpedidos en el último año: vendedor nuevo
+        assertThat(seller.reputation().sales()).isZero();
         when(read.seller(7L, "COP", 10L)).thenReturn(java.util.Optional.empty());
         assertThatThrownBy(() -> store.seller(10L)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> store.seller(0L)).isInstanceOf(NotFoundException.class);
@@ -275,9 +277,17 @@ class StorefrontServiceTest {
                 new SkuRow(11, 3, "CAM-M", "Talla M", null, true, new BigDecimal("120000"), new BigDecimal("150000"), 500),
                 new SkuRow(12, 3, "CAM-L", "Talla L", null, false, new BigDecimal("120000"), null, 0)));
         when(read.offers(COMPANY, "COP", List.of(11L, 12L))).thenReturn(List.of(
-                new OfferRow(90, 11, "Moda Andina", new BigDecimal("99000"), 4, 2, "NEW")));
+                new OfferRow(90, 11, "Moda Andina", new BigDecimal("99000"), 4, 2, "NEW", 9L)));
         when(read.images(List.of(3L))).thenReturn(Map.of());
+        when(read.reputations(eq(COMPANY), eq(java.util.Set.of(9L)), any())).thenReturn(Map.of(9L,
+                new StorefrontReadStore.ReputationRow(9, 60, 1, 60, 58, 0)));
         var detail = store.product("camisa-lino");
+        assertThat(detail.skus().get(0).options().get(0).reputation().level()).isEqualTo(5);
+        assertThat(detail.skus().get(0).options().get(0).reputation().sales()).isEqualTo(50);
+        assertThat(detail.skus().get(0).options().get(1).reputation()).isNull(); // la tienda no lleva termómetro
+        ArgumentCaptor<java.time.LocalDateTime> since = ArgumentCaptor.forClass(java.time.LocalDateTime.class);
+        verify(read).reputations(eq(COMPANY), any(), since.capture());
+        assertThat(since.getValue()).isEqualTo(java.time.LocalDateTime.parse("2025-11-09T15:00:00"));
         assertThat(detail.skus()).hasSize(1); // la talla L no tiene stock propio ni ofertas
         assertThat(detail.skus().get(0).options()).extracting(o -> o.sellerName()).containsExactly("Moda Andina", "Essenza");
         assertThat(detail.skus().get(0).options().get(1).available()).isEqualTo(10);

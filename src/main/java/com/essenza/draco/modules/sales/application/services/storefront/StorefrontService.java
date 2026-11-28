@@ -49,6 +49,7 @@ import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewSummaryDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewableDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SellerProfileDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SellerReputationDto;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReviewStore;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.QuickAddDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewDto;
@@ -80,6 +81,7 @@ import com.essenza.draco.modules.sales.domain.model.order.DiscountType;
 import com.essenza.draco.modules.sales.domain.model.order.OrderPricing;
 import com.essenza.draco.modules.sales.domain.model.order.OrderRuleViolation;
 import com.essenza.draco.modules.sales.domain.model.storefront.RateLimiter;
+import com.essenza.draco.modules.sales.domain.model.storefront.SellerReputation;
 import com.essenza.draco.modules.sales.domain.model.storefront.StorefrontRules;
 import com.essenza.draco.modules.sales.domain.model.storefront.StorefrontRules.Address;
 import com.essenza.draco.modules.sales.domain.model.storefront.StorefrontRules.Buyer;
@@ -240,7 +242,35 @@ public class StorefrontService {
         StorefrontReadStore.SellerRow row = read.seller(company, currency, sellerId)
                 .orElseThrow(() -> new NotFoundException("Vendedor no encontrado."));
         return new SellerProfileDto(row.id(), row.name(), row.city(), row.description(), StorefrontRules.publicWebsite(row.website()),
-                row.approvedAt() == null ? null : row.approvedAt().getYear(), row.products());
+                row.approvedAt() == null ? null : row.approvedAt().getYear(), row.products(),
+                reputations(company, List.of(row.id())).get(row.id()));
+    }
+
+    /** Ventana de la reputación: subpedidos del último año. */
+    static final java.time.Duration REPUTATION_WINDOW = java.time.Duration.ofDays(365);
+
+    /** Reputación de cada vendedor (un vendedor sin subpedidos en la ventana queda como nuevo: nivel vacío y 0 ventas). */
+    private Map<Long, SellerReputationDto> reputations(long company, java.util.Collection<Long> sellerIds) {
+        Map<Long, SellerReputationDto> result = new LinkedHashMap<>();
+        if (sellerIds.isEmpty()) {
+            return result;
+        }
+        LocalDateTime since = LocalDateTime.ofInstant(clock.instant().minus(REPUTATION_WINDOW), java.time.ZoneOffset.UTC);
+        Map<Long, StorefrontReadStore.ReputationRow> rows = read.reputations(company, sellerIds, since);
+        for (Long seller : sellerIds) {
+            StorefrontReadStore.ReputationRow r = rows.get(seller);
+            SellerReputation rep = r == null ? SellerReputation.of(0, 0, 0, 0, 0)
+                    : SellerReputation.of(r.delivered(), r.cancelledPaid(), r.withDeadline(), r.shippedOnTime(), r.claimsLost());
+            result.put(seller, new SellerReputationDto(rep.level(), rep.sales(), rep.onTime(), rep.cancelled(), rep.claims()));
+        }
+        return result;
+    }
+
+    /** Opciones de compra con la reputación de su vendedor (solo en la ficha: el listado no la necesita). */
+    private List<OptionDto> withReputation(List<OptionDto> options, Map<Long, SellerReputationDto> reputations) {
+        return options.stream().map(o -> o.sellerId() == null ? o
+                : new OptionDto(o.offerId(), o.sellerName(), o.store(), o.price(), o.available(), o.handlingDays(), o.condition(),
+                        o.sellerId(), reputations.get(o.sellerId()))).toList();
     }
 
     public PageDto<ProductCardDto> search(String q, Long categoryId, String sort, Integer page, Integer size) {
@@ -390,8 +420,11 @@ public class StorefrontService {
         if (images.isEmpty() && row.imageUrl() != null) {
             images.add(row.imageUrl());
         }
+        Map<Long, SellerReputationDto> reputations = reputations(company, views.stream().flatMap(v -> v.options().stream())
+                .map(OptionDto::sellerId).filter(java.util.Objects::nonNull).collect(Collectors.toCollection(java.util.LinkedHashSet::new)));
         return new ProductDetailDto(row.id(), row.slug(), row.name(), row.description(), row.category(), row.brand(), images,
-                views.stream().map(v -> new SkuDto(v.skuId(), v.code(), v.name(), v.imageUrl(), v.compareAt(), v.options())).toList(),
+                views.stream().map(v -> new SkuDto(v.skuId(), v.code(), v.name(), v.imageUrl(), v.compareAt(),
+                        withReputation(v.options(), reputations))).toList(),
                 row.brandSlug());
     }
 
@@ -787,6 +820,11 @@ public class StorefrontService {
 
     private String returnUrl(String token) {
         return returnUrl == null ? null : returnUrl.replace("{token}", token);
+    }
+
+    /** Empresa de la tienda pública para los servicios que cuelgan de ella (404 si la tienda está apagada). */
+    public long storeCompany() {
+        return company();
     }
 
     private long company() {

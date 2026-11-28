@@ -38,7 +38,7 @@ class StorefrontReadIT {
         assertThat(url).matches("jdbc:.*_test(\\?.*)?");
         jdbc = new NamedParameterJdbcTemplate(new DriverManagerDataSource(url, System.getenv("MARKETPLACE_IT_DB_USER"),
                 System.getenv().getOrDefault("MARKETPLACE_IT_DB_PASSWORD", "")));
-        for (String t : List.of("product_reviews", "storefront_shipping_rates", "storefront_access", "payments", "product_orders", "payment_types", "mp_offers", "mp_sellers",
+        for (String t : List.of("product_questions", "mp_disputes", "order_events", "orders", "product_reviews", "storefront_shipping_rates", "storefront_access", "payments", "product_orders", "payment_types", "mp_offers", "mp_sellers",
                 "stock_items", "warehouses", "product_images", "product_skus", "products", "categories", "brands")) {
             sql("DROP TABLE IF EXISTS " + t);
         }
@@ -62,6 +62,17 @@ class StorefrontReadIT {
                 CREATE TABLE mp_sellers (id BIGINT PRIMARY KEY, company_id BIGINT, kind VARCHAR(10), legal_name VARCHAR(200),
                   trade_name VARCHAR(200), status VARCHAR(20), city VARCHAR(120), description TEXT, website VARCHAR(200),
                   approved_at DATETIME(6), doc_number VARCHAR(30), email VARCHAR(160))""");
+        sql("""
+                CREATE TABLE orders (id_order BIGINT PRIMARY KEY, seller_id BIGINT, state VARCHAR(20), shipped_at DATETIME(6),
+                  ship_by DATE, created_at DATETIME(6), deleted TINYINT(1) DEFAULT 0)""");
+        sql("""
+                CREATE TABLE product_questions (id BIGINT AUTO_INCREMENT PRIMARY KEY, company_id BIGINT NOT NULL, product_id BIGINT NOT NULL,
+                  question VARCHAR(500) NOT NULL, answer VARCHAR(1000), status VARCHAR(10) NOT NULL, created_at DATETIME(6) NOT NULL,
+                  answered_at DATETIME(6), answered_by VARCHAR(50))""");
+        sql("CREATE TABLE order_events (id BIGINT AUTO_INCREMENT PRIMARY KEY, order_id BIGINT, to_state VARCHAR(20), created_at DATETIME(6))");
+        sql("""
+                CREATE TABLE mp_disputes (id BIGINT AUTO_INCREMENT PRIMARY KEY, company_id BIGINT, seller_id BIGINT, order_id BIGINT,
+                  status VARCHAR(20), created_at DATETIME(6))""");
         sql("""
                 CREATE TABLE mp_offers (id BIGINT PRIMARY KEY, company_id BIGINT, seller_id BIGINT, sku_id BIGINT, currency CHAR(3),
                   price DECIMAL(19,4), available_quantity INT, handling_days INT, item_condition VARCHAR(20), status VARCHAR(20))""");
@@ -277,5 +288,58 @@ class StorefrontReadIT {
         assertThat(store.ownPrices(List.of(11L, 41L))).containsOnlyKeys(11L); // 41 es de un producto en borrador
         assertThat(store.offerPrices(COMPANY, "COP", List.of(90L, 93L))).containsOnlyKeys(90L); // 93 es de otra empresa
 
+    }
+
+    @Test
+    void reputationCountsOnlyWhatDependsOnTheSeller() {
+        // Vendedor 1: 3 entregados (2 a tiempo, uno a las 22:00 de Bogotá del día límite; 1 tarde), 1 cancelado ya pagado, 1 cancelado sin pagar,
+        // 1 entregado de hace dos años (fuera de la ventana) y 1 borrado.
+        sql("""
+                INSERT INTO orders (id_order, seller_id, state, shipped_at, ship_by, created_at, deleted) VALUES
+                  (501, 1, 'DELIVERED', '2026-11-02 15:00:00', '2026-11-02', '2026-11-01 10:00:00', 0),
+                  (502, 1, 'DELIVERED', '2026-11-05 03:00:00', '2026-11-04', '2026-11-02 10:00:00', 0),
+                  (503, 1, 'DELIVERED', '2026-11-06 09:00:00', '2026-11-04', '2026-11-02 10:00:00', 0),
+                  (504, 1, 'CANCELLED', NULL, '2026-11-05', '2026-11-03 10:00:00', 0),
+                  (505, 1, 'CANCELLED', NULL, NULL, '2026-11-03 10:00:00', 0),
+                  (506, 1, 'DELIVERED', '2024-11-02 15:00:00', '2024-11-02', '2024-11-01 10:00:00', 0),
+                  (507, 1, 'DELIVERED', NULL, NULL, '2026-11-01 10:00:00', 1)""");
+        sql("INSERT INTO order_events (order_id, to_state, created_at) VALUES (504, 'PAID', '2026-11-03 10:05:00'),"
+                + " (504, 'CANCELLED', '2026-11-04 10:00:00'), (505, 'CANCELLED', '2026-11-04 10:00:00')");
+        sql("INSERT INTO mp_disputes (company_id, seller_id, order_id, status, created_at) VALUES"
+                + " (5, 1, 501, 'RESOLVED_BUYER', '2026-11-10 10:00:00'), (5, 1, 502, 'RESOLVED_SELLER', '2026-11-10 10:00:00'),"
+                + " (6, 1, 503, 'RESOLVED_BUYER', '2026-11-10 10:00:00')");
+
+        var rows = store.reputations(COMPANY, List.of(1L, 2L), java.time.LocalDateTime.parse("2025-11-27T00:00:00"));
+
+        assertThat(rows).containsOnlyKeys(1L);
+        assertThat(rows.get(1L)).isEqualTo(new StorefrontReadStore.ReputationRow(1, 3, 1, 3, 2, 1));
+        assertThat(store.reputations(6, List.of(1L), java.time.LocalDateTime.parse("2025-11-27T00:00:00"))).isEmpty();
+    }
+
+    @Test
+    void questionsArePublishedOnlyOnceAnsweredAndPerCompany() {
+        var questions = new com.essenza.draco.modules.sales.infrastructure.outbound.repositories.storefront.StorefrontQuestionJdbcStore(jdbc);
+        long first = questions.insert(COMPANY, 10, "¿Viene en talla L?", Instant.parse("2026-11-01T10:00:00Z"));
+        long second = questions.insert(COMPANY, 10, "¿Es de lino puro?", Instant.parse("2026-11-01T11:00:00Z"));
+        questions.insert(6, 10, "¿Otra empresa?", Instant.parse("2026-11-01T12:00:00Z"));
+
+        assertThat(questions.answered(COMPANY, 10, 0, 5).total()).isZero();
+        assertThat(questions.byStatus(COMPANY, "PENDING", 0, 20).rows()).extracting(r -> r.id()).containsExactly(first, second);
+
+        assertThat(questions.resolve(COMPANY, first, "PENDING", "ANSWERED", "Sí, de la S a la XL", "u1",
+                Instant.parse("2026-11-02T10:00:00Z"))).isTrue();
+        assertThat(questions.resolve(COMPANY, first, "PENDING", "HIDDEN", null, "u1", Instant.parse("2026-11-02T11:00:00Z")))
+                .isFalse(); // ya no estaba pendiente
+        assertThat(questions.resolve(6, second, "PENDING", "ANSWERED", "x", "u1", Instant.parse("2026-11-02T11:00:00Z")))
+                .isFalse(); // otra empresa
+
+        var page = questions.answered(COMPANY, 10, 0, 5);
+        assertThat(page.total()).isEqualTo(1);
+        assertThat(page.rows()).singleElement().satisfies(r -> {
+            assertThat(r.answer()).isEqualTo("Sí, de la S a la XL");
+            assertThat(r.productSlug()).isEqualTo("camisa-lino");
+            assertThat(r.answeredAt()).isEqualTo(Instant.parse("2026-11-02T10:00:00Z"));
+        });
+        assertThat(questions.find(6, first)).isEmpty();
     }
 }

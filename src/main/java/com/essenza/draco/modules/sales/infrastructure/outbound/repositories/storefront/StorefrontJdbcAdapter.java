@@ -325,6 +325,43 @@ public class StorefrontJdbcAdapter implements StorefrontReadStore, StorefrontAcc
     }
 
     @Override
+    public Map<Long, ReputationRow> reputations(long companyId, Collection<Long> sellerIds, LocalDateTime since) {
+        Map<Long, ReputationRow> result = new LinkedHashMap<>();
+        if (sellerIds.isEmpty()) {
+            return result;
+        }
+        MapSqlParameterSource p = new MapSqlParameterSource("company", companyId).addValue("ids", sellerIds)
+                .addValue("since", since);
+        // Cancelado "pagado": la orden llegó a PAID antes de cancelarse (si nunca se pagó no cuenta contra el vendedor).
+        // shipped_at se guarda en UTC y ship_by es un día de Bogotá (UTC-5): a tiempo = antes de que termine ese día,
+        // o sea antes de ship_by + 29 h en UTC.
+        Map<Long, Long> claims = new LinkedHashMap<>();
+        jdbc.query("""
+                SELECT d.seller_id, COUNT(*) FROM mp_disputes d
+                 WHERE d.company_id = :company AND d.seller_id IN (:ids) AND d.status = 'RESOLVED_BUYER' AND d.created_at >= :since
+                 GROUP BY d.seller_id""", p, rs -> {
+            claims.put(rs.getLong(1), rs.getLong(2));
+        });
+        jdbc.query("""
+                SELECT o.seller_id,
+                       SUM(CASE WHEN o.state = 'DELIVERED' THEN 1 ELSE 0 END),
+                       SUM(CASE WHEN o.state = 'CANCELLED' AND EXISTS (SELECT 1 FROM order_events e
+                                 WHERE e.order_id = o.id_order AND e.to_state = 'PAID') THEN 1 ELSE 0 END),
+                       SUM(CASE WHEN o.shipped_at IS NOT NULL AND o.ship_by IS NOT NULL THEN 1 ELSE 0 END),
+                       SUM(CASE WHEN o.shipped_at IS NOT NULL AND o.ship_by IS NOT NULL
+                                 AND o.shipped_at < TIMESTAMPADD(HOUR, 29, o.ship_by) THEN 1 ELSE 0 END)
+                  FROM orders o JOIN mp_sellers m ON m.id = o.seller_id
+                 WHERE o.seller_id IN (:ids) AND m.company_id = :company AND m.kind = 'EXTERNAL' AND o.deleted = 0
+                   AND o.created_at >= :since
+                 GROUP BY o.seller_id""", p, rs -> {
+            long seller = rs.getLong(1);
+            result.put(seller, new ReputationRow(seller, rs.getLong(2), rs.getLong(3), rs.getLong(4), rs.getLong(5),
+                    claims.getOrDefault(seller, 0L)));
+        });
+        return result;
+    }
+
+    @Override
     public List<PaymentOption> gateways() {
         return jdbc.query("""
                 SELECT id_payment_type, name, provider FROM payment_types

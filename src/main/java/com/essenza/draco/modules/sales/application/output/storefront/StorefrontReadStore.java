@@ -95,6 +95,17 @@ public interface StorefrontReadStore {
 
     List<OfferRow> offers(long companyId, String currency, Collection<Long> skuIds);
 
+    /**
+     * Conteos para la reputación de vendedores externos de la empresa, con los subpedidos creados desde {@code since}
+     * (UTC). Un vendedor sin subpedidos no aparece.
+     */
+    record ReputationRow(long sellerId, long delivered, long cancelledPaid, long withDeadline, long shippedOnTime, long claimsLost) {
+    }
+
+    default Map<Long, ReputationRow> reputations(long companyId, Collection<Long> sellerIds, java.time.LocalDateTime since) {
+        return Map.of();
+    }
+
     Map<Long, List<String>> images(Collection<Long> productIds);
 
     record CategoryRow(long id, String name, String slug, int products) {

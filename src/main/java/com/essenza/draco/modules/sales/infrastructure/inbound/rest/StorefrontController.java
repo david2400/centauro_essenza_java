@@ -59,6 +59,38 @@ public class StorefrontController {
         this.trustForwarded = trustForwarded;
     }
 
+    private com.essenza.draco.modules.sales.application.services.storefront.StorefrontQuestionService questions;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setQuestions(com.essenza.draco.modules.sales.application.services.storefront.StorefrontQuestionService questions) {
+        this.questions = questions;
+    }
+
+    @Operation(summary = "Product questions", description = "Preguntas respondidas del producto (la respuesta más reciente primero).")
+    @GetMapping("/products/{slug}/questions")
+    public ResponseEntity<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto<
+            com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.QuestionDto>> questions(
+            @PathVariable String slug, @RequestParam(defaultValue = "0") int page) {
+        return cached(requireQuestions().answered(slug, page));
+    }
+
+    @Operation(summary = "Ask", description = "Preguntar sobre el producto. Se publica cuando la tienda responde; sin datos de contacto.")
+    @PostMapping("/products/{slug}/questions")
+    public ResponseEntity<java.util.Map<String, String>> ask(@PathVariable String slug,
+            @RequestBody com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.QuestionRequest request,
+            HttpServletRequest http) {
+        requireQuestions().ask(slug, request == null ? null : request.question(), client(http));
+        return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
+                .body(java.util.Map.of("status", "PENDING"));
+    }
+
+    private com.essenza.draco.modules.sales.application.services.storefront.StorefrontQuestionService requireQuestions() {
+        if (questions == null) {
+            throw new com.essenza.draco.shared.exceptions.NotFoundException("Las preguntas no están disponibles.");
+        }
+        return questions;
+    }
+
     @Operation(summary = "Store info", description = "Nombre, moneda, medios de pago en línea, tipos de documento y envío.")
     @GetMapping("/info")
     public ResponseEntity<StoreInfoDto> info() {
