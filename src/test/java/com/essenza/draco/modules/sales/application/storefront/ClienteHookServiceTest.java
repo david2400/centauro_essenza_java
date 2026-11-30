@@ -33,14 +33,16 @@ class ClienteHookServiceTest {
         }
 
         final List<String> events = new ArrayList<>();
+        final List<String> keys = new ArrayList<>();
 
         @Override
-        public void enqueue(long orderId, String event, Instant now) {
+        public void enqueue(long orderId, String event, String eventKey, Instant now) {
             if (failEnqueue) {
                 throw new IllegalStateException("tabla bloqueada");
             }
             enqueued.add(orderId);
             events.add(event);
+            keys.add(eventKey);
         }
 
         @Override
@@ -125,6 +127,24 @@ class ClienteHookServiceTest {
         service.orderFulfillment(5, null);
         assertThat(outbox.enqueued).containsExactly(1L, 2L, 3L);
         assertThat(outbox.events).containsExactly("ORDER_SHIPPED", "ORDER_READY_FOR_PICKUP", "ORDER_DELIVERED");
+        assertThat(outbox.keys).containsExactly("ORDER_SHIPPED:1", "ORDER_READY_FOR_PICKUP:2", "ORDER_DELIVERED:3");
+    }
+
+    @Test
+    void cadaRespuestaDeLaTiendaEsUnAvisoDistinto() {
+        service.orderMessage(4, 10);
+        service.orderMessage(4, 11);
+        assertThat(outbox.events).containsExactly("ORDER_MESSAGE", "ORDER_MESSAGE");
+        assertThat(outbox.keys).containsExactly("ORDER_MESSAGE:4:10", "ORDER_MESSAGE:4:11");
+    }
+
+    @Test
+    void lasCitasSeRecuerdanUnaVezYCadaCambioDeHorarioSeAvisa() {
+        service.bookingReminder(4, 20);
+        service.bookingRescheduled(4, 20, NOW);
+        service.bookingRescheduled(4, 20, NOW.plusSeconds(3600));
+        assertThat(outbox.keys).containsExactly("BOOKING_REMINDER:20", "BOOKING_RESCHEDULED:20:" + NOW.getEpochSecond(),
+                "BOOKING_RESCHEDULED:20:" + NOW.plusSeconds(3600).getEpochSecond());
     }
 
     @Test

@@ -76,26 +76,35 @@ public class DisputeService {
     public DisputeDetailDto open(OpenDisputeRequest request) {
         RequestActor actor = actors.current().require(MarketplacePermissions.DISPUTES_MANAGE);
         MarketplaceRuleViolation.check(request != null && request.orderId() != null, "Indica la orden reclamada.");
-        OrderRef order = store.order(actor.companyId(), request.orderId())
-                .orElseThrow(() -> new NotFoundException("No se encontró la orden " + request.orderId() + " de un vendedor externo."));
-        Reason reason = DisputeWorkflow.parse(Reason.class, request.reason(), "El motivo");
-        DisputeWorkflow.checkCanOpen("EXTERNAL".equals(order.sellerKind()), order.state(), store.hasOpen(order.id()),
-                request.description());
-        BigDecimal claimed = request.claimedAmount() == null ? null : Money.amount(request.claimedAmount(), "COP", "El valor reclamado");
+        long id = openFor(actor.companyId(), request.orderId(), request.reason(), request.description(), request.claimedAmount(),
+                actor.userId(), actor.displayName());
+        return detail(actor, id);
+    }
+
+    /**
+     * Abre el reclamo en la empresa a nombre de quien lo registra (el panel, o el comprador desde la tienda: sin token del
+     * panel, lo valida quien llama). @return id del reclamo
+     */
+    long openFor(long companyId, long orderId, String reasonText, String description, BigDecimal claimedAmount, String actorId,
+                 String actorName) {
+        OrderRef order = store.order(companyId, orderId)
+                .orElseThrow(() -> new NotFoundException("No se encontró la orden " + orderId + " de un vendedor externo."));
+        Reason reason = DisputeWorkflow.parse(Reason.class, reasonText, "El motivo");
+        DisputeWorkflow.checkCanOpen("EXTERNAL".equals(order.sellerKind()), order.state(), store.hasOpen(order.id()), description);
+        BigDecimal claimed = claimedAmount == null ? null : Money.amount(claimedAmount, "COP", "El valor reclamado");
         MarketplaceRuleViolation.check(claimed == null || claimed.compareTo(order.total()) <= 0,
                 "El valor reclamado no puede superar el total de la orden.");
         Instant now = clock.instant();
         LocalDate respondBy = DisputeWorkflow.respondBy(LocalDate.now(clock), responseDays);
         long id;
         try {
-            id = store.insert(actor.companyId(), order, reason.name(), clip(request.description(), 1000), claimed, respondBy,
-                    actor.userId(), actor.displayName(), now);
+            id = store.insert(companyId, order, reason.name(), clip(description, 1000), claimed, respondBy, actorId, actorName, now);
         } catch (org.springframework.dao.DataIntegrityViolationException ex) {
             throw new ConflictException("Esta orden ya tiene un reclamo abierto.");
         }
         store.setNumber(id, DisputeWorkflow.number(id));
-        store.addEvent(id, "OPEN", null, Status.OPEN.name(), reason.name(), actor.userId(), actor.displayName(), now);
-        return detail(actor, id);
+        store.addEvent(id, "OPEN", null, Status.OPEN.name(), reason.name(), actorId, actorName, now);
+        return id;
     }
 
     public DisputeDetailDto respond(long id, RespondRequest request) {

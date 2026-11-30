@@ -18,10 +18,30 @@ public interface StorefrontReadStore {
 
     /**
      * Filtros del catálogo. {@code like}: patrón ya escapado; {@code minPrice}/{@code maxPrice} se comparan con el
-     * "desde" del producto (el menor precio entre la tienda, si tiene unidades, y las ofertas activas).
+     * "desde" del producto (el menor precio entre la tienda, si tiene unidades, y las ofertas activas). {@code text}: la
+     * misma búsqueda sin escapar, para el índice FULLTEXT ({@code null} = se busca solo con {@code like}).
+     * {@code brandIds}: varias marcas a la vez (cualquiera de ellas); se suma a {@code brandId}. Usar {@link #brands()}.
      */
     record SearchFilter(String like, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId,
-                        boolean deals, String condition, Integer minRating) {
+                        boolean deals, String condition, Integer minRating, String text, List<Long> brandIds) {
+
+        public SearchFilter(String like, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId,
+                            boolean deals, String condition, Integer minRating, String text) {
+            this(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, condition, minRating, text, null);
+        }
+
+        /** Marcas pedidas (brandId y brandIds juntas, sin repetir); vacía = todas. */
+        public List<Long> brands() {
+            java.util.LinkedHashSet<Long> all = new java.util.LinkedHashSet<>();
+            if (brandId != null) all.add(brandId);
+            if (brandIds != null) brandIds.stream().filter(java.util.Objects::nonNull).forEach(all::add);
+            return List.copyOf(all);
+        }
+
+        public SearchFilter(String like, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId,
+                            boolean deals, String condition, Integer minRating) {
+            this(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, condition, minRating, null);
+        }
 
         public SearchFilter(String like, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice) {
             this(like, categoryId, brandId, minPrice, maxPrice, null);
@@ -34,16 +54,21 @@ public interface StorefrontReadStore {
         /** Mismo filtro sin una dimensión (para contar las opciones de esa dimensión dentro de los demás filtros). */
         public SearchFilter without(Facet facet) {
             return switch (facet) {
-                case CATEGORY -> new SearchFilter(like, null, brandId, minPrice, maxPrice, sellerId, deals, condition, minRating);
-                case BRAND -> new SearchFilter(like, categoryId, null, minPrice, maxPrice, sellerId, deals, condition, minRating);
-                case DEALS -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, false, condition, minRating);
-                case CONDITION -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, null, minRating);
-                case RATING -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, condition, null);
+                case CATEGORY -> new SearchFilter(like, null, brandId, minPrice, maxPrice, sellerId, deals, condition, minRating, text, brandIds);
+                case BRAND -> new SearchFilter(like, categoryId, null, minPrice, maxPrice, sellerId, deals, condition, minRating, text, null);
+                case DEALS -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, false, condition, minRating, text, brandIds);
+                case CONDITION -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, null, minRating, text, brandIds);
+                case RATING -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, condition, null, text, brandIds);
+                case PRICE -> new SearchFilter(like, categoryId, brandId, null, null, sellerId, deals, condition, minRating, text, brandIds);
             };
         }
     }
 
-    enum Facet { CATEGORY, BRAND, DEALS, CONDITION, RATING }
+    enum Facet { CATEGORY, BRAND, DEALS, CONDITION, RATING, PRICE }
+
+    /** Rango de precio sugerido: {@code min} null = "hasta max"; {@code max} null = "desde min" (ambos inclusive). */
+    record PriceRange(BigDecimal min, BigDecimal max, long products) {
+    }
 
     record FacetCount(long id, String name, long products) {
     }
@@ -53,12 +78,18 @@ public interface StorefrontReadStore {
      * filtros aplicados pero sin el suyo (así se ve cuántos habría al cambiar esa opción).
      */
     record Facets(List<FacetCount> categories, List<FacetCount> brands, long deals, Map<String, Long> conditions, long rating4,
-                  long rating3) {
+                  long rating3, List<PriceRange> prices) {
+
+        /** Sin rangos de precio (la consulta en vivo no los calcula). */
+        public Facets(List<FacetCount> categories, List<FacetCount> brands, long deals, Map<String, Long> conditions,
+                      long rating4, long rating3) {
+            this(categories, brands, deals, conditions, rating4, rating3, List.of());
+        }
     }
 
     Facets facets(long companyId, String currency, SearchFilter filter);
 
-    /** {@code sort}: NEWEST, NAME, PRICE_ASC o PRICE_DESC. */
+    /** {@code sort}: NEWEST, NAME, PRICE_ASC, PRICE_DESC, DISCOUNT o RELEVANCE (con texto; sin índice, como NEWEST). */
     ProductPage search(long companyId, String currency, SearchFilter filter, String sort, int offset, int limit);
 
     default ProductPage search(long companyId, String currency, String like, Long categoryId, String sort, int offset, int limit) {
@@ -107,6 +138,17 @@ public interface StorefrontReadStore {
     }
 
     Map<Long, List<String>> images(Collection<Long> productIds);
+
+    /**
+     * Características del producto (módulo product_details). {@code unit}/{@code decimals}: los de la unidad cuando la
+     * característica tiene una sola; si tiene varias o ninguna, {@code null}.
+     */
+    record SpecRow(String name, double value, String unit, Integer decimals) {
+    }
+
+    default Map<Long, List<SpecRow>> specs(Collection<Long> productIds) {
+        return Map.of();
+    }
 
     record CategoryRow(long id, String name, String slug, int products) {
     }

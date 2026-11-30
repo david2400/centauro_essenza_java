@@ -61,12 +61,32 @@ public class ClienteHookService implements ClienteHooksUseCase {
         }
     }
 
+    @Override
+    public void orderMessage(long orderId, long messageId) {
+        enqueue(orderId, ClienteHookOutbox.ORDER_MESSAGE, ClienteHookOutbox.ORDER_MESSAGE + ":" + orderId + ":" + messageId);
+    }
+
+    @Override
+    public void bookingReminder(long orderId, long bookingId) {
+        enqueue(orderId, ClienteHookOutbox.BOOKING_REMINDER, ClienteHookOutbox.BOOKING_REMINDER + ":" + bookingId);
+    }
+
+    @Override
+    public void bookingRescheduled(long orderId, long bookingId, java.time.Instant startsAt) {
+        enqueue(orderId, ClienteHookOutbox.BOOKING_RESCHEDULED,
+                ClienteHookOutbox.BOOKING_RESCHEDULED + ":" + bookingId + ":" + startsAt.getEpochSecond());
+    }
+
     private void enqueue(long orderId, String event) {
+        enqueue(orderId, event, event + ":" + orderId);
+    }
+
+    private void enqueue(long orderId, String event, String eventKey) {
         if (!sender.enabled()) {
             return;
         }
         try {
-            outbox.enqueue(orderId, event, clock.instant());
+            outbox.enqueue(orderId, event, eventKey, clock.instant());
         } catch (RuntimeException ex) {
             log.warn("No se pudo encolar el aviso {} de la orden {} para centauro_cliente: {}", event, orderId, ex.getMessage());
         }

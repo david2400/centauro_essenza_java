@@ -53,6 +53,11 @@ public final class DisputeWorkflow {
         }
     }
 
+    /** ¿Una orden en este estado se puede reclamar? (pagada y no cancelada). */
+    public static boolean disputable(String orderState) {
+        return orderState != null && DISPUTABLE_ORDER_STATES.contains(orderState);
+    }
+
     /** Se reclama un subpedido de vendedor externo ya pagado (no pendiente ni cancelado). */
     public static void checkCanOpen(boolean thirdParty, String orderState, boolean alreadyOpen, String description) {
         MarketplaceRuleViolation.check(thirdParty, "Los reclamos son contra subpedidos de vendedores externos; "

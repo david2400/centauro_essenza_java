@@ -1,5 +1,7 @@
 package com.essenza.draco.modules.inventory.application.services;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import com.essenza.draco.shared.common.bookings.ServiceProducts;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -40,6 +42,7 @@ public class StockReservationServiceImpl implements StockReservations {
     private final MainWarehousePort mainWarehouse;
     private final InventoryMovementRepository movements;
     private final LegacyStockProjectionPort legacyProjection;
+    private ServiceProducts services;
 
     public StockReservationServiceImpl(StockReservationRepository reservations, StockItemRepository stockItems,
                                        MainWarehousePort mainWarehouse, InventoryMovementRepository movements,
@@ -49,6 +52,12 @@ public class StockReservationServiceImpl implements StockReservations {
         this.mainWarehouse = mainWarehouse;
         this.movements = movements;
         this.legacyProjection = legacyProjection;
+    }
+
+    /** Servicios con agenda (opcional): no llevan inventario. */
+    @Autowired(required = false)
+    public void setServices(ServiceProducts services) {
+        this.services = services;
     }
 
     @Override
@@ -61,6 +70,9 @@ public class StockReservationServiceImpl implements StockReservations {
                             Long warehouseId) {
         if (quantity < 0) {
             throw new IllegalArgumentException("La cantidad no puede ser negativa");
+        }
+        if (services != null && productId != null && services.isService(productId)) {
+            return; // Un servicio no reserva stock: su cupo lo lleva la agenda.
         }
         List<StockReservation> active = new ArrayList<>(reservations.activeByLine(lineId));
         // Si cambió el SKU de la línea, se libera todo lo anterior y se reserva el nuevo.

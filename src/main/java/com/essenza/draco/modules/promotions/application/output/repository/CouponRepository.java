@@ -26,4 +26,7 @@ public interface CouponRepository {
     List<CouponDto> findPublicCoupons();
 
     boolean incrementUsageCount(Long couponId);
+
+    /** Desactiva el cupón si está activo y nadie lo ha usado. @return true si lo desactivó. */
+    boolean deactivateUnused(String code);
 }

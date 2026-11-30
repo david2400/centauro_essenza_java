@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.sales.infrastructure.inbound.rest;
 
+import com.essenza.draco.shared.common.web.ClientKeys;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -27,6 +28,8 @@ import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponQuoteDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponRequest;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CatalogSearchDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SuggestDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.FacetsDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PayRequest;
@@ -122,13 +125,14 @@ public class StorefrontController {
         return cached(store.seller(id));
     }
 
-    @Operation(summary = "Products", description = "Productos a la venta. q: texto; category, brand y seller: id; min_price y "
+    @Operation(summary = "Products", description = "Productos a la venta. q: texto; category y seller: id; brand: uno o varios ids (brand=1&brand=2 o brand=1,2; hasta 20); min_price y "
             + "max_price: sobre el precio desde; deals=true: solo con precio rebajado; condition: NEW, USED o REFURBISHED; "
-            + "min_rating: 1 a 5; sort: NEWEST, NAME, PRICE_ASC, PRICE_DESC o DISCOUNT (mayor descuento).")
+            + "min_rating: 1 a 5; sort: NEWEST, NAME, PRICE_ASC, PRICE_DESC, DISCOUNT (mayor descuento) o RELEVANCE (por "
+            + "coincidencia con q; es el orden por defecto cuando hay q).")
     @GetMapping("/products")
     public ResponseEntity<PageDto<ProductCardDto>> products(@RequestParam(value = "q", required = false) String q,
                                                             @RequestParam(value = "category", required = false) Long category,
-                                                            @RequestParam(value = "brand", required = false) Long brand,
+                                                            @RequestParam(value = "brand", required = false) List<Long> brand,
                                                             @RequestParam(value = "seller", required = false) Long seller,
                                                             @RequestParam(value = "min_price", required = false) BigDecimal minPrice,
                                                             @RequestParam(value = "max_price", required = false) BigDecimal maxPrice,
@@ -138,8 +142,34 @@ public class StorefrontController {
                                                             @RequestParam(value = "sort", required = false) String sort,
                                                             @RequestParam(value = "page", required = false) Integer page,
                                                             @RequestParam(value = "size", required = false) Integer size) {
-        return cached(store.search(new StorefrontService.CatalogQuery(q, category, brand, minPrice, maxPrice, seller,
-                Boolean.TRUE.equals(deals), condition, minRating), sort, page, size));
+        return cached(store.search(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
+                Boolean.TRUE.equals(deals), condition, minRating, brand), sort, page, size));
+    }
+
+    @Operation(summary = "Search suggestions", description = "Sugerencias mientras se escribe: hasta 5 productos por relevancia "
+            + "y 3 categorías y 3 marcas cuyo nombre contiene q (sin tildes). Con menos de 2 letras, todo vacío.")
+    @GetMapping("/suggest")
+    public ResponseEntity<SuggestDto> suggest(@RequestParam(value = "q", required = false) String q) {
+        return cached(store.suggest(q));
+    }
+
+    @Operation(summary = "Product search", description = "Listado y conteos de filtros de la misma búsqueda en una respuesta "
+            + "({products, facets}); mismos parámetros que /products. La tienda lo usa en vez de /products + /products/facets.")
+    @GetMapping("/products/search")
+    public ResponseEntity<CatalogSearchDto> productSearch(@RequestParam(value = "q", required = false) String q,
+                                                          @RequestParam(value = "category", required = false) Long category,
+                                                          @RequestParam(value = "brand", required = false) List<Long> brand,
+                                                          @RequestParam(value = "seller", required = false) Long seller,
+                                                          @RequestParam(value = "min_price", required = false) BigDecimal minPrice,
+                                                          @RequestParam(value = "max_price", required = false) BigDecimal maxPrice,
+                                                          @RequestParam(value = "deals", required = false) Boolean deals,
+                                                          @RequestParam(value = "condition", required = false) String condition,
+                                                          @RequestParam(value = "min_rating", required = false) Integer minRating,
+                                                          @RequestParam(value = "sort", required = false) String sort,
+                                                          @RequestParam(value = "page", required = false) Integer page,
+                                                          @RequestParam(value = "size", required = false) Integer size) {
+        return cached(store.searchWithFacets(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
+                Boolean.TRUE.equals(deals), condition, minRating, brand), sort, page, size));
     }
 
     @Operation(summary = "Product facets", description = "Cuántos productos hay por categoría, marca, oferta, condición y "
@@ -147,15 +177,15 @@ public class StorefrontController {
     @GetMapping("/products/facets")
     public ResponseEntity<FacetsDto> facets(@RequestParam(value = "q", required = false) String q,
                                             @RequestParam(value = "category", required = false) Long category,
-                                            @RequestParam(value = "brand", required = false) Long brand,
+                                            @RequestParam(value = "brand", required = false) List<Long> brand,
                                             @RequestParam(value = "seller", required = false) Long seller,
                                             @RequestParam(value = "min_price", required = false) BigDecimal minPrice,
                                             @RequestParam(value = "max_price", required = false) BigDecimal maxPrice,
                                             @RequestParam(value = "deals", required = false) Boolean deals,
                                             @RequestParam(value = "condition", required = false) String condition,
                                             @RequestParam(value = "min_rating", required = false) Integer minRating) {
-        return cached(store.facets(new StorefrontService.CatalogQuery(q, category, brand, minPrice, maxPrice, seller,
-                Boolean.TRUE.equals(deals), condition, minRating)));
+        return cached(store.facets(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
+                Boolean.TRUE.equals(deals), condition, minRating, brand)));
     }
 
     @Operation(summary = "Product cards", description = "Tarjetas de los productos indicados (ids separados por coma, máximo 60), en "
@@ -229,16 +259,7 @@ public class StorefrontController {
 
     /** IP del comprador para el límite de intentos (X-Forwarded-For solo detrás de un proxy de confianza). */
     String client(HttpServletRequest http) {
-        if (trustForwarded) {
-            String forwarded = http.getHeader("X-Forwarded-For");
-            if (forwarded != null && !forwarded.isBlank()) {
-                String first = forwarded.split(",")[0].trim();
-                if (first.length() <= 45) {
-                    return first;
-                }
-            }
-        }
-        return http.getRemoteAddr();
+        return ClientKeys.of(http, trustForwarded);
     }
 
     private static <T> ResponseEntity<T> cached(T body) {

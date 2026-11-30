@@ -10,6 +10,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -21,12 +24,16 @@ import com.essenza.draco.modules.sales.application.output.storefront.StorefrontR
 @Repository
 public class StorefrontJdbcAdapter implements StorefrontReadStore, StorefrontAccessStore {
 
-    /** Unidades propias vendibles en línea: bodegas activas que venden en línea (sin consignación, que es de terceros). */
+    /**
+     * Unidades propias vendibles en línea: bodegas activas que venden en línea (sin consignación, que es de terceros). Los
+     * servicios con agenda activos no llevan stock: cuentan como disponibles (su cupo lo da la agenda).
+     */
     static final String OWN_AVAILABLE = """
+            (CASE WHEN EXISTS (SELECT 1 FROM service_offerings so WHERE so.product_id = s.product_id AND so.active = 1) THEN 10 ELSE
             (SELECT COALESCE(SUM(GREATEST(si.on_hand - si.reserved, 0)), 0) FROM stock_items si
                JOIN warehouses w ON w.id_warehouse = si.warehouse_id
               WHERE si.sku_id = s.id_sku AND si.deleted = 0 AND w.deleted = 0 AND w.active = 1 AND w.allow_online = 1
-                AND w.warehouse_type <> 'CONSIGNACION')""";
+                AND w.warehouse_type <> 'CONSIGNACION') END)""";
     /** Igual que las ofertas a la venta del marketplace: activas, con cantidad, de vendedores externos aprobados. */
     static final String OFFER_EXISTS = """
             EXISTS (SELECT 1 FROM mp_offers o JOIN mp_sellers m ON m.id = o.seller_id
@@ -55,10 +62,29 @@ public class StorefrontJdbcAdapter implements StorefrontReadStore, StorefrontAcc
             + " AND o.company_id = :company AND o.status = 'ACTIVE' AND o.available_quantity > 0 AND o.currency = :currency"
             + " AND m.company_id = :company AND m.kind = 'EXTERNAL' AND m.status = 'APPROVED'), " + NO_PRICE + "))";
 
+    private static final Logger log = LoggerFactory.getLogger(StorefrontJdbcAdapter.class);
+    /** Búsquedas más lentas que esto quedan en el log (para ver cuándo hace falta el índice o un índice nuevo). */
+    static final long SLOW_MS = 300;
+
     private final NamedParameterJdbcTemplate jdbc;
+    /** Índice de lectura del catálogo; sin él (pruebas, o apagado) todo se consulta en vivo. */
+    private StorefrontSearchIndexJdbc index;
 
     public StorefrontJdbcAdapter(NamedParameterJdbcTemplate marketplaceJdbc) {
         this.jdbc = marketplaceJdbc;
+    }
+
+    @Autowired(required = false)
+    void setSearchIndex(StorefrontSearchIndexJdbc index) {
+        this.index = index;
+    }
+
+    private static void logIfSlow(String what, long started, boolean indexed, SearchFilter filter) {
+        long ms = (System.nanoTime() - started) / 1_000_000;
+        if (ms >= SLOW_MS) {
+            log.warn("Catálogo lento: {} en {} ms ({}; texto={}, categoría={}, marca={})", what, ms, indexed ? "índice" : "en vivo",
+                    filter.like() != null, filter.categoryId(), filter.brands());
+        }
     }
 
     /**
@@ -100,9 +126,10 @@ public class StorefrontJdbcAdapter implements StorefrontReadStore, StorefrontAcc
             where.append(" AND p.category_id = :category");
             p.addValue("category", filter.categoryId());
         }
-        if (filter.brandId() != null) {
-            where.append(" AND p.brand_id = :brand");
-            p.addValue("brand", filter.brandId());
+        List<Long> brands = filter.brands();
+        if (!brands.isEmpty()) {
+            where.append(" AND p.brand_id IN (:brands)");
+            p.addValue("brands", brands);
         }
         if (filter.sellerId() != null) {
             where.append(" AND ").append(SELLER_PRODUCT);
@@ -136,6 +163,15 @@ public class StorefrontJdbcAdapter implements StorefrontReadStore, StorefrontAcc
 
     @Override
     public ProductPage search(long companyId, String currency, SearchFilter filter, String sort, int offset, int limit) {
+        long started = System.nanoTime();
+        boolean indexed = index != null && index.serves(companyId, currency, filter);
+        ProductPage page = indexed ? index.search(companyId, currency, filter, sort, offset, limit)
+                : liveSearch(companyId, currency, filter, sort, offset, limit);
+        logIfSlow("búsqueda", started, indexed, filter);
+        return page;
+    }
+
+    private ProductPage liveSearch(long companyId, String currency, SearchFilter filter, String sort, int offset, int limit) {
         MapSqlParameterSource p = params(companyId, currency);
         StringBuilder where = where(filter, p);
         Long total = jdbc.queryForObject("SELECT COUNT(*) FROM products p" + where, p, Long.class);
@@ -157,6 +193,14 @@ public class StorefrontJdbcAdapter implements StorefrontReadStore, StorefrontAcc
 
     @Override
     public Facets facets(long companyId, String currency, SearchFilter filter) {
+        long started = System.nanoTime();
+        boolean indexed = index != null && index.serves(companyId, currency, filter);
+        Facets facets = indexed ? index.facets(companyId, currency, filter) : liveFacets(companyId, currency, filter);
+        logIfSlow("conteos", started, indexed, filter);
+        return facets;
+    }
+
+    private Facets liveFacets(long companyId, String currency, SearchFilter filter) {
         MapSqlParameterSource pc = params(companyId, currency);
         List<FacetCount> categories = jdbc.query("SELECT c.id_category, c.name, COUNT(*) FROM products p"
                         + " JOIN categories c ON c.id_category = p.category_id AND c.deleted = 0" + where(filter.without(Facet.CATEGORY), pc)
@@ -276,7 +320,33 @@ public class StorefrontJdbcAdapter implements StorefrontReadStore, StorefrontAcc
     }
 
     @Override
+    public Map<Long, List<SpecRow>> specs(Collection<Long> productIds) {
+        Map<Long, List<SpecRow>> result = new LinkedHashMap<>();
+        if (productIds.isEmpty()) {
+            return result;
+        }
+        jdbc.query("""
+                SELECT pf.product_id, f.name, pf.value,
+                       CASE WHEN COUNT(u.id_unit_measurement) = 1 THEN MAX(u.symbol) END,
+                       CASE WHEN COUNT(u.id_unit_measurement) = 1 THEN MAX(u.display_decimals) END
+                  FROM product_features pf
+                  JOIN features f ON f.id_feature = pf.feature_id AND f.deleted = 0
+                  LEFT JOIN feature_unit_measurement fu ON fu.id_feature = f.id_feature
+                  LEFT JOIN units_measurement u ON u.id_unit_measurement = fu.id_unit_measurement AND u.deleted = 0 AND u.active = 1
+                 WHERE pf.product_id IN (:ids) AND pf.deleted = 0
+                 GROUP BY pf.product_id, f.id_feature, f.name, pf.value
+                 ORDER BY pf.product_id, f.name""", new MapSqlParameterSource("ids", productIds), rs -> {
+            result.computeIfAbsent(rs.getLong(1), k -> new ArrayList<>())
+                    .add(new SpecRow(rs.getString(2), rs.getDouble(3), rs.getString(4), (Integer) rs.getObject(5, Integer.class)));
+        });
+        return result;
+    }
+
+    @Override
     public List<CategoryRow> categories(long companyId, String currency) {
+        if (index != null && index.ready(companyId, currency)) {
+            return index.categories(companyId, currency);
+        }
         return jdbc.query("""
                 SELECT c.id_category, c.name, c.slug, COUNT(*) AS products
                   FROM products p JOIN categories c ON c.id_category = p.category_id AND c.deleted = 0
@@ -288,6 +358,9 @@ public class StorefrontJdbcAdapter implements StorefrontReadStore, StorefrontAcc
 
     @Override
     public List<BrandRow> brands(long companyId, String currency) {
+        if (index != null && index.ready(companyId, currency)) {
+            return index.brands(companyId, currency);
+        }
         return jdbc.query("""
                 SELECT b.id_brand, b.name, COUNT(*) AS products, b.slug
                   FROM products p JOIN brands b ON b.id_brand = p.brand_id

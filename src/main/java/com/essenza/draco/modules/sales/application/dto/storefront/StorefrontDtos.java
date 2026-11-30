@@ -124,10 +124,22 @@ public final class StorefrontDtos {
      * (cuatro o más estrellas, tres o más).
      */
     public record FacetsDto(List<FacetOptionDto> categories, List<FacetOptionDto> brands, long deals, List<FacetOptionDto> conditions,
-                            List<FacetOptionDto> ratings) {
+                            List<FacetOptionDto> ratings, List<PriceRangeDto> prices) {
+    }
+
+    /** Rango de precio sugerido: {@code min} null = "hasta max", {@code max} null = "desde min"; ambos inclusive. */
+    public record PriceRangeDto(BigDecimal min, BigDecimal max, long products) {
     }
 
     public record PageDto<T>(List<T> items, int page, int size, long total) {
+    }
+
+    /** Sugerencias del buscador mientras se escribe: hasta 5 productos (por relevancia), 3 categorías y 3 marcas. */
+    public record SuggestDto(List<ProductCardDto> products, List<CategoryDto> categories, List<BrandDto> brands) {
+    }
+
+    /** Listado y conteos de la misma búsqueda en una sola respuesta (una llamada en vez de dos). */
+    public record CatalogSearchDto(PageDto<ProductCardDto> products, FacetsDto facets) {
     }
 
     /** {@code offerId} vacío = lo vende la tienda. {@code available}: hasta 10 (no se publica el número exacto). */
@@ -150,8 +162,17 @@ public final class StorefrontDtos {
     public record SkuDto(Long skuId, String code, String name, String imageUrl, BigDecimal compareAtPrice, List<OptionDto> options) {
     }
 
+    /** Característica del producto: {@code unit} vacío = valor sin unidad (cantidad, índice). */
+    public record SpecDto(String name, BigDecimal value, String unit) {
+    }
+
     public record ProductDetailDto(Long id, String slug, String name, String description, String category, String brand,
-                                   List<String> images, List<SkuDto> skus, String brandSlug) {
+                                   List<String> images, List<SkuDto> skus, String brandSlug, List<SpecDto> specs) {
+
+        public ProductDetailDto(Long id, String slug, String name, String description, String category, String brand,
+                                List<String> images, List<SkuDto> skus, String brandSlug) {
+            this(id, slug, name, description, category, brand, images, skus, brandSlug, List.of());
+        }
 
         public ProductDetailDto(Long id, String slug, String name, String description, String category, String brand,
                                 List<String> images, List<SkuDto> skus) {

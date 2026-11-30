@@ -29,6 +29,7 @@ import org.springframework.jdbc.datasource.DataSourceUtils;
 import org.springframework.stereotype.Component;
 
 import com.essenza.draco.config.schema.SchemaConstraints.ForeignKey;
+import com.essenza.draco.config.schema.SchemaConstraints.FullTextIndex;
 import com.essenza.draco.config.schema.SchemaConstraints.NullableColumn;
 
 import jakarta.persistence.CheckConstraint;
@@ -106,7 +107,8 @@ public class SchemaFinisher {
             return;
         }
         try {
-            Report report = finish(SchemaConstraints.foreignKeys(), checksOf(entityClasses()), SchemaConstraints.nullableColumns());
+            Report report = finish(SchemaConstraints.foreignKeys(), checksOf(entityClasses()), SchemaConstraints.nullableColumns(),
+                    SchemaConstraints.fullTextIndexes());
             if (report.isEmpty()) {
                 log.info("Esquema completo: llaves foráneas, CHECK y columnas opcionales al día.");
                 return;
@@ -121,6 +123,12 @@ public class SchemaFinisher {
 
     /** Una corrida idempotente sobre la base del {@link DataSource}. */
     Report finish(List<ForeignKey> foreignKeys, List<CheckSpec> checks, List<NullableColumn> nullable) throws SQLException {
+        return finish(foreignKeys, checks, nullable, List.of());
+    }
+
+    /** Igual, y además los índices FULLTEXT que falten. */
+    Report finish(List<ForeignKey> foreignKeys, List<CheckSpec> checks, List<NullableColumn> nullable,
+            List<FullTextIndex> fullText) throws SQLException {
         List<String> applied = new ArrayList<>();
         List<String> pending = new ArrayList<>();
         List<String> skipped = new ArrayList<>();
@@ -142,6 +150,9 @@ public class SchemaFinisher {
         }
         for (ForeignKey fk : foreignKeys) {
             addForeignKey(jdbc, fk, applied, pending, skipped);
+        }
+        for (FullTextIndex index : fullText) {
+            addFullText(jdbc, index, applied, pending, skipped);
         }
         if (hasCheckCatalog(jdbc)) {
             for (CheckSpec check : checks) {
@@ -202,6 +213,45 @@ public class SchemaFinisher {
                 + ") REFERENCES " + id(fk.refTable()) + " (" + id(fk.refColumn()) + ")",
                 "llave " + fk.name() + " (" + fk.table() + "." + fk.column() + " → " + fk.refTable() + ")", applied, pending,
                 skipped);
+    }
+
+    /**
+     * FULLTEXT con parser ngram. {@code innodb_ft_enable_stopword} es de sesión y se lee al crear el índice, por eso se
+     * apaga y se crea en la misma conexión.
+     */
+    private void addFullText(JdbcTemplate jdbc, FullTextIndex index, List<String> applied, List<String> pending,
+            List<String> skipped) {
+        if (!columnExists(jdbc, index.table(), index.column())) {
+            return;
+        }
+        Integer existing = jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() "
+                + "AND TABLE_NAME = ? AND INDEX_NAME = ?", Integer.class, index.table(), index.name());
+        if (existing != null && existing > 0) {
+            return;
+        }
+        String sql = "ALTER TABLE " + id(index.table()) + " ADD FULLTEXT INDEX " + id(index.name()) + " (" + id(index.column())
+                + ") WITH PARSER ngram";
+        String what = "FULLTEXT " + index.name() + " en " + index.table() + "." + index.column();
+        if (mode != Mode.APPLY) {
+            pending.add(what + " — SET SESSION innodb_ft_enable_stopword = OFF; " + sql);
+            return;
+        }
+        try {
+            jdbc.execute((Connection c) -> {
+                try (java.sql.Statement st = c.createStatement()) {
+                    st.execute("SET SESSION innodb_ft_enable_stopword = OFF");
+                    try {
+                        st.execute(sql);
+                    } finally {
+                        st.execute("SET SESSION innodb_ft_enable_stopword = ON");
+                    }
+                }
+                return null;
+            });
+            applied.add(what);
+        } catch (RuntimeException ex) {
+            skipped.add(what + ": " + rootMessage(ex));
+        }
     }
 
     private void syncCheck(JdbcTemplate jdbc, CheckSpec check, List<String> applied, List<String> pending,

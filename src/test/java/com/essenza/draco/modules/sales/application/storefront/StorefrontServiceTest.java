@@ -152,6 +152,39 @@ class StorefrontServiceTest {
     }
 
     @Test
+    void suggestMatchesCategoriesAndBrandsWithoutAccentsAndSkipsShortText() {
+        when(read.search(anyLong(), any(), any(StorefrontReadStore.SearchFilter.class), any(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyInt())).thenReturn(new StorefrontReadStore.ProductPage(List.of(), 0));
+        when(read.categories(7L, "COP")).thenReturn(List.of(new StorefrontReadStore.CategoryRow(1, "Cafetería", "cafeteria", 2),
+                new StorefrontReadStore.CategoryRow(2, "Café molido", "cafe", 9), new StorefrontReadStore.CategoryRow(3, "Hogar", "hogar", 5)));
+        when(read.brands(7L, "COP")).thenReturn(List.of(new StorefrontReadStore.BrandRow(4, "Juan Valdez Café", 3, "jv")));
+
+        var s = store.suggest(" CAFE ");
+        assertThat(s.categories()).extracting(c -> c.name()).containsExactly("Café molido", "Cafetería");
+        assertThat(s.brands()).extracting(b -> b.name()).containsExactly("Juan Valdez Café");
+        verify(read).search(eq(7L), eq("COP"), any(StorefrontReadStore.SearchFilter.class), eq("RELEVANCE"), eq(0), eq(5));
+
+        var empty = store.suggest("c");
+        assertThat(empty.products()).isEmpty();
+        assertThat(empty.categories()).isEmpty();
+    }
+
+    @Test
+    void withTextAndNoSortOrdersByRelevanceAndPassesTheRawText() {
+        when(read.search(anyLong(), any(), any(StorefrontReadStore.SearchFilter.class), any(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyInt())).thenReturn(new StorefrontReadStore.ProductPage(List.of(), 0));
+        store.search(new StorefrontService.CatalogQuery("camisa lino", null, null, null, null, null, false, null, null), null, 0, 24);
+        store.search(new StorefrontService.CatalogQuery(null, null, null, null, null, null, false, null, null), " ", 0, 24);
+
+        ArgumentCaptor<StorefrontReadStore.SearchFilter> filter = ArgumentCaptor.forClass(StorefrontReadStore.SearchFilter.class);
+        ArgumentCaptor<String> sort = ArgumentCaptor.forClass(String.class);
+        verify(read, org.mockito.Mockito.times(2)).search(eq(7L), eq("COP"), filter.capture(), sort.capture(),
+                org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt());
+        assertThat(sort.getAllValues()).containsExactly("RELEVANCE", "NEWEST");
+        assertThat(filter.getAllValues().get(0).text()).isEqualTo("camisa lino");
+    }
+
+    @Test
     void sellerPageOnlyForApprovedSellersAndWithoutPrivateData() {
         when(read.seller(7L, "COP", 9L)).thenReturn(java.util.Optional.of(new StorefrontReadStore.SellerRow(9L, "Moda Andina", "Medellín",
                 "Ropa de lino", "http://inseguro.co", java.time.LocalDateTime.parse("2025-03-10T12:00:00"), 4)));

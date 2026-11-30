@@ -22,7 +22,7 @@ public class ClienteHookJdbcStore implements ClienteHookOutbox {
     }
 
     @Override
-    public void enqueue(long orderId, String event, Instant now) {
+    public void enqueue(long orderId, String event, String eventKey, Instant now) {
         // Solo compras de la tienda pública (tienen enlace de seguimiento); el resto (mostrador, panel) no se avisa.
         jdbc.update("""
                 INSERT INTO cliente_hooks (company_id, event, event_key, purchase_number, order_number, tracking_number, carrier_name,
@@ -35,7 +35,7 @@ public class ClienteHookJdbcStore implements ClienteHookOutbox {
                   LEFT JOIN carriers c ON c.id_carrier = o.carrier_id
                  WHERE o.id_order = :order AND p.purchase_number IS NOT NULL
                 ON DUPLICATE KEY UPDATE event_key = event_key""",
-                new MapSqlParameterSource("event", event).addValue("key", event + ":" + orderId)
+                new MapSqlParameterSource("event", event).addValue("key", eventKey)
                         .addValue("order", orderId).addValue("now", utc(now)));
     }
 

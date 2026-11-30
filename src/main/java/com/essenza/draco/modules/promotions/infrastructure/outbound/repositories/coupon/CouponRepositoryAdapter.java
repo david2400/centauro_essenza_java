@@ -76,4 +76,10 @@ public class CouponRepositoryAdapter implements CouponRepository {
     public boolean incrementUsageCount(Long couponId) {
         return jpa.incrementUsageCount(couponId) > 0;
     }
+
+    @Override
+    @Transactional
+    public boolean deactivateUnused(String code) {
+        return jpa.deactivateUnused(code) > 0;
+    }
 }

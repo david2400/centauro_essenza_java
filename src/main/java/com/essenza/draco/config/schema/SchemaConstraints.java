@@ -26,6 +26,17 @@ public final class SchemaConstraints {
     public record NullableColumn(String table, String column) {
     }
 
+    /**
+     * Índice FULLTEXT con parser ngram (JPA no los declara). Se crea sin palabras vacías: con ngram, una palabra vacía de
+     * una letra ("a", "i") descartaría todo token que la contenga y la búsqueda en español no encontraría casi nada.
+     */
+    public record FullTextIndex(String table, String name, String column) {
+    }
+
+    /** Búsqueda del catálogo público (StorefrontSearchIndexJdbc). */
+    static final List<FullTextIndex> FULL_TEXT = List.of(
+            new FullTextIndex("storefront_product_search", "ft_sps_search_text", "search_text"));
+
     /** Hacia entidades con borrado lógico (antes db/fk-borrado-logico.sql). */
     static final List<ForeignKey> SOFT_DELETE_TARGETS = List.of(
             fk("fk_cash_movements_session", "cash_movements", "cash_session_id", "cash_sessions", "id_cash_session"),
@@ -94,6 +105,10 @@ public final class SchemaConstraints {
 
     public static List<NullableColumn> nullableColumns() {
         return NULLABLE;
+    }
+
+    public static List<FullTextIndex> fullTextIndexes() {
+        return FULL_TEXT;
     }
 
     private static ForeignKey fk(String name, String table, String column, String refTable, String refColumn) {

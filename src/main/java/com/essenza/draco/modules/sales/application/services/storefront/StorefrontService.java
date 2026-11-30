@@ -12,7 +12,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +28,7 @@ import com.essenza.draco.modules.sales.application.dto.payment.StartPurchaseChec
 import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.CreatePurchaseRequest;
 import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.PurchaseDetailDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BrandDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BuyerInput;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BrandProfileDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CategoryDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutRequest;
@@ -34,7 +37,11 @@ import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponRequest;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.DeliveryViewDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.FacetOptionDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CatalogSearchDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SuggestDto;
+import com.essenza.draco.modules.sales.domain.model.storefront.SearchText;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.FacetsDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PriceRangeDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.LineViewDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OptionDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.StepViewDto;
@@ -60,6 +67,7 @@ import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReviewStore;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductDetailDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SkuDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SpecDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.StoreInfoDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SubOrderViewDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingOptionDto;
@@ -69,6 +77,7 @@ import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateway
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateways;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontAccessStore;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore;
+import com.essenza.draco.modules.sales.domain.model.storefront.ProductSpec;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.OfferRow;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.ProductRow;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.SkuRef;
@@ -91,6 +100,7 @@ import com.essenza.draco.shared.common.promotions.Coupons;
 import com.essenza.draco.shared.common.promotions.Coupons.CouponTerms;
 import com.essenza.draco.shared.exceptions.ConflictException;
 import com.essenza.draco.shared.exceptions.NotFoundException;
+import com.essenza.draco.shared.common.bookings.ServiceProducts;
 import com.essenza.draco.shared.security.ActorScope;
 import com.essenza.draco.shared.security.RequestActor;
 
@@ -110,7 +120,8 @@ public class StorefrontService {
     static final int MAX_PAGE = 48;
     /** Vigencia de los cupones: la misma zona que las órdenes del panel. */
     static final ZoneId ZONE = ZoneId.of("America/Bogota");
-    static final Set<String> SORTS = Set.of("NEWEST", "NAME", "PRICE_ASC", "PRICE_DESC", "DISCOUNT");
+    /** RELEVANCE: por coincidencia con el texto (con el índice del catálogo); es el orden por defecto cuando hay búsqueda. */
+    static final Set<String> SORTS = Set.of("NEWEST", "NAME", "PRICE_ASC", "PRICE_DESC", "DISCOUNT", "RELEVANCE");
 
     private final StorefrontReadStore read;
     private final StorefrontAccessStore access;
@@ -132,6 +143,7 @@ public class StorefrontService {
     private StorefrontReviewStore reviews;
     private Coupons coupons;
     private PaymentGateways gateways;
+    private ServiceProducts services;
 
     @Autowired
     public StorefrontService(StorefrontReadStore read, StorefrontAccessStore access, ShippingQuotes shippingQuotes,
@@ -176,6 +188,12 @@ public class StorefrontService {
      * Pasarelas del servidor (opcional): la tienda solo ofrece los medios cuya pasarela tiene llaves. Sin esto un medio
      * activo sin llaves aparecería en el pago y fallaría al crear el link.
      */
+    /** Servicios con agenda (opcional): se reservan desde su ficha, no desde el carrito. */
+    @Autowired(required = false)
+    public void setServices(ServiceProducts services) {
+        this.services = services;
+    }
+
     @Autowired(required = false)
     public void setGateways(PaymentGateways gateways) {
         this.gateways = gateways;
@@ -291,11 +309,20 @@ public class StorefrontService {
 
     /**
      * Filtros del catálogo tal como llegan de la tienda. {@code deals}: solo con precio rebajado; {@code condition}: NEW,
-     * USED o REFURBISHED; {@code minRating}: 1 a 5 (promedio de reseñas aprobadas).
+     * USED o REFURBISHED; {@code minRating}: 1 a 5 (promedio de reseñas aprobadas); {@code brandIds}: varias marcas
+     * (cualquiera de ellas), además de {@code brandId}.
      */
     public record CatalogQuery(String q, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId,
-                               boolean deals, String condition, Integer minRating) {
+                               boolean deals, String condition, Integer minRating, List<Long> brandIds) {
+
+        public CatalogQuery(String q, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId,
+                            boolean deals, String condition, Integer minRating) {
+            this(q, categoryId, brandId, minPrice, maxPrice, sellerId, deals, condition, minRating, null);
+        }
     }
+
+    /** Tope de marcas a la vez en un filtro (la URL de la tienda no debería traer más). */
+    static final int MAX_BRANDS = 20;
 
     /** Catálogo con todos los filtros (incluidos ofertas, condición y calificación). */
     public PageDto<ProductCardDto> search(CatalogQuery query, String sort, Integer page, Integer size) {
@@ -303,12 +330,43 @@ public class StorefrontService {
         StorefrontReadStore.SearchFilter filter = filter(query);
         int p = page == null || page < 0 ? 0 : Math.min(page, 1000);
         int s = size == null || size <= 0 ? 24 : Math.min(size, MAX_PAGE);
-        String order = sort == null ? "NEWEST" : sort.trim().toUpperCase(Locale.ROOT);
+        String order = sort == null || sort.isBlank() ? (filter.like() != null ? "RELEVANCE" : "NEWEST")
+                : sort.trim().toUpperCase(Locale.ROOT);
         if (!SORTS.contains(order)) {
             throw new OrderRuleViolation("Orden no válido: " + sort + ".");
         }
         StorefrontReadStore.ProductPage found = read.search(company, currency, filter, order, p * s, s);
         return new PageDto<>(cards(company, found.ids()), p, s, found.total());
+    }
+
+    static final int SUGGEST_PRODUCTS = 5;
+    static final int SUGGEST_GROUPS = 3;
+
+    /**
+     * Sugerencias del buscador: productos por relevancia y las categorías y marcas cuyo nombre contiene el texto (sin
+     * tildes), las de más productos primero. Con menos de 2 letras no se busca.
+     */
+    public SuggestDto suggest(String q) {
+        String text = q == null ? "" : q.strip().replaceAll("\\s+", " ");
+        if (text.length() > 80) {
+            text = text.substring(0, 80);
+        }
+        if (text.length() < 2) {
+            return new SuggestDto(List.of(), List.of(), List.of());
+        }
+        String needle = SearchText.fold(text);
+        List<ProductCardDto> products = search(new CatalogQuery(text, null, null, null, null, null, false, null, null), "RELEVANCE",
+                0, SUGGEST_PRODUCTS).items();
+        List<CategoryDto> categories = categories().stream().filter(c -> SearchText.fold(c.name()).contains(needle))
+                .sorted(java.util.Comparator.comparingInt(CategoryDto::products).reversed()).limit(SUGGEST_GROUPS).toList();
+        List<BrandDto> brands = brands().stream().filter(b -> SearchText.fold(b.name()).contains(needle))
+                .sorted(java.util.Comparator.comparingInt(BrandDto::products).reversed()).limit(SUGGEST_GROUPS).toList();
+        return new SuggestDto(products, categories, brands);
+    }
+
+    /** Listado y conteos de la misma búsqueda (la tienda los pide juntos: una llamada en vez de dos). */
+    public CatalogSearchDto searchWithFacets(CatalogQuery query, String sort, Integer page, Integer size) {
+        return new CatalogSearchDto(search(query, sort, page, size), facets(query));
     }
 
     /** Conteos de los filtros para la búsqueda actual (los mismos filtros que la búsqueda). */
@@ -327,7 +385,8 @@ public class StorefrontService {
         return new FacetsDto(
                 f.categories().stream().map(c -> new FacetOptionDto(String.valueOf(c.id()), c.name(), c.products())).toList(),
                 f.brands().stream().map(b -> new FacetOptionDto(String.valueOf(b.id()), b.name(), b.products())).toList(),
-                f.deals(), conditions, ratings);
+                f.deals(), conditions, ratings,
+                f.prices().stream().map(r -> new PriceRangeDto(r.min(), r.max(), r.products())).toList());
     }
 
     static final Map<String, String> CONDITION_LABELS = Map.of("NEW", "Nuevo", "USED", "Usado", "REFURBISHED", "Reacondicionado");
@@ -350,8 +409,12 @@ public class StorefrontService {
         if (minRating != null && (minRating < 1 || minRating > 5)) {
             throw new OrderRuleViolation("La calificación mínima va de 1 a 5.");
         }
+        if (query.brandIds() != null && query.brandIds().stream().distinct().count() > MAX_BRANDS) {
+            throw new OrderRuleViolation("Se pueden elegir hasta " + MAX_BRANDS + " marcas a la vez.");
+        }
+        // El texto sin escapar va también para el índice FULLTEXT (SearchText toma solo letras y dígitos).
         return new StorefrontReadStore.SearchFilter(StorefrontRules.likePattern(query.q()), query.categoryId(), query.brandId(),
-                minPrice, maxPrice, query.sellerId(), query.deals(), condition, minRating);
+                minPrice, maxPrice, query.sellerId(), query.deals(), condition, minRating, query.q(), query.brandIds());
     }
 
     /** Tope de {@link #cards(List)}: una página de favoritos o de vistos recientemente. */
@@ -422,10 +485,13 @@ public class StorefrontService {
         }
         Map<Long, SellerReputationDto> reputations = reputations(company, views.stream().flatMap(v -> v.options().stream())
                 .map(OptionDto::sellerId).filter(java.util.Objects::nonNull).collect(Collectors.toCollection(java.util.LinkedHashSet::new)));
+        List<SpecDto> specs = read.specs(List.of(id)).getOrDefault(id, List.of()).stream()
+                .map(s -> ProductSpec.of(s.name(), s.value(), s.unit(), s.decimals()))
+                .map(s -> new SpecDto(s.name(), s.value(), s.unit())).toList();
         return new ProductDetailDto(row.id(), row.slug(), row.name(), row.description(), row.category(), row.brand(), images,
                 views.stream().map(v -> new SkuDto(v.skuId(), v.code(), v.name(), v.imageUrl(), v.compareAt(),
                         withReputation(v.options(), reputations))).toList(),
-                row.brandSlug());
+                row.brandSlug(), specs);
     }
 
     // ── Reseñas ────────────────────────────────────────────────────────────
@@ -686,13 +752,13 @@ public class StorefrontService {
         if (!Boolean.TRUE.equals(request.acceptTerms())) {
             throw new OrderRuleViolation("Debes aceptar los términos y la política de datos.");
         }
-        Buyer buyer = StorefrontRules.buyer(request.buyer() == null ? null : new Buyer(request.buyer().name(), request.buyer().docType(),
-                request.buyer().docNumber(), request.buyer().email(), request.buyer().phone()));
+        Buyer buyer = buyer(request.buyer());
         Address address = StorefrontRules.address(request.delivery() == null ? null : new Address(request.delivery().recipientName(),
                 request.delivery().phone(), request.delivery().address(), request.delivery().addressDetail(), request.delivery().city(),
                 request.delivery().state(), request.delivery().notes()), buyer.name(), buyer.phone());
         List<CartLine> lines = StorefrontRules.cart(request.lines() == null ? null : request.lines().stream()
                 .map(l -> l == null ? null : new CartLine(l.skuId(), l.offerId(), l.quantity() == null ? 0 : l.quantity())).toList());
+        rejectServices(lines);
         Long method = gateway(request.paymentMethodId());
         var delivery = request.delivery();
         List<ShippingOptionDto> options = shippingOptions(company, delivery.countryId(), delivery.stateId(), delivery.cityId(),
@@ -706,27 +772,78 @@ public class StorefrontService {
                 .orElseThrow(() -> new ConflictException("La opción de envío elegida ya no está disponible. Revisa el envío e inténtalo de nuevo."));
         Long carrierId = shippingOption.carrierId();
 
-        SaveOrderDetailsDto details = new SaveOrderDetailsDto(
-                new SaveOrderDetailsDto.Customer(null, "NIT".equals(buyer.docType()) ? "COMPANY" : "PERSON", buyer.docType(),
-                        buyer.docNumber(), buyer.name(), buyer.email(), buyer.phone(), address.address(), address.city()),
+        SaveOrderDetailsDto details = onlineOrder(customer(buyer, address.address(), address.city()),
                 new SaveOrderDetailsDto.Delivery("SHIPPING", null, address.recipientName(), address.phone(), address.address(),
                         address.addressDetail(), delivery.countryId(), delivery.stateId(), delivery.cityId(),
                         delivery.country() == null || delivery.country().isBlank() ? "Colombia" : delivery.country().trim(),
                         address.state(), address.city(), null, address.notes(), carrierId, shippingOption.amount(),
                         shippingOption.deliveryTo()),
-                couponOf(request.couponCode()), "ONLINE", null, null, null, null, null, "Compra en la tienda en línea.", address.notes(),
-                ACTOR_NAME);
+                couponOf(request.couponCode()), address.notes());
         CreatePurchaseRequest create = new CreatePurchaseRequest(details,
                 lines.stream().map(l -> new CreatePurchaseRequest.Line(l.skuId(), l.offerId(), l.quantity())).toList());
 
+        return open(company, buyer, create, method).result();
+    }
+
+    /** Compra abierta en la tienda: lo que recibe el comprador y la compra creada. */
+    public record PlacedOrder(CheckoutResultDto result, PurchaseDetailDto purchase) {
+    }
+
+    /**
+     * Compra armada por otro flujo de la tienda (p. ej. reservar un servicio): pasa por el mismo límite de intentos,
+     * términos, validación del comprador y medio de pago que el carrito, y deja el enlace privado y el link de pago.
+     * {@code order} recibe el comprador validado y devuelve la compra a crear.
+     */
+    @Transactional
+    public PlacedOrder place(BuyerInput buyerInput, Boolean acceptTerms, Long paymentMethodId, String clientKey,
+                             Function<Buyer, CreatePurchaseRequest> order) {
+        long company = company();
+        if (!checkoutLimiter.tryAcquire(clientKey, clock.instant())) {
+            throw new ConflictException("Demasiados intentos de compra. Espera un momento e inténtalo de nuevo.");
+        }
+        if (!Boolean.TRUE.equals(acceptTerms)) {
+            throw new OrderRuleViolation("Debes aceptar los términos y la política de datos.");
+        }
+        Buyer buyer = buyer(buyerInput);
+        Long method = gateway(paymentMethodId);
+        return open(company, buyer, order.apply(buyer), method);
+    }
+
+    /** Cliente de la orden a partir del comprador validado (NIT = empresa). */
+    public static SaveOrderDetailsDto.Customer customer(Buyer buyer, String billingAddress, String billingCity) {
+        return new SaveOrderDetailsDto.Customer(null, "NIT".equals(buyer.docType()) ? "COMPANY" : "PERSON", buyer.docType(),
+                buyer.docNumber(), buyer.name(), buyer.email(), buyer.phone(), billingAddress, billingCity);
+    }
+
+    /** Cabecera de una orden de la tienda en línea: canal ONLINE, a nombre del actor "Tienda en línea". */
+    public static SaveOrderDetailsDto onlineOrder(SaveOrderDetailsDto.Customer customer, SaveOrderDetailsDto.Delivery delivery,
+                                                  SaveOrderDetailsDto.Discount discount, String customerNotes) {
+        return new SaveOrderDetailsDto(customer, delivery, discount, "ONLINE", null, null, null, null, null,
+                "Compra en la tienda en línea.", customerNotes, ACTOR_NAME);
+    }
+
+    /** Crea la compra, el enlace privado (solo su hash en la base) y el link de pago, a nombre de la tienda. */
+    private PlacedOrder open(long company, Buyer buyer, CreatePurchaseRequest create, Long method) {
         return ActorScope.runAs(actor(company), () -> {
             PurchaseDetailDto purchase = purchases.create(create);
             String token = StorefrontRules.newToken();
             access.insert(purchase.id(), company, StorefrontRules.hash(token), buyer.email(), clock.instant());
             PurchaseCheckoutDto link = checkout.start(purchase.id(), new StartPurchaseCheckoutDto(method, buyer.email(),
                     returnUrl(token)));
-            return new CheckoutResultDto(token, purchase.number(), link.amount(), link.checkoutUrl());
+            return new PlacedOrder(new CheckoutResultDto(token, purchase.number(), link.amount(), link.checkoutUrl()), purchase);
         });
+    }
+
+    private static Buyer buyer(BuyerInput b) {
+        return StorefrontRules.buyer(b == null ? null : new Buyer(b.name(), b.docType(), b.docNumber(), b.email(), b.phone()));
+    }
+
+    /** Los servicios se reservan con fecha y hora desde su ficha, no desde el carrito. */
+    private void rejectServices(List<CartLine> lines) {
+        if (services != null
+                && !services.serviceSkus(lines.stream().map(CartLine::skuId).filter(Objects::nonNull).toList()).isEmpty()) {
+            throw new OrderRuleViolation("Los servicios se reservan desde su ficha, eligiendo fecha y hora.");
+        }
     }
 
     /** Cupón del checkout: va con el subpedido de la tienda (Ventas lo valida y lo descuenta al crear la orden). */
@@ -825,6 +942,11 @@ public class StorefrontService {
     /** Empresa de la tienda pública para los servicios que cuelgan de ella (404 si la tienda está apagada). */
     public long storeCompany() {
         return company();
+    }
+
+    /** Compra del enlace privado, con el mismo límite de consultas que ver el pedido. 404 si no es de la tienda. */
+    public long purchaseFor(String token, String clientKey) {
+        return purchaseOf(token, company(), clientKey);
     }
 
     private long company() {

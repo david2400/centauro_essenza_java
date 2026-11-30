@@ -25,4 +25,8 @@ public interface JpaCouponRepository extends JpaRepository<CouponEntity, Long> {
     @Modifying
     @Query("UPDATE CouponEntity c SET c.usageCount = c.usageCount + 1 WHERE c.id = :id")
     int incrementUsageCount(@Param("id") Long id);
+
+    @Modifying
+    @Query("UPDATE CouponEntity c SET c.isActive = false WHERE c.code = :code AND c.isActive = true AND c.usageCount = 0")
+    int deactivateUnused(@Param("code") String code);
 }
