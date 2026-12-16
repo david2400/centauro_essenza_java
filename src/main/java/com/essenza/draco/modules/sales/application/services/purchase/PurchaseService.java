@@ -95,6 +95,21 @@ public class PurchaseService {
         long company = actor.companyId();
         SaveOrderDetailsDto details = input.details();
 
+        // Descuento por línea (promociones de la tienda): solo en venta propia, sumado por SKU como las cantidades.
+        Map<Long, BigDecimal> ownDiscounts = new HashMap<>();
+        for (CreatePurchaseRequest.Line line : input.lines()) {
+            if (line.discount() == null || line.discount().signum() == 0) {
+                continue;
+            }
+            if (line.discount().signum() < 0) {
+                throw new OrderRuleViolation("El descuento de una línea no puede ser negativo.");
+            }
+            if (line.offerId() != null) {
+                throw new OrderRuleViolation("Los descuentos por línea aplican a productos de la tienda propia.");
+            }
+            ownDiscounts.merge(line.skuId(), line.discount(), BigDecimal::add);
+        }
+
         List<Item> cart = CartSplit.merge(input.lines().stream()
                 .map(line -> new Item(line.skuId(), line.offerId(), null, line.quantity() == null ? 0 : line.quantity()))
                 .toList());
@@ -146,7 +161,8 @@ public class PurchaseService {
         for (Group group : groups) {
             if (group.own()) {
                 List<CreateFullOrderDto.Line> lines = group.items().stream()
-                        .map(item -> new CreateFullOrderDto.Line(null, item.skuId(), item.quantity(), null)).toList();
+                        .map(item -> new CreateFullOrderDto.Line(null, item.skuId(), item.quantity(), ownDiscounts.get(item.skuId())))
+                        .toList();
                 OrderDto order = orders.createFull(new CreateFullOrderDto(ownDetails(details, header.number()), lines));
                 purchases.linkOrder(purchaseId, order.getId(), ownSeller);
                 note(order.getId(), header.number(), null, actor);

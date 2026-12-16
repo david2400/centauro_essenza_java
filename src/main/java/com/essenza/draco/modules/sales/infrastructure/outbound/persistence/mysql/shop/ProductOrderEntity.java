@@ -19,7 +19,9 @@ import jakarta.persistence.Column;
 @Table(name = "product_orders",
         indexes = {
                 @Index(name = "idx_product_orders_sku", columnList = "sku_id"),
-                @Index(name = "ix_product_orders_offer", columnList = "offer_id")})
+                @Index(name = "ix_product_orders_offer", columnList = "offer_id"),
+                // "Comprados juntos" de la tienda: pedidos de un producto.
+                @Index(name = "ix_product_orders_product", columnList = "product_id, order_id")})
 public class ProductOrderEntity extends AuditInfo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -104,6 +104,9 @@ class StorefrontSearchIndexJdbcTest {
         assertThat(index.serves(1L, "COP", all)).isTrue();
         assertThat(index.serves(1L, "USD", all)).isFalse();
         assertThat(index.serves(1L, "COP", bySeller)).isFalse();
+        SearchFilter byAttribute = new SearchFilter(null, 3L, null, null, null, null, false, null, null, null, null, Map.of(1L, List.of(4L)));
+        assertThat(index.serves(1L, "COP", byAttribute)).isFalse();
+        assertThat(index.serves(1L, "COP", byAttribute.withoutAttributes())).isTrue();
     }
 
     @Test

@@ -92,9 +92,12 @@ public class StorefrontSearchIndexJdbc implements StorefrontSearchIndex {
         return companyId + "|" + currency;
     }
 
-    /** ¿Esta búsqueda se puede responder desde el índice? (el filtro por vendedor sigue en vivo). */
+    /**
+     * ¿Esta búsqueda se puede responder desde el índice? Los filtros por vendedor y por opciones de atributos siguen en
+     * vivo (el índice no los guarda).
+     */
     boolean serves(long companyId, String currency, SearchFilter filter) {
-        return filter.sellerId() == null && ready(companyId, currency);
+        return filter.sellerId() == null && !filter.hasAttributes() && ready(companyId, currency);
     }
 
     /** ¿El índice de la empresa y moneda ya se construyó en esta instancia? */

@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 /** Compras multivendedor (contrato JSON en snake_case). */
@@ -32,7 +33,13 @@ public final class PurchaseDtos {
         public record Line(
                 @NotNull Long skuId,
                 @Schema(description = "Oferta de un vendedor externo; vacío = venta propia") Long offerId,
-                @NotNull @Positive Integer quantity) {
+                @NotNull @Positive Integer quantity,
+                @Schema(description = "Descuento de la línea (p. ej. una promoción de la tienda); solo en venta propia")
+                @PositiveOrZero BigDecimal discount) {
+
+            public Line(Long skuId, Long offerId, Integer quantity) {
+                this(skuId, offerId, quantity, null);
+            }
         }
     }
 

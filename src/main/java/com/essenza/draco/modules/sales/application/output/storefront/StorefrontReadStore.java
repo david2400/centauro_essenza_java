@@ -21,13 +21,36 @@ public interface StorefrontReadStore {
      * "desde" del producto (el menor precio entre la tienda, si tiene unidades, y las ofertas activas). {@code text}: la
      * misma búsqueda sin escapar, para el índice FULLTEXT ({@code null} = se busca solo con {@code like}).
      * {@code brandIds}: varias marcas a la vez (cualquiera de ellas); se suma a {@code brandId}. Usar {@link #brands()}.
+     * {@code attributes}: opciones de atributos de la ficha (color, talla…) agrupadas por atributo: el producto debe tener
+     * alguna opción de cada atributo pedido (en el producto o en alguna de sus variantes). Vacío = sin ese filtro.
      */
     record SearchFilter(String like, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId,
-                        boolean deals, String condition, Integer minRating, String text, List<Long> brandIds) {
+                        boolean deals, String condition, Integer minRating, String text, List<Long> brandIds,
+                        Map<Long, List<Long>> attributes) {
+
+        public SearchFilter {
+            attributes = attributes == null ? Map.of() : attributes;
+        }
+
+        public SearchFilter(String like, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId,
+                            boolean deals, String condition, Integer minRating, String text, List<Long> brandIds) {
+            this(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, condition, minRating, text, brandIds, Map.of());
+        }
 
         public SearchFilter(String like, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId,
                             boolean deals, String condition, Integer minRating, String text) {
             this(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, condition, minRating, text, null);
+        }
+
+        /** ¿Pide opciones de atributos? (el índice de búsqueda no las conoce: esas búsquedas van en vivo). */
+        public boolean hasAttributes() {
+            return !attributes.isEmpty();
+        }
+
+        /** Mismo filtro sin opciones de atributos (base para contar las opciones de cada atributo). */
+        public SearchFilter withoutAttributes() {
+            return new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, condition, minRating, text, brandIds,
+                    Map.of());
         }
 
         /** Marcas pedidas (brandId y brandIds juntas, sin repetir); vacía = todas. */
@@ -54,12 +77,18 @@ public interface StorefrontReadStore {
         /** Mismo filtro sin una dimensión (para contar las opciones de esa dimensión dentro de los demás filtros). */
         public SearchFilter without(Facet facet) {
             return switch (facet) {
-                case CATEGORY -> new SearchFilter(like, null, brandId, minPrice, maxPrice, sellerId, deals, condition, minRating, text, brandIds);
-                case BRAND -> new SearchFilter(like, categoryId, null, minPrice, maxPrice, sellerId, deals, condition, minRating, text, null);
-                case DEALS -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, false, condition, minRating, text, brandIds);
-                case CONDITION -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, null, minRating, text, brandIds);
-                case RATING -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, condition, null, text, brandIds);
-                case PRICE -> new SearchFilter(like, categoryId, brandId, null, null, sellerId, deals, condition, minRating, text, brandIds);
+                case CATEGORY -> new SearchFilter(like, null, brandId, minPrice, maxPrice, sellerId, deals, condition, minRating, text, brandIds,
+                        attributes);
+                case BRAND -> new SearchFilter(like, categoryId, null, minPrice, maxPrice, sellerId, deals, condition, minRating, text, null,
+                        attributes);
+                case DEALS -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, false, condition, minRating, text, brandIds,
+                        attributes);
+                case CONDITION -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, null, minRating, text, brandIds,
+                        attributes);
+                case RATING -> new SearchFilter(like, categoryId, brandId, minPrice, maxPrice, sellerId, deals, condition, null, text, brandIds,
+                        attributes);
+                case PRICE -> new SearchFilter(like, categoryId, brandId, null, null, sellerId, deals, condition, minRating, text, brandIds,
+                        attributes);
             };
         }
     }
@@ -73,17 +102,35 @@ public interface StorefrontReadStore {
     record FacetCount(long id, String name, long products) {
     }
 
+    /** Un atributo filtrable (de tipo opción) con cuántos productos tiene cada opción en la búsqueda actual. */
+    record AttributeFacet(long id, String name, List<FacetCount> options) {
+    }
+
     /**
      * Cuántos productos hay por opción de filtro dentro de la búsqueda actual. Cada dimensión se cuenta con los demás
      * filtros aplicados pero sin el suyo (así se ve cuántos habría al cambiar esa opción).
      */
     record Facets(List<FacetCount> categories, List<FacetCount> brands, long deals, Map<String, Long> conditions, long rating4,
-                  long rating3, List<PriceRange> prices) {
+                  long rating3, List<PriceRange> prices, List<AttributeFacet> attributes) {
+
+        public Facets {
+            attributes = attributes == null ? List.of() : attributes;
+        }
+
+        /** Sin atributos (los cuenta aparte el adaptador, solo con una categoría elegida). */
+        public Facets(List<FacetCount> categories, List<FacetCount> brands, long deals, Map<String, Long> conditions, long rating4,
+                      long rating3, List<PriceRange> prices) {
+            this(categories, brands, deals, conditions, rating4, rating3, prices, List.of());
+        }
 
         /** Sin rangos de precio (la consulta en vivo no los calcula). */
         public Facets(List<FacetCount> categories, List<FacetCount> brands, long deals, Map<String, Long> conditions,
                       long rating4, long rating3) {
             this(categories, brands, deals, conditions, rating4, rating3, List.of());
+        }
+
+        public Facets withAttributes(List<AttributeFacet> found) {
+            return new Facets(categories, brands, deals, conditions, rating4, rating3, prices, found);
         }
     }
 
@@ -97,6 +144,25 @@ public interface StorefrontReadStore {
     }
 
     Optional<Long> productBySlug(String slugOrId);
+
+    /**
+     * Productos que más se compraron junto con este (en el mismo pedido o en la misma compra repartida entre vendedores)
+     * desde {@code since}, solo de pedidos pagados (no pendientes ni cancelados) y solo productos que hoy se venden. Cada
+     * producto debe aparecer en al menos {@code minBaskets} compras distintas: una sola compra no se muestra (no se
+     * deja ver qué llevó un cliente). Ordenados por número de compras.
+     */
+    default List<Long> boughtTogether(long companyId, String currency, long productId, java.time.LocalDateTime since, int minBaskets,
+                                      int limit) {
+        return List.of();
+    }
+
+    /**
+     * Atributo de cada opción pedida, solo de atributos activos de tipo opción (las demás se ignoran). Sirve para agrupar
+     * el filtro {@code attr} de la tienda por atributo.
+     */
+    default Map<Long, Long> optionAttributes(Collection<Long> optionIds) {
+        return Map.of();
+    }
 
     record ProductRow(long id, String slug, String name, String description, String imageUrl, String category, String brand,
                       String brandSlug) {

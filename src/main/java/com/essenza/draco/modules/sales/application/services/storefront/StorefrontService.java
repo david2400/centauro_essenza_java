@@ -27,13 +27,19 @@ import com.essenza.draco.modules.sales.application.dto.payment.PurchaseCheckoutD
 import com.essenza.draco.modules.sales.application.dto.payment.StartPurchaseCheckoutDto;
 import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.CreatePurchaseRequest;
 import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.PurchaseDetailDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.AttributeFacetDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BrandDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BuyerInput;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BrandProfileDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CategoryDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutRequest;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutResultDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.AppliedPromotionDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CartQuoteDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponQuoteDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.LineDiscountDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PackItemDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PromotionBadgeDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponRequest;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.DeliveryViewDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.FacetOptionDto;
@@ -98,6 +104,9 @@ import com.essenza.draco.modules.sales.domain.model.storefront.StorefrontRules.C
 import com.essenza.draco.shared.common.logistics.ShippingQuotes;
 import com.essenza.draco.shared.common.promotions.Coupons;
 import com.essenza.draco.shared.common.promotions.Coupons.CouponTerms;
+import com.essenza.draco.shared.common.promotions.PromotionPricing;
+import com.essenza.draco.shared.common.promotions.Promotions;
+import com.essenza.draco.shared.common.promotions.Promotions.PromotionRule;
 import com.essenza.draco.shared.exceptions.ConflictException;
 import com.essenza.draco.shared.exceptions.NotFoundException;
 import com.essenza.draco.shared.common.bookings.ServiceProducts;
@@ -220,6 +229,91 @@ public class StorefrontService {
         this.coupons = coupons;
     }
 
+    /** Promociones automáticas (opcional: sin el módulo, la tienda vende sin promociones). */
+    @Autowired(required = false)
+    public void setPromotions(Promotions promotions) {
+        this.promotions = promotions;
+    }
+
+    private Promotions promotions;
+    /** Promociones vigentes en memoria unos segundos: cada tarjeta, ficha y carrito las consulta. */
+    static final Duration PROMOTION_CACHE = Duration.ofSeconds(30);
+    /** Promociones que se muestran a la vez en una ficha. */
+    static final int MAX_BADGES = 4;
+    private volatile CachedPromotions promotionCache;
+
+    private record CachedPromotions(long company, Instant at, List<PromotionRule> rules) {
+    }
+
+    /** Promociones vigentes de la empresa (lista vacía sin el módulo). El motor vuelve a revisar las fechas. */
+    List<PromotionRule> activePromotions(long company) {
+        if (promotions == null) {
+            return List.of();
+        }
+        Instant now = clock.instant();
+        CachedPromotions cached = promotionCache;
+        if (cached != null && cached.company() == company && cached.at().plus(PROMOTION_CACHE).isAfter(now)) {
+            return cached.rules();
+        }
+        List<PromotionRule> rules = List.copyOf(promotions.active(company, nowLocal()));
+        promotionCache = new CachedPromotions(company, now, rules);
+        return rules;
+    }
+
+    private LocalDateTime nowLocal() {
+        return LocalDateTime.now(clock.withZone(ZONE));
+    }
+
+    /** Categoría de cada producto, desde sus SKU (para las promociones por categoría). */
+    private Map<Long, Long> categoriesOf(Map<Long, List<SkuView>> skus) {
+        List<Long> skuIds = skus.values().stream().flatMap(List::stream).map(SkuView::skuId).distinct().toList();
+        Map<Long, Long> result = new LinkedHashMap<>();
+        if (skuIds.isEmpty()) {
+            return result;
+        }
+        read.skuRefs(skuIds).values().forEach(ref -> {
+            if (ref.categoryId() != null) {
+                result.putIfAbsent(ref.productId(), ref.categoryId());
+            }
+        });
+        return result;
+    }
+
+    /**
+     * Promociones que se muestran para un producto: solo si la tienda lo vende (no aplican a ofertas de vendedores), la
+     * oferta con tiempo primero. {@code withPack}: con los productos de cada pack (en la ficha).
+     */
+    private List<PromotionBadgeDto> badges(long productId, Long categoryId, List<SkuView> views, List<PromotionRule> rules,
+                                           LocalDateTime now, boolean withPack) {
+        BigDecimal ownFrom = views.stream().flatMap(v -> v.options().stream()).filter(OptionDto::store).map(OptionDto::price)
+                .min(Comparator.naturalOrder()).orElse(null);
+        if (ownFrom == null) {
+            return List.of();
+        }
+        List<PromotionRule> matching = rules.stream().filter(r -> r.runningAt(now) && r.covers(productId, categoryId))
+                .sorted(Comparator.comparingInt((PromotionRule r) -> Promotions.TYPES.indexOf(r.type())))
+                .limit(MAX_BADGES).toList();
+        List<Long> packProducts = withPack ? matching.stream().filter(r -> Promotions.PACK.equals(r.type()))
+                .flatMap(r -> r.packItems().keySet().stream()).distinct().toList() : List.of();
+        Map<Long, ProductRow> packRows = packProducts.isEmpty() ? Map.of() : read.products(packProducts);
+        return matching.stream().map(r -> badge(r, ownFrom, packRows)).toList();
+    }
+
+    private static PromotionBadgeDto badge(PromotionRule r, BigDecimal ownFrom, Map<Long, ProductRow> packRows) {
+        BigDecimal promoPrice = Promotions.TIMED_PRICE.equals(r.type()) ? PromotionPricing.promoPrice(r, ownFrom) : null;
+        List<PackItemDto> pack = new ArrayList<>();
+        if (Promotions.PACK.equals(r.type())) {
+            r.packItems().forEach((product, units) -> {
+                ProductRow row = packRows.get(product);
+                if (row != null) {
+                    pack.add(new PackItemDto(row.id(), row.slug(), row.name(), row.imageUrl(), units));
+                }
+            });
+        }
+        return new PromotionBadgeDto(r.id(), r.name(), r.type(), r.discountType(), r.discountValue(), r.buyQuantity(),
+                r.payQuantity(), r.minQuantity(), r.packPrice(), r.endsAt(), promoPrice, List.copyOf(pack));
+    }
+
     // ── Catálogo ───────────────────────────────────────────────────────────
 
     public StoreInfoDto info() {
@@ -310,10 +404,16 @@ public class StorefrontService {
     /**
      * Filtros del catálogo tal como llegan de la tienda. {@code deals}: solo con precio rebajado; {@code condition}: NEW,
      * USED o REFURBISHED; {@code minRating}: 1 a 5 (promedio de reseñas aprobadas); {@code brandIds}: varias marcas
-     * (cualquiera de ellas), además de {@code brandId}.
+     * (cualquiera de ellas), además de {@code brandId}; {@code optionIds}: opciones de atributos de la ficha (alguna de
+     * cada atributo).
      */
     public record CatalogQuery(String q, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId,
-                               boolean deals, String condition, Integer minRating, List<Long> brandIds) {
+                               boolean deals, String condition, Integer minRating, List<Long> brandIds, List<Long> optionIds) {
+
+        public CatalogQuery(String q, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId,
+                            boolean deals, String condition, Integer minRating, List<Long> brandIds) {
+            this(q, categoryId, brandId, minPrice, maxPrice, sellerId, deals, condition, minRating, brandIds, null);
+        }
 
         public CatalogQuery(String q, Long categoryId, Long brandId, BigDecimal minPrice, BigDecimal maxPrice, Long sellerId,
                             boolean deals, String condition, Integer minRating) {
@@ -323,6 +423,8 @@ public class StorefrontService {
 
     /** Tope de marcas a la vez en un filtro (la URL de la tienda no debería traer más). */
     static final int MAX_BRANDS = 20;
+    /** Tope de opciones de atributos a la vez en un filtro. */
+    static final int MAX_OPTIONS = 30;
 
     /** Catálogo con todos los filtros (incluidos ofertas, condición y calificación). */
     public PageDto<ProductCardDto> search(CatalogQuery query, String sort, Integer page, Integer size) {
@@ -386,7 +488,9 @@ public class StorefrontService {
                 f.categories().stream().map(c -> new FacetOptionDto(String.valueOf(c.id()), c.name(), c.products())).toList(),
                 f.brands().stream().map(b -> new FacetOptionDto(String.valueOf(b.id()), b.name(), b.products())).toList(),
                 f.deals(), conditions, ratings,
-                f.prices().stream().map(r -> new PriceRangeDto(r.min(), r.max(), r.products())).toList());
+                f.prices().stream().map(r -> new PriceRangeDto(r.min(), r.max(), r.products())).toList(),
+                f.attributes().stream().map(a -> new AttributeFacetDto(a.id(), a.name(), a.options().stream()
+                        .map(o -> new FacetOptionDto(String.valueOf(o.id()), o.name(), o.products())).toList())).toList());
     }
 
     static final Map<String, String> CONDITION_LABELS = Map.of("NEW", "Nuevo", "USED", "Usado", "REFURBISHED", "Reacondicionado");
@@ -414,7 +518,32 @@ public class StorefrontService {
         }
         // El texto sin escapar va también para el índice FULLTEXT (SearchText toma solo letras y dígitos).
         return new StorefrontReadStore.SearchFilter(StorefrontRules.likePattern(query.q()), query.categoryId(), query.brandId(),
-                minPrice, maxPrice, query.sellerId(), query.deals(), condition, minRating, query.q(), query.brandIds());
+                minPrice, maxPrice, query.sellerId(), query.deals(), condition, minRating, query.q(), query.brandIds(),
+                attributeGroups(query.optionIds()));
+    }
+
+    /**
+     * Opciones pedidas agrupadas por su atributo (en el orden en que llegan). Las que no existen o no son de un atributo
+     * de tipo opción se ignoran: un enlace viejo no rompe la búsqueda.
+     */
+    private Map<Long, List<Long>> attributeGroups(List<Long> optionIds) {
+        List<Long> clean = optionIds == null ? List.of()
+                : optionIds.stream().filter(id -> id != null && id > 0).distinct().toList();
+        if (clean.size() > MAX_OPTIONS) {
+            throw new OrderRuleViolation("Se pueden elegir hasta " + MAX_OPTIONS + " opciones a la vez.");
+        }
+        if (clean.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, Long> attributeOf = read.optionAttributes(clean);
+        Map<Long, List<Long>> groups = new java.util.LinkedHashMap<>();
+        for (Long option : clean) {
+            Long attribute = attributeOf.get(option);
+            if (attribute != null) {
+                groups.computeIfAbsent(attribute, k -> new ArrayList<>()).add(option);
+            }
+        }
+        return groups;
     }
 
     /** Tope de {@link #cards(List)}: una página de favoritos o de vistos recientemente. */
@@ -433,10 +562,36 @@ public class StorefrontService {
         return clean.isEmpty() ? List.of() : cards(company, clean);
     }
 
+    /** Tope de "comprados juntos" por ficha. */
+    static final int MAX_TOGETHER = 8;
+    /** Ventana de pedidos que se miran para "comprados juntos". */
+    static final java.time.Duration TOGETHER_WINDOW = java.time.Duration.ofDays(365);
+    /** Compras distintas que necesita un producto para salir: con una sola se vería lo que llevó un cliente. */
+    static final int MIN_TOGETHER_BASKETS = 2;
+
+    /**
+     * "Comprados juntos": lo que más se llevó en las mismas compras pagadas que este producto el último año, como
+     * tarjetas. Vacío si todavía no hay suficientes compras (la tienda muestra otra cosa).
+     */
+    public List<ProductCardDto> boughtTogether(String slugOrId, Integer size) {
+        long company = company();
+        if (slugOrId == null || !slugOrId.matches("[A-Za-z0-9-]{1,160}")) {
+            throw new NotFoundException("Producto no encontrado.");
+        }
+        long id = read.productBySlug(slugOrId).orElseThrow(() -> new NotFoundException("Producto no encontrado."));
+        int limit = size == null || size <= 0 ? 4 : Math.min(size, MAX_TOGETHER);
+        LocalDateTime since = LocalDateTime.ofInstant(clock.instant().minus(TOGETHER_WINDOW), java.time.ZoneOffset.UTC);
+        List<Long> ids = read.boughtTogether(company, currency, id, since, MIN_TOGETHER_BASKETS, limit);
+        return ids.isEmpty() ? List.of() : cards(company, ids);
+    }
+
     private List<ProductCardDto> cards(long company, List<Long> ids) {
         Map<Long, ProductRow> rows = read.products(ids);
         Map<Long, List<SkuView>> skus = skus(company, ids);
         Map<Long, List<String>> images = read.images(ids);
+        List<PromotionRule> rules = activePromotions(company);
+        Map<Long, Long> categoryOf = rules.isEmpty() ? Map.of() : categoriesOf(skus);
+        LocalDateTime now = nowLocal();
         Map<Long, StorefrontReviewStore.Summary> ratings = reviews == null ? Map.of() : reviews.summaries(ids);
         List<ProductCardDto> cards = new ArrayList<>();
         for (Long id : ids) {
@@ -461,9 +616,12 @@ public class StorefrontService {
                 quick = new QuickAddDto(only.skuId(), cheapest.offerId(), cheapest.sellerName(), cheapest.price(),
                         cheapest.available(), only.name());
             }
+            PromotionBadgeDto promotion = rules.isEmpty() ? null
+                    : badges(id, categoryOf.get(id), views, rules, now, false).stream().findFirst().orElse(null);
             cards.add(new ProductCardDto(row.id(), row.slug(), row.name(), image, row.category(), row.brand(), from, compareAt, sellers,
                     hover, cheapest == null ? 0 : cheapest.available(), quick,
-                    ratings.containsKey(id) ? ratings.get(id).average() : null, ratings.containsKey(id) ? ratings.get(id).count() : 0));
+                    ratings.containsKey(id) ? ratings.get(id).average() : null, ratings.containsKey(id) ? ratings.get(id).count() : 0,
+                    promotion));
         }
         return cards;
     }
@@ -488,10 +646,13 @@ public class StorefrontService {
         List<SpecDto> specs = read.specs(List.of(id)).getOrDefault(id, List.of()).stream()
                 .map(s -> ProductSpec.of(s.name(), s.value(), s.unit(), s.decimals()))
                 .map(s -> new SpecDto(s.name(), s.value(), s.unit())).toList();
+        List<PromotionRule> rules = activePromotions(company);
+        List<PromotionBadgeDto> promotionBadges = rules.isEmpty() ? List.of()
+                : badges(id, categoriesOf(Map.of(id, views)).get(id), views, rules, nowLocal(), true);
         return new ProductDetailDto(row.id(), row.slug(), row.name(), row.description(), row.category(), row.brand(), images,
                 views.stream().map(v -> new SkuDto(v.skuId(), v.code(), v.name(), v.imageUrl(), v.compareAt(),
                         withReputation(v.options(), reputations))).toList(),
-                row.brandSlug(), specs);
+                row.brandSlug(), specs, promotionBadges);
     }
 
     // ── Reseñas ────────────────────────────────────────────────────────────
@@ -672,6 +833,129 @@ public class StorefrontService {
         }
     }
 
+    // ── Promociones ────────────────────────────────────────────────────────
+
+    /**
+     * Descuentos del carrito antes de pagar: promociones de la tienda y, si se escribió, el cupón (mismo cálculo que el
+     * checkout). Con un código pasa además por el límite de cupones, para no adivinarlos.
+     */
+    public CartQuoteDto quote(CouponRequest request, String clientKey) {
+        long company = company();
+        if (!quoteLimiter.tryAcquire(clientKey, clock.instant())) {
+            throw new ConflictException("Demasiadas consultas. Espera un momento e inténtalo de nuevo.");
+        }
+        if (request == null) {
+            throw new OrderRuleViolation("Falta el carrito.");
+        }
+        String code = request.code() == null || request.code().isBlank() ? null : request.code().strip();
+        if (code != null) {
+            if (code.length() > 50) {
+                throw new OrderRuleViolation("El código del cupón no es válido.");
+            }
+            if (!couponLimiter.tryAcquire(clientKey, clock.instant())) {
+                throw new ConflictException("Demasiados intentos con cupones. Espera un momento e inténtalo de nuevo.");
+            }
+        }
+        List<CartLine> lines = StorefrontRules.cart(request.lines() == null ? null : request.lines().stream()
+                .map(l -> l == null ? null : new CartLine(l.skuId(), l.offerId(), l.quantity() == null ? 0 : l.quantity())).toList());
+        DiscountPlan plan = plan(company, lines, code);
+        BigDecimal couponApplied = plan.coupon() != null && plan.coupon().valid() && !plan.couponReplaced()
+                ? plan.coupon().discount() : BigDecimal.ZERO;
+        return new CartQuoteDto(
+                plan.promotions().lineDiscounts().entrySet().stream().filter(e -> e.getValue().signum() > 0)
+                        .map(e -> new LineDiscountDto(e.getKey(), e.getValue())).toList(),
+                plan.promotions().applied().stream().map(a -> new AppliedPromotionDto(a.promotionId(), a.name(), a.type(), a.amount()))
+                        .toList(),
+                plan.promotions().total(), plan.coupon(), plan.couponReplaced(), plan.promotions().total().add(couponApplied));
+    }
+
+    /**
+     * Promociones aplicadas a las líneas propias, el cupón evaluado y el código que va a la orden ({@code couponCode}
+     * vacío si el cupón quedó fuera porque la promoción da más).
+     */
+    record DiscountPlan(PromotionPricing.Result promotions, CouponQuoteDto coupon, boolean couponReplaced, String couponCode) {
+    }
+
+    /**
+     * Promociones y cupón de un carrito. Las promociones combinables se suman con el cupón; si alguna no lo es, el
+     * comprador recibe lo que más le convenga: todas las promociones, o las combinables más el cupón.
+     */
+    DiscountPlan plan(long company, List<CartLine> lines, String code) {
+        List<PromotionPricing.Item> items = new ArrayList<>();
+        List<CartLine> own = lines.stream().filter(l -> l.offerId() == null).toList();
+        if (!own.isEmpty()) {
+            Map<Long, SkuRef> refs = read.skuRefs(own.stream().map(CartLine::skuId).distinct().toList());
+            for (CartLine line : own) {
+                SkuRef ref = refs.get(line.skuId());
+                if (ref != null && ref.price() != null) {
+                    items.add(new PromotionPricing.Item(line.skuId(), ref.productId(), ref.categoryId(), ref.price(), line.quantity()));
+                }
+            }
+        }
+        LocalDateTime now = nowLocal();
+        List<PromotionRule> rules = items.isEmpty() ? List.of() : activePromotions(company);
+        PromotionPricing.Result all = PromotionPricing.apply(items, rules, now, false);
+        if (code == null) {
+            return new DiscountPlan(all, null, false, null);
+        }
+        PromotionPricing.Result combinable = all.combinable() ? all : PromotionPricing.apply(items, rules, now, true);
+        CouponQuoteDto coupon = couponOn(code, items, combinable, now);
+        if (!coupon.valid()) {
+            return new DiscountPlan(all, coupon, false, code); // la orden lo rechaza con su mensaje, como siempre
+        }
+        if (all.total().compareTo(combinable.total().add(coupon.discount())) > 0) {
+            return new DiscountPlan(all, new CouponQuoteDto(true, coupon.code(), coupon.discount(), coupon.freeShipping(),
+                    "La promoción te da más descuento que el cupón: se aplica la promoción."), true, null);
+        }
+        return new DiscountPlan(combinable, coupon, false, code);
+    }
+
+    /** El cupón sobre las líneas propias ya descontadas por las promociones (mismas reglas que la orden). */
+    private CouponQuoteDto couponOn(String code, List<PromotionPricing.Item> items, PromotionPricing.Result promotions,
+                                    LocalDateTime now) {
+        CouponTerms terms = coupons == null ? null : coupons.findByCode(code).orElse(null);
+        if (terms == null) {
+            return new CouponQuoteDto(false, code, BigDecimal.ZERO, false, "El cupón " + code + " no existe.");
+        }
+        if (items.isEmpty()) {
+            return new CouponQuoteDto(false, terms.code(), BigDecimal.ZERO, false,
+                    "Los cupones aplican a los productos que vende la tienda; tu carrito no tiene ninguno.");
+        }
+        List<OrderPricing.PricedLine> priced = new ArrayList<>();
+        long lineId = 0;
+        for (PromotionPricing.Item item : items) {
+            priced.add(new OrderPricing.PricedLine(++lineId, item.productId(), item.categoryId(),
+                    item.unitPrice().multiply(BigDecimal.valueOf(item.quantity())).subtract(promotions.discountOf(item.key()))));
+        }
+        CouponRule rule = new CouponRule(terms.id(), terms.code(), terms.discountType(),
+                terms.discountValue() == null ? BigDecimal.ZERO : terms.discountValue(), terms.maximumDiscount(), terms.minimumOrder(),
+                terms.validFrom(), terms.validUntil(), terms.active(), terms.usageLimit(), terms.usageCount(), terms.products(),
+                terms.excludedProducts(), terms.categories(), terms.excludedCategories());
+        try {
+            OrderPricing.Result result = OrderPricing.price(priced, DiscountType.COUPON, null, rule, false, BigDecimal.ZERO, now);
+            return new CouponQuoteDto(true, terms.code(), result.discountAmount(), rule.freeShipping(), null);
+        } catch (OrderRuleViolation e) {
+            return new CouponQuoteDto(false, terms.code(), BigDecimal.ZERO, false, e.getMessage());
+        }
+    }
+
+    /** El descuento, o null si es cero (la línea va sin descuento, como antes). */
+    private static BigDecimal positive(BigDecimal amount) {
+        return amount == null || amount.signum() <= 0 ? null : amount;
+    }
+
+    /** Nota interna de la orden con las promociones aplicadas (para el panel). */
+    static String promotionNote(PromotionPricing.Result promotions) {
+        String base = "Compra en la tienda en línea.";
+        if (promotions.applied().isEmpty()) {
+            return base;
+        }
+        String list = promotions.applied().stream().map(a -> a.name() + " (−" + a.amount().toPlainString() + ")")
+                .collect(Collectors.joining(", "));
+        String note = base + " Promociones: " + list + ".";
+        return note.length() > 500 ? note.substring(0, 497) + "..." : note;
+    }
+
     // ── Envío ──────────────────────────────────────────────────────────────
 
     /**
@@ -772,15 +1056,19 @@ public class StorefrontService {
                 .orElseThrow(() -> new ConflictException("La opción de envío elegida ya no está disponible. Revisa el envío e inténtalo de nuevo."));
         Long carrierId = shippingOption.carrierId();
 
+        // Promociones y cupón: se recalculan aquí (nada sale del navegador) y van como descuento de cada línea propia.
+        DiscountPlan discounts = plan(company, lines,
+                request.couponCode() == null || request.couponCode().isBlank() ? null : request.couponCode().strip());
         SaveOrderDetailsDto details = onlineOrder(customer(buyer, address.address(), address.city()),
                 new SaveOrderDetailsDto.Delivery("SHIPPING", null, address.recipientName(), address.phone(), address.address(),
                         address.addressDetail(), delivery.countryId(), delivery.stateId(), delivery.cityId(),
                         delivery.country() == null || delivery.country().isBlank() ? "Colombia" : delivery.country().trim(),
                         address.state(), address.city(), null, address.notes(), carrierId, shippingOption.amount(),
                         shippingOption.deliveryTo()),
-                couponOf(request.couponCode()), address.notes());
+                couponOf(discounts.couponCode()), address.notes(), promotionNote(discounts.promotions()));
         CreatePurchaseRequest create = new CreatePurchaseRequest(details,
-                lines.stream().map(l -> new CreatePurchaseRequest.Line(l.skuId(), l.offerId(), l.quantity())).toList());
+                lines.stream().map(l -> new CreatePurchaseRequest.Line(l.skuId(), l.offerId(), l.quantity(),
+                        l.offerId() == null ? positive(discounts.promotions().discountOf(l.skuId())) : null)).toList());
 
         return open(company, buyer, create, method).result();
     }
@@ -818,8 +1106,14 @@ public class StorefrontService {
     /** Cabecera de una orden de la tienda en línea: canal ONLINE, a nombre del actor "Tienda en línea". */
     public static SaveOrderDetailsDto onlineOrder(SaveOrderDetailsDto.Customer customer, SaveOrderDetailsDto.Delivery delivery,
                                                   SaveOrderDetailsDto.Discount discount, String customerNotes) {
-        return new SaveOrderDetailsDto(customer, delivery, discount, "ONLINE", null, null, null, null, null,
-                "Compra en la tienda en línea.", customerNotes, ACTOR_NAME);
+        return onlineOrder(customer, delivery, discount, customerNotes, "Compra en la tienda en línea.");
+    }
+
+    /** Igual, con la nota interna indicada (p. ej. con las promociones aplicadas). */
+    public static SaveOrderDetailsDto onlineOrder(SaveOrderDetailsDto.Customer customer, SaveOrderDetailsDto.Delivery delivery,
+                                                  SaveOrderDetailsDto.Discount discount, String customerNotes, String internalNotes) {
+        return new SaveOrderDetailsDto(customer, delivery, discount, "ONLINE", null, null, null, null, null, internalNotes,
+                customerNotes, ACTOR_NAME);
     }
 
     /** Crea la compra, el enlace privado (solo su hash en la base) y el link de pago, a nombre de la tienda. */

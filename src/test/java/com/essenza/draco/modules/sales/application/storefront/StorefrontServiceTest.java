@@ -577,4 +577,130 @@ class StorefrontServiceTest {
         assertThat(steps.get(1).at()).isEqualTo(t0.plusSeconds(7200));
         assertThat(com.essenza.draco.modules.sales.application.services.storefront.StorefrontService.timeline(null)).isEmpty();
     }
+
+    @Test
+    void attributeOptionsAreGroupedByAttributeAndUnknownOnesIgnored() {
+        when(read.search(anyLong(), any(), any(StorefrontReadStore.SearchFilter.class), any(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyInt())).thenReturn(new StorefrontReadStore.ProductPage(List.of(), 0));
+        Map<Long, Long> attributeOf = new java.util.LinkedHashMap<>();
+        attributeOf.put(4L, 1L);
+        attributeOf.put(9L, 2L);
+        attributeOf.put(5L, 1L);
+        when(read.optionAttributes(any())).thenReturn(attributeOf);
+
+        store.search(new StorefrontService.CatalogQuery(null, 3L, null, null, null, null, false, null, null, null,
+                List.of(4L, 9L, 5L, 4L, 77L)), null, 0, 24);
+
+        ArgumentCaptor<StorefrontReadStore.SearchFilter> filter = ArgumentCaptor.forClass(StorefrontReadStore.SearchFilter.class);
+        verify(read).search(eq(7L), eq("COP"), filter.capture(), any(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyInt());
+        assertThat(filter.getValue().attributes()).containsExactly(Map.entry(1L, List.of(4L, 5L)), Map.entry(2L, List.of(9L)));
+        assertThat(filter.getValue().hasAttributes()).isTrue();
+        assertThat(filter.getValue().withoutAttributes().hasAttributes()).isFalse();
+    }
+
+    @Test
+    void withoutAttributeOptionsTheReadStoreIsNotAskedAndTooManyAreRejected() {
+        when(read.search(anyLong(), any(), any(StorefrontReadStore.SearchFilter.class), any(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyInt())).thenReturn(new StorefrontReadStore.ProductPage(List.of(), 0));
+        store.search(new StorefrontService.CatalogQuery(null, 3L, null, null, null, null, false, null, null), null, 0, 24);
+        verify(read, never()).optionAttributes(any());
+
+        List<Long> many = java.util.stream.LongStream.rangeClosed(1, 31).boxed().toList();
+        assertThatThrownBy(() -> store.search(new StorefrontService.CatalogQuery(null, 3L, null, null, null, null, false, null, null,
+                null, many), null, 0, 24)).isInstanceOf(OrderRuleViolation.class).hasMessageContaining("opciones");
+    }
+
+    @Test
+    void facetsCarryTheFilterableAttributesWithTheirOptions() {
+        var color = new StorefrontReadStore.AttributeFacet(1, "Color", List.of(new StorefrontReadStore.FacetCount(4, "Rojo", 3),
+                new StorefrontReadStore.FacetCount(5, "Azul", 1)));
+        when(read.facets(eq(7L), eq("COP"), any(StorefrontReadStore.SearchFilter.class))).thenReturn(new StorefrontReadStore.Facets(
+                List.of(), List.of(), 0, Map.of(), 0, 0, List.of(), List.of(color)));
+
+        var facets = store.facets(new StorefrontService.CatalogQuery(null, 3L, null, null, null, null, false, null, null));
+
+        assertThat(facets.attributes()).singleElement().satisfies(a -> {
+            assertThat(a.id()).isEqualTo(1);
+            assertThat(a.name()).isEqualTo("Color");
+            assertThat(a.options()).extracting(o -> o.value() + ":" + o.label() + ":" + o.products()).containsExactly("4:Rojo:3", "5:Azul:1");
+        });
+    }
+
+    @Test
+    void boughtTogetherAsksForTwoBasketsInTheLastYearAndCapsTheSize() {
+        when(read.productBySlug("lino")).thenReturn(Optional.of(11L));
+        when(read.boughtTogether(anyLong(), any(), anyLong(), any(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyInt())).thenReturn(List.of());
+
+        assertThat(store.boughtTogether("lino", 50)).isEmpty();
+
+        verify(read).boughtTogether(7L, "COP", 11L, java.time.LocalDateTime.parse("2025-11-09T15:00:00"), 2, 8);
+        verify(read, never()).products(any());
+        assertThatThrownBy(() -> store.boughtTogether("../x", null)).isInstanceOf(NotFoundException.class);
+    }
+
+    static com.essenza.draco.shared.common.promotions.Promotions.PromotionRule promo(boolean combinable) {
+        return new com.essenza.draco.shared.common.promotions.Promotions.PromotionRule(1L, "Navidad",
+                com.essenza.draco.shared.common.promotions.Promotions.TIMED_PRICE, "PERCENT", new BigDecimal("20"), null, null, null,
+                null, combinable, java.time.LocalDateTime.parse("2026-11-01T00:00:00"), java.time.LocalDateTime.parse("2026-11-20T00:00:00"),
+                java.util.Set.of(10L), java.util.Set.of(), Map.of());
+    }
+
+    com.essenza.draco.shared.common.promotions.Promotions promotionsWith(boolean combinable) {
+        var promotions = mock(com.essenza.draco.shared.common.promotions.Promotions.class);
+        when(promotions.active(anyLong(), any())).thenReturn(List.of(promo(combinable)));
+        store.setPromotions(promotions);
+        when(read.skuRefs(any())).thenReturn(Map.of(11L, new StorefrontReadStore.SkuRef(11, 10, 1L, new BigDecimal("50000"))));
+        return promotions;
+    }
+
+    @Test
+    void cartQuoteAppliesPromotionsOnlyToWhatTheStoreSells() {
+        promotionsWith(true);
+        var quote = store.quote(new CouponRequest(null, List.of(new LineInput(11L, null, 2), new LineInput(12L, 90L, 1))), "2.2.2.2");
+        assertThat(quote.promotionDiscount()).isEqualByComparingTo("20000"); // 20 % de 2 × 50.000; la oferta del vendedor no entra
+        assertThat(quote.lines()).singleElement().satisfies(l -> {
+            assertThat(l.skuId()).isEqualTo(11L);
+            assertThat(l.discount()).isEqualByComparingTo("20000");
+        });
+        assertThat(quote.promotions()).extracting(p -> p.name()).containsExactly("Navidad");
+        assertThat(quote.coupon()).isNull();
+        assertThat(quote.totalDiscount()).isEqualByComparingTo("20000");
+    }
+
+    @Test
+    void aCombinablePromotionAddsUpWithTheCouponAndOneThatIsNotKeepsTheBestForTheBuyer() {
+        Coupons coupons = mock(Coupons.class);
+        store.setCoupons(coupons);
+        when(coupons.findByCode("VERANO")).thenReturn(Optional.of(coupon("PERCENTAGE", "10", null, java.util.Set.of())));
+        List<LineInput> cart = List.of(new LineInput(11L, null, 2));
+
+        promotionsWith(true);
+        var both = store.quote(new CouponRequest("VERANO", cart), "3.3.3.3");
+        assertThat(both.couponReplaced()).isFalse();
+        assertThat(both.coupon().discount()).isEqualByComparingTo("8000"); // 10 % de 80.000 (ya con la promoción)
+        assertThat(both.totalDiscount()).isEqualByComparingTo("28000");
+
+        store = service(true, "7", 3);
+        store.setCoupons(coupons);
+        promotionsWith(false);
+        var best = store.quote(new CouponRequest("VERANO", cart), "3.3.3.4");
+        assertThat(best.couponReplaced()).isTrue(); // 20.000 de la promoción > 10.000 del cupón solo
+        assertThat(best.coupon().message()).contains("promoción");
+        assertThat(best.totalDiscount()).isEqualByComparingTo("20000");
+    }
+
+    @Test
+    void checkoutSendsThePromotionDiscountOnTheStoreLineAndNotesIt() {
+        promotionsWith(true);
+        when(purchases.create(any())).thenReturn(purchase(new BigDecimal("130000")));
+        when(checkout.start(eq(44L), any())).thenReturn(new PurchaseCheckoutDto("R", BigDecimal.ONE, "https://x", List.of()));
+        store.checkout(request(5L), "4.4.4.4");
+        ArgumentCaptor<CreatePurchaseRequest> created = ArgumentCaptor.forClass(CreatePurchaseRequest.class);
+        verify(purchases).create(created.capture());
+        assertThat(created.getValue().lines()).extracting(l -> l.skuId() + ":" + l.discount())
+                .containsExactly("11:20000.00", "12:null");
+        assertThat(created.getValue().details().internalNotes()).contains("Promociones: Navidad");
+    }
 }

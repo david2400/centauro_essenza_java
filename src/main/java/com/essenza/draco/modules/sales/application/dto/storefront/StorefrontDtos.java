@@ -71,10 +71,35 @@ public final class StorefrontDtos {
      * Tarjeta del catálogo. {@code hoverImageUrl}: segunda foto (al pasar el mouse). {@code available}: unidades de la
      * opción más barata (máx. 10, como en la ficha). {@code quickAdd}: si el producto tiene una sola variante, lo
      * necesario para agregarlo al carrito desde la tarjeta (la opción más barata); null si hay que elegir variante.
+     * {@code promotion}: la promoción de la tienda que se destaca en la tarjeta (null si no tiene).
      */
     public record ProductCardDto(Long id, String slug, String name, String imageUrl, String category, String brand,
                                  BigDecimal priceFrom, BigDecimal compareAtPrice, int sellers, String hoverImageUrl,
-                                 int available, QuickAddDto quickAdd, BigDecimal ratingAverage, long ratingCount) {
+                                 int available, QuickAddDto quickAdd, BigDecimal ratingAverage, long ratingCount,
+                                 PromotionBadgeDto promotion) {
+
+        public ProductCardDto(Long id, String slug, String name, String imageUrl, String category, String brand,
+                              BigDecimal priceFrom, BigDecimal compareAtPrice, int sellers, String hoverImageUrl,
+                              int available, QuickAddDto quickAdd, BigDecimal ratingAverage, long ratingCount) {
+            this(id, slug, name, imageUrl, category, brand, priceFrom, compareAtPrice, sellers, hoverImageUrl, available, quickAdd,
+                    ratingAverage, ratingCount, null);
+        }
+    }
+
+    /**
+     * Promoción automática de la tienda para mostrar (tarjeta y ficha). Solo aplica a lo que vende la tienda. Según
+     * {@code type}: TIMED_PRICE (discountType PERCENT/AMOUNT y discountValue por unidad; {@code promoPrice}: el precio
+     * de la tienda con la oferta), BUY_X_PAY_Y (buyQuantity, payQuantity), QUANTITY_DISCOUNT (discountType,
+     * discountValue, minQuantity) o PACK (packPrice y {@code packItems}, solo en la ficha). {@code endsAt}: hora de
+     * Colombia (vacío = sin fecha de fin).
+     */
+    public record PromotionBadgeDto(Long id, String name, String type, String discountType, BigDecimal discountValue,
+                                    Integer buyQuantity, Integer payQuantity, Integer minQuantity, BigDecimal packPrice,
+                                    java.time.LocalDateTime endsAt, BigDecimal promoPrice, List<PackItemDto> packItems) {
+    }
+
+    /** Producto de un pack con sus unidades. */
+    public record PackItemDto(Long productId, String slug, String name, String imageUrl, int quantity) {
     }
 
     /** Resumen de reseñas aprobadas: promedio (1 decimal), total y cuántas hay de 5, 4, 3, 2 y 1 estrellas. */
@@ -124,7 +149,19 @@ public final class StorefrontDtos {
      * (cuatro o más estrellas, tres o más).
      */
     public record FacetsDto(List<FacetOptionDto> categories, List<FacetOptionDto> brands, long deals, List<FacetOptionDto> conditions,
-                            List<FacetOptionDto> ratings, List<PriceRangeDto> prices) {
+                            List<FacetOptionDto> ratings, List<PriceRangeDto> prices, List<AttributeFacetDto> attributes) {
+
+        public FacetsDto(List<FacetOptionDto> categories, List<FacetOptionDto> brands, long deals, List<FacetOptionDto> conditions,
+                         List<FacetOptionDto> ratings, List<PriceRangeDto> prices) {
+            this(categories, brands, deals, conditions, ratings, prices, List.of());
+        }
+    }
+
+    /**
+     * Atributo filtrable de la ficha (color, talla…) con sus opciones: {@code value} de cada opción es el id que la tienda
+     * manda en {@code attr}. Solo llega con una categoría elegida.
+     */
+    public record AttributeFacetDto(long id, String name, List<FacetOptionDto> options) {
     }
 
     /** Rango de precio sugerido: {@code min} null = "hasta max", {@code max} null = "desde min"; ambos inclusive. */
@@ -167,7 +204,17 @@ public final class StorefrontDtos {
     }
 
     public record ProductDetailDto(Long id, String slug, String name, String description, String category, String brand,
-                                   List<String> images, List<SkuDto> skus, String brandSlug, List<SpecDto> specs) {
+                                   List<String> images, List<SkuDto> skus, String brandSlug, List<SpecDto> specs,
+                                   List<PromotionBadgeDto> promotions) {
+
+        public ProductDetailDto {
+            promotions = promotions == null ? List.of() : promotions;
+        }
+
+        public ProductDetailDto(Long id, String slug, String name, String description, String category, String brand,
+                                List<String> images, List<SkuDto> skus, String brandSlug, List<SpecDto> specs) {
+            this(id, slug, name, description, category, brand, images, skus, brandSlug, specs, List.of());
+        }
 
         public ProductDetailDto(Long id, String slug, String name, String description, String category, String brand,
                                 List<String> images, List<SkuDto> skus, String brandSlug) {
@@ -212,6 +259,24 @@ public final class StorefrontDtos {
      * {@code discount}: sobre los productos que vende la tienda; {@code freeShipping}: además descuenta el envío.
      */
     public record CouponQuoteDto(boolean valid, String code, BigDecimal discount, boolean freeShipping, String message) {
+    }
+
+    /**
+     * Descuentos del carrito antes de pagar: promociones de la tienda (por línea propia) y el cupón, si se escribió. Con
+     * una promoción que no se suma con cupones, se queda lo que más le conviene al comprador: {@code couponReplaced} =
+     * el cupón es válido pero la promoción da más (no se aplica el cupón). {@code totalDiscount}: promociones + cupón
+     * aplicado. El checkout lo vuelve a calcular; nada sale del navegador.
+     */
+    public record CartQuoteDto(List<LineDiscountDto> lines, List<AppliedPromotionDto> promotions, BigDecimal promotionDiscount,
+                               CouponQuoteDto coupon, boolean couponReplaced, BigDecimal totalDiscount) {
+    }
+
+    /** Descuento de promociones de una línea propia (por SKU). */
+    public record LineDiscountDto(Long skuId, BigDecimal discount) {
+    }
+
+    /** Promoción aplicada en el carrito y cuánto descuenta. */
+    public record AppliedPromotionDto(Long id, String name, String type, BigDecimal amount) {
     }
 
     /** {@code token}: secreto del enlace de seguimiento (solo se entrega aquí); {@code checkoutUrl}: pago en la pasarela. */

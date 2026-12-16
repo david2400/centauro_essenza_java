@@ -25,6 +25,7 @@ import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CategoryDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutRequest;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutResultDto;
+import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CartQuoteDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponQuoteDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponRequest;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto;
@@ -127,7 +128,8 @@ public class StorefrontController {
 
     @Operation(summary = "Products", description = "Productos a la venta. q: texto; category y seller: id; brand: uno o varios ids (brand=1&brand=2 o brand=1,2; hasta 20); min_price y "
             + "max_price: sobre el precio desde; deals=true: solo con precio rebajado; condition: NEW, USED o REFURBISHED; "
-            + "min_rating: 1 a 5; sort: NEWEST, NAME, PRICE_ASC, PRICE_DESC, DISCOUNT (mayor descuento) o RELEVANCE (por "
+            + "min_rating: 1 a 5; attr: ids de opciones de atributos de la ficha (attr=4&attr=9 o attr=4,9; hasta 30; alguna "
+            + "de cada atributo); sort: NEWEST, NAME, PRICE_ASC, PRICE_DESC, DISCOUNT (mayor descuento) o RELEVANCE (por "
             + "coincidencia con q; es el orden por defecto cuando hay q).")
     @GetMapping("/products")
     public ResponseEntity<PageDto<ProductCardDto>> products(@RequestParam(value = "q", required = false) String q,
@@ -139,11 +141,12 @@ public class StorefrontController {
                                                             @RequestParam(value = "deals", required = false) Boolean deals,
                                                             @RequestParam(value = "condition", required = false) String condition,
                                                             @RequestParam(value = "min_rating", required = false) Integer minRating,
+                                                            @RequestParam(value = "attr", required = false) List<Long> attr,
                                                             @RequestParam(value = "sort", required = false) String sort,
                                                             @RequestParam(value = "page", required = false) Integer page,
                                                             @RequestParam(value = "size", required = false) Integer size) {
         return cached(store.search(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
-                Boolean.TRUE.equals(deals), condition, minRating, brand), sort, page, size));
+                Boolean.TRUE.equals(deals), condition, minRating, brand, attr), sort, page, size));
     }
 
     @Operation(summary = "Search suggestions", description = "Sugerencias mientras se escribe: hasta 5 productos por relevancia "
@@ -154,7 +157,8 @@ public class StorefrontController {
     }
 
     @Operation(summary = "Product search", description = "Listado y conteos de filtros de la misma búsqueda en una respuesta "
-            + "({products, facets}); mismos parámetros que /products. La tienda lo usa en vez de /products + /products/facets.")
+            + "({products, facets}); mismos parámetros que /products. La tienda lo usa en vez de /products + /products/facets. "
+            + "Con category, facets.attributes trae los atributos filtrables de la ficha con sus opciones.")
     @GetMapping("/products/search")
     public ResponseEntity<CatalogSearchDto> productSearch(@RequestParam(value = "q", required = false) String q,
                                                           @RequestParam(value = "category", required = false) Long category,
@@ -165,11 +169,12 @@ public class StorefrontController {
                                                           @RequestParam(value = "deals", required = false) Boolean deals,
                                                           @RequestParam(value = "condition", required = false) String condition,
                                                           @RequestParam(value = "min_rating", required = false) Integer minRating,
+                                                          @RequestParam(value = "attr", required = false) List<Long> attr,
                                                           @RequestParam(value = "sort", required = false) String sort,
                                                           @RequestParam(value = "page", required = false) Integer page,
                                                           @RequestParam(value = "size", required = false) Integer size) {
         return cached(store.searchWithFacets(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
-                Boolean.TRUE.equals(deals), condition, minRating, brand), sort, page, size));
+                Boolean.TRUE.equals(deals), condition, minRating, brand, attr), sort, page, size));
     }
 
     @Operation(summary = "Product facets", description = "Cuántos productos hay por categoría, marca, oferta, condición y "
@@ -183,9 +188,10 @@ public class StorefrontController {
                                             @RequestParam(value = "max_price", required = false) BigDecimal maxPrice,
                                             @RequestParam(value = "deals", required = false) Boolean deals,
                                             @RequestParam(value = "condition", required = false) String condition,
-                                            @RequestParam(value = "min_rating", required = false) Integer minRating) {
+                                            @RequestParam(value = "min_rating", required = false) Integer minRating,
+                                            @RequestParam(value = "attr", required = false) List<Long> attr) {
         return cached(store.facets(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
-                Boolean.TRUE.equals(deals), condition, minRating, brand)));
+                Boolean.TRUE.equals(deals), condition, minRating, brand, attr)));
     }
 
     @Operation(summary = "Product cards", description = "Tarjetas de los productos indicados (ids separados por coma, máximo 60), en "
@@ -193,6 +199,15 @@ public class StorefrontController {
     @GetMapping("/products/cards")
     public ResponseEntity<List<ProductCardDto>> cards(@RequestParam(value = "ids", required = false) List<Long> ids) {
         return cached(store.cards(ids));
+    }
+
+    @Operation(summary = "Bought together", description = "Productos que más se compraron junto con este en pedidos pagados del "
+            + "último año (size: 1 a 8, por defecto 4). Cada uno debe aparecer en al menos dos compras distintas; lista vacía si "
+            + "todavía no hay datos.")
+    @GetMapping("/products/{slug}/bought-together")
+    public ResponseEntity<List<ProductCardDto>> boughtTogether(@PathVariable String slug,
+                                                               @RequestParam(value = "size", required = false) Integer size) {
+        return cached(store.boughtTogether(slug, size));
     }
 
     @Operation(summary = "Product", description = "Ficha por slug (o id): SKU y quién los vende (tienda y vendedores).")
@@ -212,6 +227,14 @@ public class StorefrontController {
     @PostMapping("/coupon")
     public ResponseEntity<CouponQuoteDto> coupon(@RequestBody CouponRequest request, HttpServletRequest http) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(store.coupon(request, client(http)));
+    }
+
+    @Operation(summary = "Cart quote", description = "Descuentos del carrito antes de pagar: promociones automáticas de la tienda "
+            + "por línea propia y, si viene code, el cupón. Si una promoción no se suma con cupones, se queda lo que más le "
+            + "conviene al comprador (coupon_replaced). El checkout lo vuelve a calcular.")
+    @PostMapping("/cart/quote")
+    public ResponseEntity<CartQuoteDto> cartQuote(@RequestBody CouponRequest request, HttpServletRequest http) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(store.quote(request, client(http)));
     }
 
     @Operation(summary = "Checkout", description = "Compra de invitado: crea la compra y el link de pago. Responde el secreto del "

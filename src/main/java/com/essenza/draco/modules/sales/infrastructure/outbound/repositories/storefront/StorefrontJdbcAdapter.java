@@ -113,6 +113,33 @@ public class StorefrontJdbcAdapter implements StorefrontReadStore, StorefrontAcc
                 + " AND (" + own + " OR " + offer + "))";
     }
 
+    /**
+     * El producto tiene alguna de las opciones :{param} (en su ficha o en alguna variante activa). Usa las llaves primarias
+     * de product_attribute_values (producto, atributo) y sku_attribute_values (SKU, atributo).
+     */
+    static String hasOption(String param) {
+        return "(EXISTS (SELECT 1 FROM product_attribute_values av WHERE av.product_id = p.id_product AND av.option_id IN (:" + param + "))"
+                + " OR EXISTS (SELECT 1 FROM sku_attribute_values sv JOIN product_skus sk ON sk.id_sku = sv.sku_id"
+                + " WHERE sk.product_id = p.id_product AND sk.deleted = 0 AND sk.active = 1 AND sv.option_id IN (:" + param + ")))";
+    }
+
+    /** La fila de opción (ao) está en el producto o en alguna de sus variantes activas (para contar por opción). */
+    static final String HAS_OPTION_ROW = "(EXISTS (SELECT 1 FROM product_attribute_values av WHERE av.product_id = p.id_product"
+            + " AND av.attribute_id = a.id_attribute AND av.option_id = ao.id_option)"
+            + " OR EXISTS (SELECT 1 FROM sku_attribute_values sv JOIN product_skus sk ON sk.id_sku = sv.sku_id"
+            + " WHERE sk.product_id = p.id_product AND sk.deleted = 0 AND sk.active = 1 AND sv.attribute_id = a.id_attribute"
+            + " AND sv.option_id = ao.id_option))";
+
+    /** Opciones de atributos pedidas: una condición por atributo (alguna de sus opciones), todas a la vez. */
+    private static void appendAttributes(StringBuilder where, SearchFilter filter, MapSqlParameterSource p) {
+        int i = 0;
+        for (Map.Entry<Long, List<Long>> group : filter.attributes().entrySet()) {
+            String param = "attr" + i++;
+            where.append(" AND ").append(hasOption(param));
+            p.addValue(param, group.getValue());
+        }
+    }
+
     /** WHERE de la búsqueda pública con sus parámetros (empresa y moneda incluidas). */
     private static StringBuilder where(SearchFilter filter, MapSqlParameterSource p) {
         StringBuilder where = new StringBuilder(" WHERE ").append(VISIBLE_PRODUCT);
@@ -154,6 +181,7 @@ public class StorefrontJdbcAdapter implements StorefrontReadStore, StorefrontAcc
             where.append(" AND ").append(RATING).append(" >= :minRating");
             p.addValue("minRating", filter.minRating());
         }
+        appendAttributes(where, filter, p);
         return where;
     }
 
@@ -196,8 +224,89 @@ public class StorefrontJdbcAdapter implements StorefrontReadStore, StorefrontAcc
         long started = System.nanoTime();
         boolean indexed = index != null && index.serves(companyId, currency, filter);
         Facets facets = indexed ? index.facets(companyId, currency, filter) : liveFacets(companyId, currency, filter);
+        if (filter.categoryId() != null) {
+            facets = facets.withAttributes(attributeFacets(companyId, currency, filter));
+        }
         logIfSlow("conteos", started, indexed, filter);
         return facets;
+    }
+
+    /** Tope de atributos filtrables por búsqueda (los primeros de la plantilla). */
+    static final int MAX_ATTRIBUTE_FACETS = 8;
+
+    /**
+     * Opciones de los atributos filtrables (tipo opción, {@code filterable} en la plantilla del producto) con cuántos
+     * productos de la búsqueda tiene cada una. Solo con una categoría elegida: así los atributos son los de ese tipo de
+     * producto y la consulta se mantiene acotada. Cada atributo se cuenta con los demás filtros aplicados pero sin sus
+     * propias opciones (igual que las marcas).
+     */
+    List<AttributeFacet> attributeFacets(long companyId, String currency, SearchFilter filter) {
+        MapSqlParameterSource p = params(companyId, currency);
+        StringBuilder where = where(filter.withoutAttributes(), p);
+        int i = 0;
+        for (Map.Entry<Long, List<Long>> group : filter.attributes().entrySet()) {
+            String param = "attr" + i;
+            String own = "own" + i++;
+            where.append(" AND (a.id_attribute = :").append(own).append(" OR ").append(hasOption(param)).append(")");
+            p.addValue(param, group.getValue()).addValue(own, group.getKey());
+        }
+        Map<Long, AttributeFacet> found = new LinkedHashMap<>();
+        jdbc.query("SELECT a.id_attribute, a.name, ao.id_option, ao.value, COUNT(*) FROM products p"
+                + " JOIN template_attributes ta ON ta.template_id = p.template_id AND ta.filterable = 1"
+                + " JOIN attributes a ON a.id_attribute = ta.attribute_id AND a.deleted = 0 AND a.data_type = 'OPTION'"
+                + " JOIN attribute_options ao ON ao.attribute_id = a.id_attribute"
+                + where + " AND " + HAS_OPTION_ROW
+                + " GROUP BY a.id_attribute, a.name, ao.id_option, ao.value, ao.position"
+                + " ORDER BY MIN(ta.position), a.name, ao.position, ao.value", p, rs -> {
+                    long attribute = rs.getLong(1);
+                    String name = rs.getString(2);
+                    if (!found.containsKey(attribute) && found.size() >= MAX_ATTRIBUTE_FACETS) {
+                        return;
+                    }
+                    AttributeFacet facet = found.computeIfAbsent(attribute, k -> new AttributeFacet(attribute, name, new ArrayList<>()));
+                    if (facet.options().size() < MAX_FACET_OPTIONS) {
+                        facet.options().add(new FacetCount(rs.getLong(3), rs.getString(4), rs.getLong(5)));
+                    }
+                });
+        return List.copyOf(found.values());
+    }
+
+    /** Estados de pedido que cuentan como compra hecha (pagada en adelante). */
+    static final List<String> PAID_STATES = List.of("PAID", "PROCESSING", "READY", "SHIPPED", "DELIVERED");
+    /** Compras recientes del producto que se miran para "comprados juntos" (acota la consulta en productos muy vendidos). */
+    static final int TOGETHER_BASKETS_SCANNED = 2000;
+
+    @Override
+    public List<Long> boughtTogether(long companyId, String currency, long productId, LocalDateTime since, int minBaskets, int limit) {
+        MapSqlParameterSource p = params(companyId, currency).addValue("product", productId).addValue("states", PAID_STATES)
+                .addValue("since", since).addValue("min", minBaskets).addValue("limit", limit);
+        // b: compras con el producto (la compra repartida entre vendedores, o el pedido suelto); oo: sus pedidos.
+        return jdbc.queryForList("SELECT other.product_id FROM (SELECT DISTINCT o.id_order, o.purchase_id,"
+                + " COALESCE(o.purchase_id, -o.id_order) AS basket FROM product_orders mine"
+                + " JOIN orders o ON o.id_order = mine.order_id"
+                + " WHERE mine.product_id = :product AND o.state IN (:states) AND o.created_at >= :since"
+                + " ORDER BY o.id_order DESC LIMIT " + TOGETHER_BASKETS_SCANNED + ") b"
+                + " JOIN orders oo ON oo.state IN (:states) AND (oo.id_order = b.id_order OR oo.purchase_id = b.purchase_id)"
+                + " JOIN product_orders other ON other.order_id = oo.id_order AND other.product_id <> :product"
+                + " JOIN products p ON p.id_product = other.product_id"
+                + " WHERE " + VISIBLE_PRODUCT
+                + " GROUP BY other.product_id HAVING COUNT(DISTINCT b.basket) >= :min"
+                + " ORDER BY COUNT(DISTINCT b.basket) DESC, MAX(oo.id_order) DESC LIMIT :limit", p, Long.class);
+    }
+
+    @Override
+    public Map<Long, Long> optionAttributes(Collection<Long> optionIds) {
+        Map<Long, Long> result = new LinkedHashMap<>();
+        if (optionIds == null || optionIds.isEmpty()) {
+            return result;
+        }
+        jdbc.query("""
+                SELECT ao.id_option, ao.attribute_id FROM attribute_options ao
+                  JOIN attributes a ON a.id_attribute = ao.attribute_id AND a.deleted = 0 AND a.data_type = 'OPTION'
+                 WHERE ao.id_option IN (:ids)""", new MapSqlParameterSource("ids", optionIds), rs -> {
+            result.put(rs.getLong(1), rs.getLong(2));
+        });
+        return result;
     }
 
     private Facets liveFacets(long companyId, String currency, SearchFilter filter) {
