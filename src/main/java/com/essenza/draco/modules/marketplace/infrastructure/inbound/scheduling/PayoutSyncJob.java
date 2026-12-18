@@ -6,7 +6,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import com.essenza.draco.modules.marketplace.application.port.PayoutDispatcher;
-import com.essenza.draco.modules.marketplace.application.service.PayoutDispatchService;
+import com.essenza.draco.modules.marketplace.application.input.payout_dispatch.SyncAllPayoutBatchesUseCase;
 
 /**
  * Consulta periódicamente el resultado de los lotes enviados a dispersión (cubre avisos perdidos del
@@ -17,11 +17,11 @@ public class PayoutSyncJob {
 
     private static final Logger log = LoggerFactory.getLogger(PayoutSyncJob.class);
 
-    private final PayoutDispatchService dispatch;
+    private final SyncAllPayoutBatchesUseCase syncAll;
     private final PayoutDispatcher dispatcher;
 
-    public PayoutSyncJob(PayoutDispatchService dispatch, PayoutDispatcher dispatcher) {
-        this.dispatch = dispatch;
+    public PayoutSyncJob(SyncAllPayoutBatchesUseCase syncAll, PayoutDispatcher dispatcher) {
+        this.syncAll = syncAll;
         this.dispatcher = dispatcher;
     }
 
@@ -30,7 +30,7 @@ public class PayoutSyncJob {
         if (!dispatcher.configured()) {
             return;
         }
-        int done = dispatch.syncAll();
+        int done = syncAll.syncAll();
         if (done > 0) {
             log.info("Lotes de pago resueltos por la dispersión: {}", done);
         }

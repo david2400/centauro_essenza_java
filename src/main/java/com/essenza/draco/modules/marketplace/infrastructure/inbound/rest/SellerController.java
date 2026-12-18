@@ -35,10 +35,23 @@ import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.SellerEv
 import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.SellerStatsDto;
 import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.SellerSummaryDto;
 import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.SellerTransitionRequest;
+import com.essenza.draco.modules.marketplace.application.input.seller.CreateSellerUseCase;
+import com.essenza.draco.modules.marketplace.application.input.seller.GetSellerStatsUseCase;
+import com.essenza.draco.modules.marketplace.application.input.seller.GetSellerUseCase;
+import com.essenza.draco.modules.marketplace.application.input.seller.ListSellerEventsUseCase;
+import com.essenza.draco.modules.marketplace.application.input.seller.LookupSellersUseCase;
+import com.essenza.draco.modules.marketplace.application.input.seller.SearchSellersUseCase;
+import com.essenza.draco.modules.marketplace.application.input.seller.TransitionSellerUseCase;
+import com.essenza.draco.modules.marketplace.application.input.seller.UpdateSellerUseCase;
+import com.essenza.draco.modules.marketplace.application.input.seller_document.DownloadSellerDocumentUseCase;
+import com.essenza.draco.modules.marketplace.application.input.seller_document.ListSellerDocumentsUseCase;
+import com.essenza.draco.modules.marketplace.application.input.seller_document.ReviewSellerDocumentUseCase;
+import com.essenza.draco.modules.marketplace.application.input.seller_document.UploadSellerDocumentUseCase;
 import com.essenza.draco.modules.marketplace.application.port.SellerStore.SellerFilter;
-import com.essenza.draco.modules.marketplace.application.service.AssignmentService;
-import com.essenza.draco.modules.marketplace.application.service.SellerDocumentService;
-import com.essenza.draco.modules.marketplace.application.service.SellerService;
+import com.essenza.draco.modules.marketplace.application.input.assignment.AssignPlanUseCase;
+import com.essenza.draco.modules.marketplace.application.input.assignment.CancelPlanAssignmentUseCase;
+import com.essenza.draco.modules.marketplace.application.input.assignment.ListSellerAssignmentsUseCase;
+import com.essenza.draco.modules.marketplace.application.service.seller_document.SellerDocumentSupport;
 import com.essenza.draco.modules.marketplace.domain.MarketplaceRuleViolation;
 import com.essenza.draco.shared.common.domain.dto.PageResponse;
 import com.essenza.draco.shared.common.web.PageableFactory;
@@ -59,14 +72,45 @@ public class SellerController {
             "updatedAt");
     private static final Sort DEFAULT_SORT = Sort.by(Sort.Order.desc("updatedAt"));
 
-    private final SellerService sellers;
-    private final SellerDocumentService documents;
-    private final AssignmentService assignments;
+    private final SearchSellersUseCase searchSellers;
+    private final LookupSellersUseCase lookupSellers;
+    private final GetSellerStatsUseCase getSellerStats;
+    private final GetSellerUseCase getSeller;
+    private final CreateSellerUseCase createSeller;
+    private final UpdateSellerUseCase updateSeller;
+    private final TransitionSellerUseCase transitionSeller;
+    private final ListSellerEventsUseCase listSellerEvents;
+    private final ListSellerDocumentsUseCase listDocuments;
+    private final UploadSellerDocumentUseCase uploadDocument;
+    private final ReviewSellerDocumentUseCase reviewDocument;
+    private final DownloadSellerDocumentUseCase downloadDocument;
+    private final ListSellerAssignmentsUseCase listAssignments;
+    private final AssignPlanUseCase assignPlan;
+    private final CancelPlanAssignmentUseCase cancelAssignment;
 
-    public SellerController(SellerService sellers, SellerDocumentService documents, AssignmentService assignments) {
-        this.sellers = sellers;
-        this.documents = documents;
-        this.assignments = assignments;
+    public SellerController(SearchSellersUseCase searchSellers, LookupSellersUseCase lookupSellers,
+                            GetSellerStatsUseCase getSellerStats, GetSellerUseCase getSeller,
+                            CreateSellerUseCase createSeller, UpdateSellerUseCase updateSeller,
+                            TransitionSellerUseCase transitionSeller, ListSellerEventsUseCase listSellerEvents,
+                            ListSellerDocumentsUseCase listDocuments, UploadSellerDocumentUseCase uploadDocument,
+                            ReviewSellerDocumentUseCase reviewDocument, DownloadSellerDocumentUseCase downloadDocument,
+                            ListSellerAssignmentsUseCase listAssignments, AssignPlanUseCase assignPlan,
+                            CancelPlanAssignmentUseCase cancelAssignment) {
+        this.searchSellers = searchSellers;
+        this.lookupSellers = lookupSellers;
+        this.getSellerStats = getSellerStats;
+        this.getSeller = getSeller;
+        this.createSeller = createSeller;
+        this.updateSeller = updateSeller;
+        this.transitionSeller = transitionSeller;
+        this.listSellerEvents = listSellerEvents;
+        this.listDocuments = listDocuments;
+        this.uploadDocument = uploadDocument;
+        this.reviewDocument = reviewDocument;
+        this.downloadDocument = downloadDocument;
+        this.listAssignments = listAssignments;
+        this.assignPlan = assignPlan;
+        this.cancelAssignment = cancelAssignment;
     }
 
     @Operation(summary = "Search", description = "Paginado en servidor. q: razón social, nombre comercial, código, documento, "
@@ -79,7 +123,7 @@ public class SellerController {
             @RequestParam(value = "page", required = false) Integer page,
             @RequestParam(value = "size", required = false) Integer size,
             @RequestParam(value = "sort", required = false) String sort) {
-        return PageResponse.from(sellers.search(new SellerFilter(q, status, kind),
+        return PageResponse.from(searchSellers.search(new SellerFilter(q, status, kind),
                 PageableFactory.of(page, size, sort, SORTABLE, DEFAULT_SORT)));
     }
 
@@ -89,46 +133,46 @@ public class SellerController {
     public List<com.essenza.draco.modules.marketplace.application.dto.OfferDtos.SellerOptionDto> lookup(
             @RequestParam(value = "q", required = false) String q,
             @RequestParam(value = "kind", required = false) String kind) {
-        return sellers.lookup(q, kind);
+        return lookupSellers.lookup(q, kind);
     }
 
     @Operation(summary = "Stats", description = "Totales por estado y tipo.")
     @GetMapping("/stats")
     public SellerStatsDto stats() {
-        return sellers.stats();
+        return getSellerStats.stats();
     }
 
     @Operation(summary = "Get", description = "Ficha, contactos, documentos, lo que falta para revisar/aprobar, acciones "
             + "permitidas al usuario y planes.")
     @GetMapping("/{id}")
     public SellerDetailDto get(@PathVariable long id) {
-        return sellers.get(id);
+        return getSeller.get(id);
     }
 
     @Operation(summary = "Create", description = "Queda en DRAFT. Código vacío = VEN-00001. Permiso VENDEDORES.GESTIONAR.")
     @PostMapping
     public ResponseEntity<SellerDetailDto> create(@RequestBody SaveSellerRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(sellers.create(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(createSeller.create(request));
     }
 
     @Operation(summary = "Update", description = "Reemplaza ficha y contactos. Requiere version (409 si cambió). "
             + "No se edita en revisión ni cerrado.")
     @PutMapping("/{id}")
     public SellerDetailDto update(@PathVariable long id, @RequestBody SaveSellerRequest request) {
-        return sellers.update(id, request);
+        return updateSeller.update(id, request);
     }
 
     @Operation(summary = "Transition", description = "SUBMIT (VENDEDORES.GESTIONAR) o REQUEST_CHANGES, APPROVE, SUSPEND, "
             + "REACTIVATE, CLOSE (VENDEDORES.APROBAR). Motivo obligatorio salvo SUBMIT y APPROVE.")
     @PostMapping("/{id}/transitions")
     public SellerDetailDto transition(@PathVariable long id, @RequestBody SellerTransitionRequest request) {
-        return sellers.transition(id, request);
+        return transitionSeller.transition(id, request);
     }
 
     @Operation(summary = "History", description = "Auditoría: actor, fecha, acción, estados y motivo.")
     @GetMapping("/{id}/events")
     public List<SellerEventDto> events(@PathVariable long id) {
-        return sellers.events(id);
+        return listSellerEvents.events(id);
     }
 
     // ── Documentos ─────────────────────────────────────────────────────────
@@ -136,7 +180,7 @@ public class SellerController {
     @Operation(summary = "Documents", description = "Vigentes; con all=true también los reemplazados.")
     @GetMapping("/{id}/documents")
     public List<DocumentDto> documents(@PathVariable long id, @RequestParam(value = "all", defaultValue = "false") boolean all) {
-        return documents.list(id, all);
+        return listDocuments.list(id, all);
     }
 
     @Operation(summary = "Upload document", description = "multipart: kind (RUT | CAMARA_COMERCIO | CEDULA_REPRESENTANTE | "
@@ -144,21 +188,21 @@ public class SellerController {
     @PostMapping(value = "/{id}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<DocumentDto> upload(@PathVariable long id, @RequestParam("kind") String kind,
                                               @RequestPart("file") MultipartFile file) throws IOException {
-        MarketplaceRuleViolation.check(file.getSize() <= SellerDocumentService.MAX_BYTES, "El archivo supera 10 MB.");
+        MarketplaceRuleViolation.check(file.getSize() <= SellerDocumentSupport.MAX_BYTES, "El archivo supera 10 MB.");
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(documents.upload(id, kind, file.getOriginalFilename(), file.getBytes()));
+                .body(uploadDocument.upload(id, kind, file.getOriginalFilename(), file.getBytes()));
     }
 
     @Operation(summary = "Review document", description = "ACCEPTED o REJECTED (nota obligatoria). Permiso VENDEDORES.APROBAR.")
     @PostMapping("/{id}/documents/{documentId}/review")
     public DocumentDto review(@PathVariable long id, @PathVariable long documentId, @RequestBody ReviewDocumentRequest request) {
-        return documents.review(id, documentId, request);
+        return reviewDocument.review(id, documentId, request);
     }
 
     @Operation(summary = "Download document", description = "Archivo privado; requiere VENDEDORES.VER y queda auditado.")
     @GetMapping("/{id}/documents/{documentId}/file")
     public ResponseEntity<InputStreamResource> download(@PathVariable long id, @PathVariable long documentId) {
-        DocumentFile file = documents.download(id, documentId);
+        DocumentFile file = downloadDocument.download(id, documentId);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(file.contentType()))
                 .contentLength(file.sizeBytes())
@@ -174,21 +218,21 @@ public class SellerController {
     @Operation(summary = "Plan assignments", description = "Vigencias (programadas, vigente, terminadas y canceladas).")
     @GetMapping("/{id}/plans")
     public List<AssignmentDto> plans(@PathVariable long id) {
-        return assignments.list(id);
+        return listAssignments.list(id);
     }
 
     @Operation(summary = "Assign plan", description = "Sin plan vigente empieza hoy (o la fecha dada); con plan vigente se "
             + "programa al inicio del próximo ciclo. Excepciones requieren PLANES.EXCEPCIONES y motivo.")
     @PostMapping("/{id}/plans")
     public ResponseEntity<AssignmentDto> assign(@PathVariable long id, @RequestBody AssignPlanRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(assignments.assign(id, request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(assignPlan.assign(id, request));
     }
 
     @Operation(summary = "Cancel scheduled plan", description = "Solo cambios programados que no han empezado. Motivo obligatorio.")
     @PostMapping("/{id}/plans/{assignmentId}/cancel")
     public ResponseEntity<Void> cancel(@PathVariable long id, @PathVariable long assignmentId,
                                        @RequestBody CancelAssignmentRequest request) {
-        assignments.cancel(id, assignmentId, request.reason());
+        cancelAssignment.cancel(id, assignmentId, request.reason());
         return ResponseEntity.noContent().build();
     }
 }

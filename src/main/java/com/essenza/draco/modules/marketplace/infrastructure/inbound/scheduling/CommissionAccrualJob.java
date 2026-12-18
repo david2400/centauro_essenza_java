@@ -5,7 +5,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import com.essenza.draco.modules.marketplace.application.service.CommissionService;
+import com.essenza.draco.modules.marketplace.application.input.commission.AccrueCommissionUseCase;
+import com.essenza.draco.modules.marketplace.application.input.commission.FindDueCommissionsUseCase;
 
 /**
  * Devenga a diario las comisiones cuya fecha llegó (entrega o cierre de la ventana de devolución).
@@ -17,19 +18,21 @@ public class CommissionAccrualJob {
 
     private static final Logger log = LoggerFactory.getLogger(CommissionAccrualJob.class);
 
-    private final CommissionService commissions;
+    private final FindDueCommissionsUseCase dueCommissions;
+    private final AccrueCommissionUseCase accrueCommission;
 
-    public CommissionAccrualJob(CommissionService commissions) {
-        this.commissions = commissions;
+    public CommissionAccrualJob(FindDueCommissionsUseCase dueCommissions, AccrueCommissionUseCase accrueCommission) {
+        this.dueCommissions = dueCommissions;
+        this.accrueCommission = accrueCommission;
     }
 
     @Scheduled(cron = "${essenza.marketplace.billing.accrual-cron:0 20 2 * * *}",
             zone = "${essenza.marketplace.zone:America/Bogota}")
     public void run() {
         int accrued = 0;
-        for (Long id : commissions.dueIds()) {
+        for (Long id : dueCommissions.dueIds()) {
             try {
-                if (commissions.accrueOne(id)) {
+                if (accrueCommission.accrueOne(id)) {
                     accrued++;
                 }
             } catch (RuntimeException ex) {

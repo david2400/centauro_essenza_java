@@ -32,7 +32,9 @@ import com.essenza.draco.modules.bookings.application.output.BookingStore.NewBoo
 import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore;
 import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore.Location;
 import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore.ServiceProduct;
-import com.essenza.draco.modules.bookings.application.services.StorefrontBookingService;
+import com.essenza.draco.modules.bookings.application.services.storefront.BookAppointmentService;
+import com.essenza.draco.modules.bookings.application.services.storefront.CheckServiceAvailabilityService;
+import com.essenza.draco.modules.bookings.application.services.storefront.StorefrontBookingSupport;
 import com.essenza.draco.modules.bookings.domain.model.ServiceSetup;
 import com.essenza.draco.modules.bookings.domain.model.SlotPlanner.Taken;
 import com.essenza.draco.modules.bookings.application.dto.BookingDtos.BuyerDto;
@@ -49,8 +51,10 @@ class StorefrontBookingServiceTest {
     StorefrontCheckout store = mock(StorefrontCheckout.class);
     ServiceCatalogStore catalog = mock(ServiceCatalogStore.class);
     BookingStore bookings = mock(BookingStore.class);
-    StorefrontBookingService service = new StorefrontBookingService(store, catalog, bookings, Clock.fixed(NOW, ZoneOffset.UTC), BOGOTA,
+    StorefrontBookingSupport support = new StorefrontBookingSupport(catalog, Clock.fixed(NOW, ZoneOffset.UTC), BOGOTA,
             Duration.ofMinutes(30));
+    CheckServiceAvailabilityService availabilityService = new CheckServiceAvailabilityService(store, bookings, support);
+    BookAppointmentService bookService = new BookAppointmentService(store, catalog, bookings, support);
     ServiceSetup setup = ServiceSetup.of(60, 0, 1, 60, 30, 3L, true,
             List.of(new ServiceSetup.Window(DayOfWeek.MONDAY, LocalTime.of(9, 0), LocalTime.of(12, 0))), List.of());
 
@@ -67,7 +71,7 @@ class StorefrontBookingServiceTest {
     void showsFreeSlotsInLocalTime() {
         when(bookings.taken(eq(5L), any(), any(), eq(NOW.minus(Duration.ofMinutes(30))), isNull()))
                 .thenReturn(List.of(new Taken(MONDAY_10, MONDAY_10.plusSeconds(3600))));
-        var days = service.availability("masaje", null, 1).days();
+        var days = availabilityService.availability("masaje", null, 1).days();
         assertThat(days).singleElement().satisfies(d -> assertThat(d.slots()).extracting(s -> s.time()).containsExactly("09:00", "11:00"));
     }
 
@@ -75,7 +79,7 @@ class StorefrontBookingServiceTest {
     void booksAFreeSlotAndPaysLikeAnyPurchase() {
         when(store.pickupOrder(any(), eq("1.1.1.1"))).thenReturn(new Placed("tok", "CMP-1", BigDecimal.TEN, "https://pago", 40, 90, "Ana"));
         var request = new BookRequest(MONDAY_10, new BuyerDto("Ana", "CC", "1", "ana@correo.co", "300"), 1L, true, "Primera vez");
-        var result = service.book("masaje", request, "1.1.1.1");
+        var result = bookService.book("masaje", request, "1.1.1.1");
         assertThat(result.token()).isEqualTo("tok");
         assertThat(result.checkoutUrl()).isEqualTo("https://pago");
         ArgumentCaptor<StorefrontCheckout.PickupOrder> order = ArgumentCaptor.forClass(StorefrontCheckout.PickupOrder.class);
@@ -92,10 +96,10 @@ class StorefrontBookingServiceTest {
     void aTakenOrMisalignedSlotIsRejected() {
         when(bookings.taken(anyLong(), any(), any(), any(), isNull())).thenReturn(List.of(new Taken(MONDAY_10, MONDAY_10.plusSeconds(3600))));
         var request = new BookRequest(MONDAY_10, new BuyerDto("Ana", "CC", "1", "ana@correo.co", "300"), 1L, true, null);
-        assertThatThrownBy(() -> service.book("masaje", request, "1.1.1.1")).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> bookService.book("masaje", request, "1.1.1.1")).isInstanceOf(ConflictException.class);
         when(bookings.taken(anyLong(), any(), any(), any(), isNull())).thenReturn(List.of());
         var misaligned = new BookRequest(MONDAY_10.plusSeconds(600), request.buyer(), 1L, true, null);
-        assertThatThrownBy(() -> service.book("masaje", misaligned, "1.1.1.1")).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> bookService.book("masaje", misaligned, "1.1.1.1")).isInstanceOf(ConflictException.class);
         verify(store, never()).pickupOrder(any(), any());
     }
 }

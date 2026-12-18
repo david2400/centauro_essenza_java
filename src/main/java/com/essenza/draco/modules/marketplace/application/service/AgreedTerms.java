@@ -8,16 +8,16 @@ import com.essenza.draco.modules.marketplace.application.port.AssignmentStore.As
 import com.essenza.draco.modules.marketplace.domain.plan.PlanTerms;
 
 /** Condiciones acordadas (plan + excepciones, congeladas en la vigencia) de un vendedor. */
-final class AgreedTerms {
+public final class AgreedTerms {
 
-    record InForce(AssignmentRow assignment, PlanTerms terms) {
+    public record InForce(AssignmentRow assignment, PlanTerms terms) {
     }
 
     private AgreedTerms() {
     }
 
     /** Vigencia en curso el día indicado (no cancelada). */
-    static Optional<InForce> on(AssignmentStore store, long companyId, long sellerId, LocalDate date) {
+    public static Optional<InForce> on(AssignmentStore store, long companyId, long sellerId, LocalDate date) {
         return store.bySeller(companyId, sellerId).stream()
                 .filter(a -> a.cancelledAt() == null && !a.startsOn().isAfter(date)
                         && (a.endsOn() == null || !a.endsOn().isBefore(date)))
@@ -25,7 +25,7 @@ final class AgreedTerms {
                 .map(AgreedTerms::inForce);
     }
 
-    static Optional<InForce> byId(AssignmentStore store, long companyId, long sellerId, Long assignmentId) {
+    public static Optional<InForce> byId(AssignmentStore store, long companyId, long sellerId, Long assignmentId) {
         if (assignmentId == null) {
             return Optional.empty();
         }

@@ -18,7 +18,11 @@ import com.essenza.draco.modules.bookings.application.dto.BookingDtos.Reschedule
 import com.essenza.draco.modules.bookings.application.dto.BookingDtos.SaveSetupRequest;
 import com.essenza.draco.modules.bookings.application.dto.BookingDtos.SetupDto;
 import com.essenza.draco.modules.bookings.application.dto.BookingDtos.StatusRequest;
-import com.essenza.draco.modules.bookings.application.services.BookingPanelService;
+import com.essenza.draco.modules.bookings.application.input.panel.ChangeBookingStatusUseCase;
+import com.essenza.draco.modules.bookings.application.input.panel.FindBookingAgendaUseCase;
+import com.essenza.draco.modules.bookings.application.input.panel.FindServiceSetupUseCase;
+import com.essenza.draco.modules.bookings.application.input.panel.RescheduleBookingUseCase;
+import com.essenza.draco.modules.bookings.application.input.panel.SaveServiceSetupUseCase;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,41 +33,51 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Bookings", description = "Servicios con agenda y citas")
 public class BookingPanelController {
 
-    private final BookingPanelService panel;
+    private final FindServiceSetupUseCase findSetup;
+    private final SaveServiceSetupUseCase saveSetup;
+    private final FindBookingAgendaUseCase findAgenda;
+    private final ChangeBookingStatusUseCase changeStatus;
+    private final RescheduleBookingUseCase rescheduleBooking;
 
-    public BookingPanelController(BookingPanelService panel) {
-        this.panel = panel;
+    public BookingPanelController(FindServiceSetupUseCase findSetup, SaveServiceSetupUseCase saveSetup,
+                                  FindBookingAgendaUseCase findAgenda, ChangeBookingStatusUseCase changeStatus,
+                                  RescheduleBookingUseCase rescheduleBooking) {
+        this.findSetup = findSetup;
+        this.saveSetup = saveSetup;
+        this.findAgenda = findAgenda;
+        this.changeStatus = changeStatus;
+        this.rescheduleBooking = rescheduleBooking;
     }
 
     @Operation(summary = "Service setup", description = "Agenda del servicio (si no está configurado, valores sugeridos).")
     @GetMapping("/services/{productId}")
     public SetupDto setup(@PathVariable long productId) {
-        return panel.setup(productId);
+        return findSetup.setup(productId);
     }
 
     @Operation(summary = "Save service setup", description = "Convierte el producto en servicio con agenda o la cambia.")
     @PutMapping("/services/{productId}")
     public SetupDto save(@PathVariable long productId, @RequestBody SaveSetupRequest request) {
-        return panel.saveSetup(productId, request);
+        return saveSetup.saveSetup(productId, request);
     }
 
     @Operation(summary = "Agenda", description = "Citas entre dos fechas (máximo 62 días), opcionalmente de un servicio.")
     @GetMapping("/agenda")
     public List<AgendaItemDto> agenda(@RequestParam Instant from, @RequestParam Instant to, @RequestParam(required = false) Long productId) {
-        return panel.agenda(from, to, productId);
+        return findAgenda.agenda(from, to, productId);
     }
 
     @Operation(summary = "Booking status", description = "ATTENDED, NO_SHOW o CANCELLED (cancelar la cita no reembolsa: eso va por la orden).")
     @PostMapping("/{id}/status")
     public ResponseEntity<Void> status(@PathVariable long id, @RequestBody StatusRequest request) {
-        panel.changeStatus(id, request == null ? null : request.status());
+        changeStatus.changeStatus(id, request == null ? null : request.status());
         return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "Reschedule", description = "Mueve la cita si hay cupo y avisa al comprador.")
     @PostMapping("/{id}/reschedule")
     public ResponseEntity<Void> reschedule(@PathVariable long id, @RequestBody RescheduleRequest request) {
-        panel.reschedule(id, request == null ? null : request.startsAt());
+        rescheduleBooking.reschedule(id, request == null ? null : request.startsAt());
         return ResponseEntity.noContent().build();
     }
 }

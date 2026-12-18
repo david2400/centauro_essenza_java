@@ -35,7 +35,7 @@ import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrde
 import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.SuggestionsDto;
 import com.essenza.draco.modules.inventory.application.output.repository.InventoryMovementRepository;
 import com.essenza.draco.modules.inventory.application.output.repository.StockItemRepository;
-import com.essenza.draco.modules.inventory.application.services.purchase.PurchaseOrderService;
+import com.essenza.draco.modules.inventory.application.services.purchase.*;
 import com.essenza.draco.modules.inventory.application.services.purchase.PurchaseStockEntryService;
 import com.essenza.draco.modules.inventory.application.dto.InventoryMovementDto;
 import com.essenza.draco.modules.inventory.application.dto.StockItemDto;
@@ -87,8 +87,16 @@ class PurchaseOrderFlowIT {
         };
         PurchaseStockEntryService entry = new PurchaseStockEntryService(new JdbcStockItems(), kardex, productId -> { },
                 new SkuCostJdbcStore(jdbc));
-        orders = new PurchaseOrderService(new PurchaseOrderJdbcStore(jdbc), entry, () -> actor,
+        var store = new PurchaseOrderJdbcStore(jdbc);
+        var support = new PurchaseOrderSupport(store, () -> actor,
                 Clock.fixed(Instant.parse("2026-11-09T15:00:00Z"), ZoneId.of("America/Bogota")));
+        orders = new PurchaseOrderService(new CreatePurchaseOrderService(store, support),
+                new UpdatePurchaseOrderService(store, support), new SendPurchaseOrderService(store, support),
+                new CancelPurchaseOrderService(store, support), new ClosePurchaseOrderService(support),
+                new ReceivePurchaseOrderService(store, entry, support), new FindPurchaseOrderByIdService(support),
+                new SearchPurchaseOrdersService(store, support), new GetPurchaseOrderStatsService(store, support),
+                new FindPurchaseSuppliersService(store, support), new FindPurchaseSupplierProductsService(store, support),
+                new SuggestPurchaseOrdersService(store, support), new FindPurchaseWarehousesService(store, support));
         supplier = supplier("PROV-IT1", "Textiles Andes", "ACTIVE", 5, "300000");
         blocked = supplier("PROV-IT2", "Bloqueado SAS", "BLOCKED", null, null);
         warehouse = jdbc.queryForObject("SELECT MIN(id_warehouse) FROM warehouses WHERE active = 1", new MapSqlParameterSource(), Long.class);

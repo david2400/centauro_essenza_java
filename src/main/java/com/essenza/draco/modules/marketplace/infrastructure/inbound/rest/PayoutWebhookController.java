@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.marketplace.application.service.PayoutDispatchService;
+import com.essenza.draco.modules.marketplace.application.input.payout_dispatch.HandlePayoutProviderEventUseCase;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,17 +30,17 @@ public class PayoutWebhookController {
 
     private static final Logger log = LoggerFactory.getLogger(PayoutWebhookController.class);
 
-    private final PayoutDispatchService dispatch;
+    private final HandlePayoutProviderEventUseCase providerEvents;
 
-    public PayoutWebhookController(PayoutDispatchService dispatch) {
-        this.dispatch = dispatch;
+    public PayoutWebhookController(HandlePayoutProviderEventUseCase providerEvents) {
+        this.providerEvents = providerEvents;
     }
 
     @Operation(summary = "Wompi payouts webhook", description = "Dispara la consulta del lote en Wompi (no confía en el cuerpo).")
     @PostMapping("/wompi")
     public ResponseEntity<Void> wompi(@RequestBody(required = false) JsonNode body) {
         try {
-            dispatch.onProviderEvent(candidates(body));
+            providerEvents.onProviderEvent(candidates(body));
         } catch (RuntimeException ex) {
             log.warn("Aviso de Wompi Pagos a terceros sin procesar: {}", ex.getMessage());
         }

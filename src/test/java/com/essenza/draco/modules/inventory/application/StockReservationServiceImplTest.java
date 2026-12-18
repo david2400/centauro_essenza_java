@@ -30,7 +30,13 @@ import com.essenza.draco.modules.inventory.application.output.repository.LegacyS
 import com.essenza.draco.modules.inventory.application.output.repository.MainWarehousePort;
 import com.essenza.draco.modules.inventory.application.output.repository.StockItemRepository;
 import com.essenza.draco.modules.inventory.application.output.repository.StockReservationRepository;
-import com.essenza.draco.modules.inventory.application.services.StockReservationServiceImpl;
+import com.essenza.draco.modules.inventory.application.services.reservation.CommitOrderReservationsService;
+import com.essenza.draco.modules.inventory.application.services.reservation.FindOrderReservationsService;
+import com.essenza.draco.modules.inventory.application.services.reservation.ReleaseOrderReservationsService;
+import com.essenza.draco.modules.inventory.application.services.reservation.ReserveLineService;
+import com.essenza.draco.modules.inventory.application.services.reservation.RestockOrderReservationsService;
+import com.essenza.draco.modules.inventory.application.services.reservation.StockReservationServiceImpl;
+import com.essenza.draco.modules.inventory.application.services.reservation.StockReservationSupport;
 import com.essenza.draco.modules.inventory.domain.model.StockItem;
 import com.essenza.draco.modules.inventory.domain.model.StockReservation;
 import com.essenza.draco.shared.exceptions.ConflictException;
@@ -54,7 +60,13 @@ class StockReservationServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        service = new StockReservationServiceImpl(reservationRepo, stockItems, mainWarehouse, movements, projection);
+        StockReservationSupport support = new StockReservationSupport(movements);
+        service = new StockReservationServiceImpl(
+                new ReserveLineService(reservationRepo, stockItems, mainWarehouse),
+                new CommitOrderReservationsService(reservationRepo, stockItems, projection, support),
+                new ReleaseOrderReservationsService(reservationRepo, stockItems),
+                new RestockOrderReservationsService(reservationRepo, stockItems, projection, support),
+                new FindOrderReservationsService(reservationRepo));
         when(mainWarehouse.mainWarehouseId()).thenReturn(1L);
         stock.put(1L, new StockItem(101L, 10L, 5L, 1L, 3, 0, 0));
         stock.put(2L, new StockItem(102L, 10L, 5L, 2L, 10, 0, 0));

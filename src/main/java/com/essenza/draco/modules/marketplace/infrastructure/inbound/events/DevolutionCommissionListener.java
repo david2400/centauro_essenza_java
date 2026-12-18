@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-import com.essenza.draco.modules.marketplace.application.service.CommissionService;
+import com.essenza.draco.modules.marketplace.application.input.commission.RecordCommissionRefundUseCase;
 import com.essenza.draco.shared.common.devolution.DevolutionRefundedEvent;
 
 /**
@@ -20,10 +20,10 @@ public class DevolutionCommissionListener {
 
     private static final Logger log = LoggerFactory.getLogger(DevolutionCommissionListener.class);
 
-    private final CommissionService commissions;
+    private final RecordCommissionRefundUseCase commissionRefunds;
 
-    public DevolutionCommissionListener(CommissionService commissions) {
-        this.commissions = commissions;
+    public DevolutionCommissionListener(RecordCommissionRefundUseCase commissionRefunds) {
+        this.commissionRefunds = commissionRefunds;
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
@@ -32,7 +32,7 @@ public class DevolutionCommissionListener {
             BigDecimal refunded = event.lines() == null ? BigDecimal.ZERO : event.lines().stream()
                     .map(line -> line.amount() == null ? BigDecimal.ZERO : line.amount())
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
-            commissions.refundedAfterCommit(event.devolutionId(), event.orderId(), refunded);
+            commissionRefunds.refundedAfterCommit(event.devolutionId(), event.orderId(), refunded);
         } catch (RuntimeException ex) {
             log.warn("No se pudo reversar la comisión de la devolución {} (orden {}): {}", event.devolutionId(),
                     event.orderId(), ex.getMessage());

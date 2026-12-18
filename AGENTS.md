@@ -11,6 +11,14 @@ Arquitectura hexagonal por módulo: `modules/<modulo>/{domain, application/{dto,
 ./mvnw spring-boot:run       # local (perfil por defecto); secretos en config/local-secrets.properties
 ```
 
+- Movimientos y órdenes de compra de inventario:
+  `.\mvnw.cmd "-Dtest=InventoryMovement*Test,PurchaseOrder*Test,StockReservation*Test,ArchitectureRulesTest" test` verifica
+  servicios, controladores HTTP y cableado transaccional con puertos y administrador de transacciones simulados;
+  no requiere MySQL ni realiza operaciones reales.
+- Suite unitaria limpia sin el arranque completo conectado a la BD configurada:
+  `.\mvnw.cmd clean "-Dtest=Test*,*Test,*Tests,*TestCase,!DracoApplicationTests" test`.
+  Este comando no ejecuta `DracoApplicationTests` ni los `*IT` de integración.
+
 ## Reglas
 
 - **Capas**: `domain` no depende de Spring ni de JPA. `application/services` implementa los casos de uso de

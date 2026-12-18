@@ -1,0 +1,26 @@
+package com.essenza.draco.modules.marketplace.application.service.offer_stock;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.essenza.draco.modules.marketplace.application.port.OfferSaleStore;
+import com.essenza.draco.shared.common.marketplace.OfferStock.OfferQuote;
+
+/** Ofertas activas de un SKU para que ventas elija la mejor. */
+@Service
+@Transactional
+public class FindSaleOffersService {
+
+    private final OfferSaleStore store;
+
+    public FindSaleOffersService(OfferSaleStore store) {
+        this.store = store;
+    }
+
+    @Transactional(readOnly = true)
+    public List<OfferQuote> forSale(long companyId, Long skuId) {
+        return skuId == null ? List.of() : store.forSale(companyId, skuId).stream().map(OfferStockSupport::quote).toList();
+    }
+}

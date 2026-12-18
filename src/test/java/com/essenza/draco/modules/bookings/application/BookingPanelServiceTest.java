@@ -31,7 +31,10 @@ import com.essenza.draco.modules.bookings.application.output.BookingStore.Bookin
 import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore;
 import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore.Location;
 import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore.ServiceProduct;
-import com.essenza.draco.modules.bookings.application.services.BookingPanelService;
+import com.essenza.draco.modules.bookings.application.services.panel.BookingPanelSupport;
+import com.essenza.draco.modules.bookings.application.services.panel.ChangeBookingStatusService;
+import com.essenza.draco.modules.bookings.application.services.panel.RescheduleBookingService;
+import com.essenza.draco.modules.bookings.application.services.panel.SaveServiceSetupService;
 import com.essenza.draco.modules.bookings.domain.model.ServiceSetup;
 import com.essenza.draco.modules.bookings.domain.model.SlotPlanner.Taken;
 import com.essenza.draco.shared.common.sales.BookingNotices;
@@ -48,8 +51,10 @@ class BookingPanelServiceTest {
     BookingStore bookings = mock(BookingStore.class);
     BookingNotices hooks = mock(BookingNotices.class);
     ActorProvider actors = mock(ActorProvider.class);
-    BookingPanelService panel = new BookingPanelService(catalog, bookings, hooks, actors, Clock.fixed(NOW, ZoneOffset.UTC),
-            Duration.ofMinutes(30));
+    BookingPanelSupport support = new BookingPanelSupport(catalog, actors, Clock.fixed(NOW, ZoneOffset.UTC), Duration.ofMinutes(30));
+    SaveServiceSetupService saveSetupService = new SaveServiceSetupService(catalog, support);
+    RescheduleBookingService rescheduleService = new RescheduleBookingService(catalog, bookings, hooks, support);
+    ChangeBookingStatusService changeStatusService = new ChangeBookingStatusService(bookings, support);
 
     @BeforeEach
     void setUp() {
@@ -67,7 +72,7 @@ class BookingPanelServiceTest {
 
     @Test
     void savesAValidSetup() {
-        var dto = panel.saveSetup(5, new SaveSetupRequest(true, 45, 15, 2, 60, 30, 3L, List.of(new WindowDto(1, "09:00", "12:00")), List.of()));
+        var dto = saveSetupService.saveSetup(5, new SaveSetupRequest(true, 45, 15, 2, 60, 30, 3L, List.of(new WindowDto(1, "09:00", "12:00")), List.of()));
         assertThat(dto.configured()).isTrue();
         assertThat(dto.weekly()).singleElement().satisfies(w -> assertThat(w.start()).isEqualTo("09:00"));
         verify(catalog).saveSetup(eq(5L), any(), eq("Ana"), eq(NOW));
@@ -78,22 +83,22 @@ class BookingPanelServiceTest {
         when(bookings.lock(7, 9)).thenReturn(Optional.of(row("CONFIRMED")));
         Instant next = START.plusSeconds(7200);
         when(bookings.taken(eq(5L), eq(next), any(), any(), eq(9L))).thenReturn(List.of());
-        panel.reschedule(9, next);
+        rescheduleService.reschedule(9, next);
         verify(bookings).reschedule(9, next, next.plusSeconds(3600), "Ana", NOW);
         verify(hooks).bookingRescheduled(90, 9, next);
 
         when(bookings.taken(eq(5L), eq(next), any(), any(), eq(9L))).thenReturn(List.of(new Taken(next, next.plusSeconds(3600))));
-        assertThatThrownBy(() -> panel.reschedule(9, next)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> rescheduleService.reschedule(9, next)).isInstanceOf(ConflictException.class);
     }
 
     @Test
     void cannotMarkAttendanceBeforeTheAppointment() {
         when(bookings.lock(7, 9)).thenReturn(Optional.of(row("CONFIRMED")));
-        assertThatThrownBy(() -> panel.changeStatus(9, "ATTENDED")).hasMessageContaining("aún no");
-        panel.changeStatus(9, "CANCELLED");
+        assertThatThrownBy(() -> changeStatusService.changeStatus(9, "ATTENDED")).hasMessageContaining("aún no");
+        changeStatusService.changeStatus(9, "CANCELLED");
         verify(bookings).setStatus(9, "CANCELLED", "Ana", NOW);
         when(bookings.lock(7, 9)).thenReturn(Optional.of(row("CANCELLED")));
-        assertThatThrownBy(() -> panel.changeStatus(9, "NO_SHOW")).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> changeStatusService.changeStatus(9, "NO_SHOW")).isInstanceOf(ConflictException.class);
         verify(hooks, never()).bookingRescheduled(anyLong(), anyLong(), any());
     }
 }
