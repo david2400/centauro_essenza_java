@@ -6,10 +6,10 @@ public final class OrderInsightsServiceProbe {
     }
 
     public static String centralDocType(String value) {
-        return OrderInsightsService.centralDocType(value);
+        return OrderInsightsSupport.centralDocType(value);
     }
 
     public static String storeDocType(String value) {
-        return OrderInsightsService.storeDocType(value);
+        return OrderInsightsSupport.storeDocType(value);
     }
 }

@@ -30,8 +30,15 @@ import com.essenza.draco.modules.sales.application.dto.order.SaveOrderDetailsDto
 import com.essenza.draco.modules.sales.application.dto.order.ShipOrderDto;
 import com.essenza.draco.modules.sales.application.input.order.BulkChangeOrderStatusUseCase;
 import com.essenza.draco.modules.sales.application.input.order.CreateFullOrderUseCase;
-import com.essenza.draco.modules.sales.application.input.order.OrderFulfillmentUseCase;
-import com.essenza.draco.modules.sales.application.input.order.OrderInsightsUseCase;
+import com.essenza.draco.modules.sales.application.input.order.DeliverOrderUseCase;
+import com.essenza.draco.modules.sales.application.input.order.FindOrderCustomerByDocumentUseCase;
+import com.essenza.draco.modules.sales.application.input.order.GetOrderNumberingUseCase;
+import com.essenza.draco.modules.sales.application.input.order.LookupOrderCustomersUseCase;
+import com.essenza.draco.modules.sales.application.input.order.PickAllOrderUseCase;
+import com.essenza.draco.modules.sales.application.input.order.PickOrderUseCase;
+import com.essenza.draco.modules.sales.application.input.order.ReadyOrderUseCase;
+import com.essenza.draco.modules.sales.application.input.order.SaveOrderNumberingUseCase;
+import com.essenza.draco.modules.sales.application.input.order.ShipOrderUseCase;
 import com.essenza.draco.modules.sales.application.input.order.OrderTimelineUseCase;
 import com.essenza.draco.modules.sales.application.input.order.SaveOrderDetailsUseCase;
 import com.essenza.draco.shared.common.domain.dto.BulkOperationResult;
@@ -47,20 +54,37 @@ public class OrderOperationsController {
 
     private final CreateFullOrderUseCase createFull;
     private final SaveOrderDetailsUseCase saveDetails;
-    private final OrderFulfillmentUseCase fulfillment;
+    private final PickOrderUseCase pickOrder;
+    private final PickAllOrderUseCase pickAllOrder;
+    private final ReadyOrderUseCase readyOrder;
+    private final ShipOrderUseCase shipOrder;
+    private final DeliverOrderUseCase deliverOrder;
     private final OrderTimelineUseCase timeline;
     private final BulkChangeOrderStatusUseCase bulkStatus;
-    private final OrderInsightsUseCase insights;
+    private final LookupOrderCustomersUseCase lookupCustomers;
+    private final FindOrderCustomerByDocumentUseCase findCustomerByDocument;
+    private final GetOrderNumberingUseCase getNumbering;
+    private final SaveOrderNumberingUseCase saveNumbering;
 
     public OrderOperationsController(CreateFullOrderUseCase createFull, SaveOrderDetailsUseCase saveDetails,
-                                     OrderFulfillmentUseCase fulfillment, OrderTimelineUseCase timeline,
-                                     BulkChangeOrderStatusUseCase bulkStatus, OrderInsightsUseCase insights) {
+                                     PickOrderUseCase pickOrder, PickAllOrderUseCase pickAllOrder, ReadyOrderUseCase readyOrder,
+                                     ShipOrderUseCase shipOrder, DeliverOrderUseCase deliverOrder, OrderTimelineUseCase timeline,
+                                     BulkChangeOrderStatusUseCase bulkStatus, LookupOrderCustomersUseCase lookupCustomers,
+                                     FindOrderCustomerByDocumentUseCase findCustomerByDocument, GetOrderNumberingUseCase getNumbering,
+                                     SaveOrderNumberingUseCase saveNumbering) {
         this.createFull = createFull;
         this.saveDetails = saveDetails;
-        this.fulfillment = fulfillment;
+        this.pickOrder = pickOrder;
+        this.pickAllOrder = pickAllOrder;
+        this.readyOrder = readyOrder;
+        this.shipOrder = shipOrder;
+        this.deliverOrder = deliverOrder;
         this.timeline = timeline;
         this.bulkStatus = bulkStatus;
-        this.insights = insights;
+        this.lookupCustomers = lookupCustomers;
+        this.findCustomerByDocument = findCustomerByDocument;
+        this.getNumbering = getNumbering;
+        this.saveNumbering = saveNumbering;
     }
 
     @Operation(summary = "Create full", description = "Orden con cliente, entrega, origen, descuento y productos en un paso (reserva el stock).")
@@ -79,31 +103,31 @@ public class OrderOperationsController {
     @Operation(summary = "Pick", description = "Unidades preparadas por línea; la primera pasa la orden de PAID a PROCESSING.")
     @PostMapping("/{id}/picking")
     public OrderDto pick(@PathVariable Long id, @Valid @RequestBody PickOrderDto input) {
-        return fulfillment.pick(id, input);
+        return pickOrder.pick(id, input);
     }
 
     @Operation(summary = "Pick all", description = "Marca todas las líneas como preparadas.")
     @PostMapping("/{id}/pick-all")
     public OrderDto pickAll(@PathVariable Long id, @Valid @RequestBody(required = false) OrderActionDto input) {
-        return fulfillment.pickAll(id, input);
+        return pickAllOrder.pickAll(id, input);
     }
 
     @Operation(summary = "Ready", description = "Lista para despachar o retirar (exige todo preparado).")
     @PostMapping("/{id}/ready")
     public OrderDto ready(@PathVariable Long id, @Valid @RequestBody(required = false) OrderActionDto input) {
-        return fulfillment.ready(id, input);
+        return readyOrder.ready(id, input);
     }
 
     @Operation(summary = "Ship", description = "Despacho con transportadora y guía (solo envíos; exige todo preparado).")
     @PostMapping("/{id}/ship")
     public OrderDto ship(@PathVariable Long id, @Valid @RequestBody ShipOrderDto input) {
-        return fulfillment.ship(id, input);
+        return shipOrder.ship(id, input);
     }
 
     @Operation(summary = "Deliver", description = "Entregada: envío despachado o retiro en tienda listo.")
     @PostMapping("/{id}/deliver")
     public OrderDto deliver(@PathVariable Long id, @Valid @RequestBody(required = false) OrderActionDto input) {
-        return fulfillment.deliver(id, input);
+        return deliverOrder.deliver(id, input);
     }
 
     @Operation(summary = "Timeline", description = "Eventos de la orden, del más antiguo al más reciente.")
@@ -127,7 +151,7 @@ public class OrderOperationsController {
     @Operation(summary = "Customers", description = "Clientes de órdenes anteriores (nombre, documento, correo o teléfono; mínimo 2 letras).")
     @GetMapping("/customers")
     public List<CustomerLookupDto> customers(@RequestParam(value = "q", required = false) String q) {
-        return insights.customers(q);
+        return lookupCustomers.customers(q);
     }
 
     @Operation(summary = "Customer by document", description = "Persona del registro central (access_control) por tipo y número de "
@@ -138,18 +162,18 @@ public class OrderOperationsController {
             @RequestParam(value = "docType", required = false) String docType,
             @RequestParam("docNumber") String docNumber,
             @RequestParam(value = "companyId", required = false) Long companyId) {
-        return insights.customerByDocument(docType, docNumber, companyId);
+        return findCustomerByDocument.customerByDocument(docType, docNumber, companyId);
     }
 
     @Operation(summary = "Numbering", description = "Prefijo, dígitos y siguiente número de las órdenes.")
     @GetMapping("/numbering")
     public OrderNumberingDto numbering() {
-        return insights.numbering();
+        return getNumbering.numbering();
     }
 
     @Operation(summary = "Save numbering", description = "Cambia prefijo, dígitos o siguiente número (los números usados se saltan).")
     @PutMapping("/numbering")
     public OrderNumberingDto saveNumbering(@Valid @RequestBody OrderNumberingDto input) {
-        return insights.saveNumbering(input);
+        return saveNumbering.saveNumbering(input);
     }
 }

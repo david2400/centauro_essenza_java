@@ -21,7 +21,14 @@ import com.essenza.draco.modules.marketplace.application.dto.DisputeDtos.OpenDis
 import com.essenza.draco.modules.marketplace.application.dto.DisputeDtos.OrderDisputeDto;
 import com.essenza.draco.modules.marketplace.application.dto.DisputeDtos.ResolveRequest;
 import com.essenza.draco.modules.marketplace.application.dto.DisputeDtos.RespondRequest;
-import com.essenza.draco.modules.marketplace.application.service.DisputeService;
+import com.essenza.draco.modules.marketplace.application.input.dispute.CancelDisputeUseCase;
+import com.essenza.draco.modules.marketplace.application.input.dispute.FindOrderDisputeUseCase;
+import com.essenza.draco.modules.marketplace.application.input.dispute.GetDisputeStatsUseCase;
+import com.essenza.draco.modules.marketplace.application.input.dispute.GetDisputeUseCase;
+import com.essenza.draco.modules.marketplace.application.input.dispute.OpenDisputeUseCase;
+import com.essenza.draco.modules.marketplace.application.input.dispute.ResolveDisputeUseCase;
+import com.essenza.draco.modules.marketplace.application.input.dispute.RespondDisputeUseCase;
+import com.essenza.draco.modules.marketplace.application.input.dispute.SearchDisputesUseCase;
 import com.essenza.draco.shared.common.domain.dto.PageResponse;
 import com.essenza.draco.shared.common.web.PageableFactory;
 
@@ -36,10 +43,27 @@ public class DisputeController {
 
     private static final Set<String> SORTABLE = Set.of("createdAt", "respondBy");
 
-    private final DisputeService disputes;
+    private final SearchDisputesUseCase searchDisputes;
+    private final GetDisputeStatsUseCase getStats;
+    private final GetDisputeUseCase getDispute;
+    private final FindOrderDisputeUseCase findOrderDispute;
+    private final OpenDisputeUseCase openDispute;
+    private final RespondDisputeUseCase respondDispute;
+    private final ResolveDisputeUseCase resolveDispute;
+    private final CancelDisputeUseCase cancelDispute;
 
-    public DisputeController(DisputeService disputes) {
-        this.disputes = disputes;
+    public DisputeController(SearchDisputesUseCase searchDisputes, GetDisputeStatsUseCase getStats, GetDisputeUseCase getDispute,
+                             FindOrderDisputeUseCase findOrderDispute, OpenDisputeUseCase openDispute,
+                             RespondDisputeUseCase respondDispute, ResolveDisputeUseCase resolveDispute,
+                             CancelDisputeUseCase cancelDispute) {
+        this.searchDisputes = searchDisputes;
+        this.getStats = getStats;
+        this.getDispute = getDispute;
+        this.findOrderDispute = findOrderDispute;
+        this.openDispute = openDispute;
+        this.respondDispute = respondDispute;
+        this.resolveDispute = resolveDispute;
+        this.cancelDispute = cancelDispute;
     }
 
     @Operation(summary = "Search", description = "status: un estado, ACTIVE (abiertos) u OVERDUE (sin respuesta y vencidos). DISPUTAS.VER.")
@@ -51,50 +75,50 @@ public class DisputeController {
             @RequestParam(value = "page", required = false) Integer page,
             @RequestParam(value = "size", required = false) Integer size,
             @RequestParam(value = "sort", required = false) String sort) {
-        return PageResponse.from(disputes.search(status, sellerId, q,
+        return PageResponse.from(searchDisputes.search(status, sellerId, q,
                 PageableFactory.of(page, size, sort, SORTABLE, Sort.by(Sort.Order.desc("createdAt")))));
     }
 
     @Operation(summary = "Stats", description = "Abiertos, vencidos, por decidir y decididos en 30 días. DISPUTAS.VER.")
     @GetMapping("/stats")
     public DisputeStatsDto stats() {
-        return disputes.stats();
+        return getStats.stats();
     }
 
     @Operation(summary = "Get", description = "Reclamo con historial y acciones permitidas. DISPUTAS.VER.")
     @GetMapping("/{id}")
     public DisputeDetailDto get(@PathVariable long id) {
-        return disputes.get(id);
+        return getDispute.get(id);
     }
 
     @Operation(summary = "Of order", description = "Reclamo abierto (o el último) de una orden; 204 si no tiene. DISPUTAS.VER.")
     @GetMapping("/by-order/{orderId}")
     public ResponseEntity<OrderDisputeDto> ofOrder(@PathVariable long orderId) {
-        return disputes.ofOrder(orderId).map(ResponseEntity::ok).orElse(ResponseEntity.noContent().build());
+        return findOrderDispute.ofOrder(orderId).map(ResponseEntity::ok).orElse(ResponseEntity.noContent().build());
     }
 
     @Operation(summary = "Open", description = "Abre un reclamo sobre el subpedido de un vendedor externo. DISPUTAS.GESTIONAR.")
     @PostMapping
     public ResponseEntity<DisputeDetailDto> open(@RequestBody OpenDisputeRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(disputes.open(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(openDispute.open(request));
     }
 
     @Operation(summary = "Respond", description = "Registra la respuesta del vendedor. DISPUTAS.GESTIONAR.")
     @PostMapping("/{id}/respond")
     public DisputeDetailDto respond(@PathVariable long id, @RequestBody RespondRequest request) {
-        return disputes.respond(id, request);
+        return respondDispute.respond(id, request);
     }
 
     @Operation(summary = "Resolve", description = "Decide el reclamo (REFUND, REPLACEMENT o REJECTED) y el cargo al vendedor. "
             + "DISPUTAS.RESOLVER.")
     @PostMapping("/{id}/resolve")
     public DisputeDetailDto resolve(@PathVariable long id, @RequestBody ResolveRequest request) {
-        return disputes.resolve(id, request);
+        return resolveDispute.resolve(id, request);
     }
 
     @Operation(summary = "Cancel", description = "El comprador retira el reclamo. DISPUTAS.GESTIONAR.")
     @PostMapping("/{id}/cancel")
     public DisputeDetailDto cancel(@PathVariable long id, @RequestBody CancelRequest request) {
-        return disputes.cancel(id, request);
+        return cancelDispute.cancel(id, request);
     }
 }

@@ -10,7 +10,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.essenza.draco.modules.catalog.application.dto.lookup.ProductLookupDto;
 import com.essenza.draco.modules.catalog.application.dto.lookup.ProductStatsDto;
 import com.essenza.draco.modules.catalog.application.dto.lookup.SkuLookupDto;
-import com.essenza.draco.modules.catalog.application.input.lookup.CatalogLookupUseCase;
+import com.essenza.draco.modules.catalog.application.input.lookup.LookupBrandsUseCase;
+import com.essenza.draco.modules.catalog.application.input.lookup.LookupCategoriesUseCase;
+import com.essenza.draco.modules.catalog.application.input.lookup.LookupProductsUseCase;
+import com.essenza.draco.modules.catalog.application.input.lookup.LookupSkusUseCase;
+import com.essenza.draco.modules.catalog.application.input.lookup.LookupSubcategoriesUseCase;
 import com.essenza.draco.modules.catalog.application.input.lookup.GetProductStatsUseCase;
 import com.essenza.draco.shared.common.lookup.LookupOption;
 import com.essenza.draco.shared.common.lookup.LookupRequest;
@@ -28,11 +32,21 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Catalog lookups")
 public class CatalogLookupController {
 
-    private final CatalogLookupUseCase lookup;
+    private final LookupProductsUseCase lookupProducts;
+    private final LookupSkusUseCase lookupSkus;
+    private final LookupBrandsUseCase lookupBrands;
+    private final LookupCategoriesUseCase lookupCategories;
+    private final LookupSubcategoriesUseCase lookupSubcategories;
     private final GetProductStatsUseCase productStats;
 
-    public CatalogLookupController(CatalogLookupUseCase lookup, GetProductStatsUseCase productStats) {
-        this.lookup = lookup;
+    public CatalogLookupController(LookupProductsUseCase lookupProducts, LookupSkusUseCase lookupSkus,
+                                   LookupBrandsUseCase lookupBrands, LookupCategoriesUseCase lookupCategories,
+                                   LookupSubcategoriesUseCase lookupSubcategories, GetProductStatsUseCase productStats) {
+        this.lookupProducts = lookupProducts;
+        this.lookupSkus = lookupSkus;
+        this.lookupBrands = lookupBrands;
+        this.lookupCategories = lookupCategories;
+        this.lookupSubcategories = lookupSubcategories;
         this.productStats = productStats;
     }
 
@@ -52,7 +66,7 @@ public class CatalogLookupController {
                                            @RequestParam(value = "limit", required = false) Integer limit,
                                            @RequestParam(value = "statuses", required = false) String statuses) {
         List<String> parsed = statuses == null || statuses.isBlank() ? List.of() : Arrays.asList(statuses.split(","));
-        return lookup.products(LookupRequest.of(q, ids, limit), parsed);
+        return lookupProducts.products(LookupRequest.of(q, ids, limit), parsed);
     }
 
     @Operation(summary = "Buscar SKUs", description = "Por código, código de barras, producto o variante, con precio y stock")
@@ -65,7 +79,7 @@ public class CatalogLookupController {
                                    @RequestParam(value = "sellable_only", required = false, defaultValue = "false") boolean sellableOnly,
                                    @Parameter(description = "Existencias de una sola bodega (punto de venta)")
                                    @RequestParam(value = "warehouse_id", required = false) Long warehouseId) {
-        return lookup.skus(LookupRequest.of(q, ids, limit), productId, sellableOnly, warehouseId);
+        return lookupSkus.skus(LookupRequest.of(q, ids, limit), productId, sellableOnly, warehouseId);
     }
 
     @Operation(summary = "Buscar marcas")
@@ -73,7 +87,7 @@ public class CatalogLookupController {
     public List<LookupOption> brands(@RequestParam(value = "q", required = false) String q,
                                      @RequestParam(value = "ids", required = false) String ids,
                                      @RequestParam(value = "limit", required = false) Integer limit) {
-        return lookup.brands(LookupRequest.of(q, ids, limit));
+        return lookupBrands.brands(LookupRequest.of(q, ids, limit));
     }
 
     @Operation(summary = "Buscar categorías")
@@ -81,7 +95,7 @@ public class CatalogLookupController {
     public List<LookupOption> categories(@RequestParam(value = "q", required = false) String q,
                                          @RequestParam(value = "ids", required = false) String ids,
                                          @RequestParam(value = "limit", required = false) Integer limit) {
-        return lookup.categories(LookupRequest.of(q, ids, limit));
+        return lookupCategories.categories(LookupRequest.of(q, ids, limit));
     }
 
     @Operation(summary = "Buscar subcategorías", description = "category_id limita a una categoría; hint = categoría")
@@ -90,6 +104,6 @@ public class CatalogLookupController {
                                             @RequestParam(value = "ids", required = false) String ids,
                                             @RequestParam(value = "limit", required = false) Integer limit,
                                             @RequestParam(value = "category_id", required = false) Long categoryId) {
-        return lookup.subcategories(LookupRequest.of(q, ids, limit), categoryId);
+        return lookupSubcategories.subcategories(LookupRequest.of(q, ids, limit), categoryId);
     }
 }

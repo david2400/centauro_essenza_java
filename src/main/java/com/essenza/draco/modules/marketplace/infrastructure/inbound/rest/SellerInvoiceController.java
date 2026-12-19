@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.essenza.draco.modules.marketplace.application.dto.SellerInvoiceDtos.IssueRequest;
 import com.essenza.draco.modules.marketplace.application.dto.SellerInvoiceDtos.IssueResultDto;
 import com.essenza.draco.modules.marketplace.application.dto.SellerInvoiceDtos.PeriodPreviewDto;
-import com.essenza.draco.modules.marketplace.application.service.SellerInvoiceService;
+import com.essenza.draco.modules.marketplace.application.input.seller_invoice.IssueSellerInvoicesUseCase;
+import com.essenza.draco.modules.marketplace.application.input.seller_invoice.PreviewSellerInvoicesUseCase;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,23 +22,25 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Seller invoices", description = "Factura electrónica mensual de comisiones y cargos a los vendedores externos")
 public class SellerInvoiceController {
 
-    private final SellerInvoiceService invoices;
+    private final PreviewSellerInvoicesUseCase previewInvoices;
+    private final IssueSellerInvoicesUseCase issueInvoices;
 
-    public SellerInvoiceController(SellerInvoiceService invoices) {
-        this.invoices = invoices;
+    public SellerInvoiceController(PreviewSellerInvoicesUseCase previewInvoices, IssueSellerInvoicesUseCase issueInvoices) {
+        this.previewInvoices = previewInvoices;
+        this.issueInvoices = issueInvoices;
     }
 
     @Operation(summary = "Preview", description = "Conceptos por vendedor del periodo (AAAA-MM), lo recaudado por su cuenta y su "
             + "factura si ya la tiene. COMISIONES.VER.")
     @GetMapping
     public PeriodPreviewDto preview(@RequestParam("period") String period) {
-        return invoices.preview(period);
+        return previewInvoices.preview(period);
     }
 
     @Operation(summary = "Issue", description = "Emite la factura del mes cerrado a los vendedores elegidos (vacío = todos los "
             + "pendientes). Una vigente por vendedor y periodo. COMISIONES.GESTIONAR.")
     @PostMapping
     public IssueResultDto issue(@RequestBody IssueRequest request) {
-        return invoices.issue(request);
+        return issueInvoices.issue(request);
     }
 }

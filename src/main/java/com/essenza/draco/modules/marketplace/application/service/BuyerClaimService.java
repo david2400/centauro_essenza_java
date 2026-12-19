@@ -2,42 +2,47 @@ package com.essenza.draco.modules.marketplace.application.service;
 
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.marketplace.application.port.DisputeStore;
-import com.essenza.draco.modules.marketplace.domain.dispute.DisputeWorkflow;
+import com.essenza.draco.modules.marketplace.application.service.buyer_claim.CheckBuyerClaimableService;
+import com.essenza.draco.modules.marketplace.application.service.buyer_claim.FindLatestBuyerClaimService;
+import com.essenza.draco.modules.marketplace.application.service.buyer_claim.OpenBuyerClaimService;
 import com.essenza.draco.shared.common.marketplace.BuyerClaims;
 
-/** Reclamos del comprador desde la tienda: el mismo flujo de disputas, registrado a su nombre. */
+/**
+ * Fachada de los reclamos del comprador: implementa el SPI compartido {@link BuyerClaims} (lo consume
+ * ventas desde la tienda) y delega cada operación en su servicio especializado.
+ */
 @Service
 public class BuyerClaimService implements BuyerClaims {
 
-    static final String BUYER_ACTOR = "comprador";
+    static final String BUYER_ACTOR = OpenBuyerClaimService.BUYER_ACTOR;
 
-    private final DisputeService disputes;
-    private final DisputeStore store;
+    private final CheckBuyerClaimableService claimableService;
+    private final FindLatestBuyerClaimService latestService;
+    private final OpenBuyerClaimService openService;
 
-    public BuyerClaimService(DisputeService disputes, DisputeStore store) {
-        this.disputes = disputes;
-        this.store = store;
+    @Autowired
+    public BuyerClaimService(CheckBuyerClaimableService claimableService, FindLatestBuyerClaimService latestService,
+                             OpenBuyerClaimService openService) {
+        this.claimableService = claimableService;
+        this.latestService = latestService;
+        this.openService = openService;
     }
 
     @Override
     public boolean claimable(String orderState) {
-        return DisputeWorkflow.disputable(orderState);
+        return claimableService.claimable(orderState);
     }
 
     @Override
-    @Transactional(readOnly = true)
     public Optional<Claim> latest(long companyId, long orderId) {
-        return store.latestForOrder(companyId, orderId).map(d -> new Claim(d.number(), d.status()));
+        return latestService.latest(companyId, orderId);
     }
 
     @Override
-    @Transactional
     public Claim open(long companyId, long orderId, String reason, String description) {
-        long id = disputes.openFor(companyId, orderId, reason, description, null, BUYER_ACTOR, "Comprador (tienda en línea)");
-        return new Claim(DisputeWorkflow.number(id), DisputeWorkflow.Status.OPEN.name());
+        return openService.open(companyId, orderId, reason, description);
     }
 }

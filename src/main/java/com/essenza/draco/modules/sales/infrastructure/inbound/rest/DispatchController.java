@@ -12,7 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.BackfillResultDto;
 import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.DispatchRowDto;
 import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.DispatchStatsDto;
-import com.essenza.draco.modules.sales.application.services.dispatch.DispatchService;
+import com.essenza.draco.modules.sales.application.input.dispatch.BackfillDispatchPromisesUseCase;
+import com.essenza.draco.modules.sales.application.input.dispatch.GetDispatchStatsUseCase;
+import com.essenza.draco.modules.sales.application.input.dispatch.SearchDispatchesUseCase;
 import com.essenza.draco.shared.common.domain.dto.PageResponse;
 import com.essenza.draco.shared.common.web.PageableFactory;
 
@@ -28,10 +30,15 @@ public class DispatchController {
     private static final Set<String> SORTABLE = Set.of("shipBy", "paidAt", "shippedAt");
     private static final Sort DEFAULT_SORT = Sort.by(Sort.Order.asc("shipBy"));
 
-    private final DispatchService dispatch;
+    private final SearchDispatchesUseCase searchDispatches;
+    private final GetDispatchStatsUseCase dispatchStats;
+    private final BackfillDispatchPromisesUseCase backfillPromises;
 
-    public DispatchController(DispatchService dispatch) {
-        this.dispatch = dispatch;
+    public DispatchController(SearchDispatchesUseCase searchDispatches, GetDispatchStatsUseCase dispatchStats,
+                              BackfillDispatchPromisesUseCase backfillPromises) {
+        this.searchDispatches = searchDispatches;
+        this.dispatchStats = dispatchStats;
+        this.backfillPromises = backfillPromises;
     }
 
     @Operation(summary = "Search", description = "view: TO_SHIP (defecto), OVERDUE, DUE_TODAY, IN_TRANSIT, DELIVERED (30 días) "
@@ -44,20 +51,20 @@ public class DispatchController {
             @RequestParam(value = "page", required = false) Integer page,
             @RequestParam(value = "size", required = false) Integer size,
             @RequestParam(value = "sort", required = false) String sort) {
-        return PageResponse.from(dispatch.search(view, seller, q, PageableFactory.of(page, size, sort, SORTABLE, DEFAULT_SORT)));
+        return PageResponse.from(searchDispatches.search(view, seller, q, PageableFactory.of(page, size, sort, SORTABLE, DEFAULT_SORT)));
     }
 
     @Operation(summary = "Stats", description = "Pendientes, vencidos, para hoy, en camino, entregados y cumplimiento en 30 días, "
             + "con la carga por vendedor. VENTAS.VER.")
     @GetMapping("/stats")
     public DispatchStatsDto stats() {
-        return dispatch.stats();
+        return dispatchStats.stats();
     }
 
     @Operation(summary = "Backfill", description = "Calcula la fecha límite de las órdenes abiertas que no la tienen "
             + "(hasta 500 por llamada, idempotente). VENTAS.GESTIONAR.")
     @PostMapping("/promises/backfill")
     public BackfillResultDto backfill() {
-        return dispatch.backfill();
+        return backfillPromises.backfill();
     }
 }

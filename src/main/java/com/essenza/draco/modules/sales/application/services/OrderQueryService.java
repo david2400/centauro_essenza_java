@@ -2,60 +2,50 @@ package com.essenza.draco.modules.sales.application.services;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
+import com.essenza.draco.modules.sales.application.dto.order.OrderDto;
+import com.essenza.draco.modules.sales.application.input.order.DeleteOrderUseCase;
+import com.essenza.draco.modules.sales.application.input.order.SearchOrdersByFilterUseCase;
+import com.essenza.draco.modules.sales.application.services.order.BulkDeleteOrdersService;
+import com.essenza.draco.modules.sales.application.services.order.SearchOrdersService;
 import com.essenza.draco.shared.common.domain.dto.BulkOperationResult;
 import com.essenza.draco.shared.common.domain.dto.PageResponse;
-import com.essenza.draco.shared.exceptions.ConflictException;
-import com.essenza.draco.shared.exceptions.NotFoundException;
-import com.essenza.draco.modules.sales.application.input.order.BulkDeleteOrdersUseCase;
-import com.essenza.draco.modules.sales.application.input.order.SearchOrdersUseCase;
-import com.essenza.draco.modules.sales.application.dto.order.OrderDto;
 
 /**
- * Búsqueda paginada y borrado en lote de ordens (pantallas de
- * administración). Separado del servicio CRUD para no alterar su contrato.
+ * Fachada de las consultas de órdenes: delega cada operación en su servicio especializado.
+ * En producción Spring inyecta los servicios por operación, que llevan las anotaciones transaccionales.
  */
 @Service
-@Transactional
-public class OrderQueryService implements SearchOrdersUseCase, BulkDeleteOrdersUseCase {
+public class OrderQueryService {
 
-    private final com.essenza.draco.modules.sales.application.input.order.DeleteOrderUseCase deleteOrder;
-    private final com.essenza.draco.modules.sales.application.input.order.OrderInsightsUseCase insights;
+    private final SearchOrdersService searchService;
+    private final BulkDeleteOrdersService bulkDeleteService;
 
-    public OrderQueryService(com.essenza.draco.modules.sales.application.input.order.DeleteOrderUseCase deleteOrder,
-                             com.essenza.draco.modules.sales.application.input.order.OrderInsightsUseCase insights) {
-        this.deleteOrder = deleteOrder;
-        this.insights = insights;
+    @Autowired
+    public OrderQueryService(SearchOrdersService searchService, BulkDeleteOrdersService bulkDeleteService) {
+        this.searchService = searchService;
+        this.bulkDeleteService = bulkDeleteService;
     }
 
-    @Override
-    @Transactional(readOnly = true)
+    /** Constructor crudo para las pruebas: compone los servicios sin transacciones. */
+    public OrderQueryService(DeleteOrderUseCase deleteOrder, SearchOrdersByFilterUseCase searchByFilter) {
+        this.searchService = new SearchOrdersService(searchByFilter);
+        this.bulkDeleteService = new BulkDeleteOrdersService(deleteOrder);
+    }
+
     public PageResponse<OrderDto> search(String query, String state, Pageable pageable) {
-        return insights.search(new com.essenza.draco.modules.sales.application.dto.order.OrderFilter(query, state, null, null,
-                null, null, null, null, null), pageable);
+        return searchService.search(query, state, pageable);
     }
 
     /** Elimina una orden validando las reglas de negocio. */
     public void deleteChecked(Long id) {
-        // Mismas reglas que el borrado individual (dependencias y stock reservado).
-        deleteOrder.deleteById(id);
+        bulkDeleteService.deleteChecked(id);
     }
 
-    @Override
     public BulkOperationResult deleteAll(List<Long> ids) {
-        List<Long> unique = ids.stream().distinct().toList();
-        BulkOperationResult.Builder result = new BulkOperationResult.Builder(unique.size());
-        for (Long id : unique) {
-            try {
-                deleteChecked(id);
-                result.success();
-            } catch (NotFoundException | ConflictException ex) {
-                result.failure(id, ex.getMessage());
-            }
-        }
-        return result.build();
+        return bulkDeleteService.deleteAll(ids);
     }
 }

@@ -22,7 +22,16 @@ import com.essenza.draco.modules.marketplace.application.dto.PlanDtos.SavePlanRe
 import com.essenza.draco.modules.marketplace.application.dto.PlanDtos.SimulationDto;
 import com.essenza.draco.modules.marketplace.application.dto.PlanDtos.SimulationRequest;
 import com.essenza.draco.modules.marketplace.application.port.PlanStore.PlanFilter;
-import com.essenza.draco.modules.marketplace.application.service.PlanService;
+import com.essenza.draco.modules.marketplace.application.input.plan.CreatePlanUseCase;
+import com.essenza.draco.modules.marketplace.application.input.plan.CreatePlanVersionUseCase;
+import com.essenza.draco.modules.marketplace.application.input.plan.FindAssignablePlansUseCase;
+import com.essenza.draco.modules.marketplace.application.input.plan.GetPlanUseCase;
+import com.essenza.draco.modules.marketplace.application.input.plan.ListPlanEventsUseCase;
+import com.essenza.draco.modules.marketplace.application.input.plan.PublishPlanUseCase;
+import com.essenza.draco.modules.marketplace.application.input.plan.RetirePlanUseCase;
+import com.essenza.draco.modules.marketplace.application.input.plan.SearchPlansUseCase;
+import com.essenza.draco.modules.marketplace.application.input.plan.SimulatePlanUseCase;
+import com.essenza.draco.modules.marketplace.application.input.plan.UpdatePlanUseCase;
 import com.essenza.draco.shared.common.domain.dto.PageResponse;
 import com.essenza.draco.shared.common.web.PageableFactory;
 
@@ -39,10 +48,32 @@ public class PlanController {
             "updatedAt");
     private static final Sort DEFAULT_SORT = Sort.by(Sort.Order.asc("code"), Sort.Order.desc("version"));
 
-    private final PlanService plans;
+    private final SearchPlansUseCase searchPlans;
+    private final FindAssignablePlansUseCase findAssignable;
+    private final GetPlanUseCase getPlan;
+    private final ListPlanEventsUseCase listEvents;
+    private final CreatePlanUseCase createPlan;
+    private final UpdatePlanUseCase updatePlan;
+    private final PublishPlanUseCase publishPlan;
+    private final CreatePlanVersionUseCase createVersion;
+    private final RetirePlanUseCase retirePlan;
+    private final SimulatePlanUseCase simulatePlan;
 
-    public PlanController(PlanService plans) {
-        this.plans = plans;
+    public PlanController(SearchPlansUseCase searchPlans, FindAssignablePlansUseCase findAssignable,
+                          GetPlanUseCase getPlan, ListPlanEventsUseCase listEvents, CreatePlanUseCase createPlan,
+                          UpdatePlanUseCase updatePlan, PublishPlanUseCase publishPlan,
+                          CreatePlanVersionUseCase createVersion, RetirePlanUseCase retirePlan,
+                          SimulatePlanUseCase simulatePlan) {
+        this.searchPlans = searchPlans;
+        this.findAssignable = findAssignable;
+        this.getPlan = getPlan;
+        this.listEvents = listEvents;
+        this.createPlan = createPlan;
+        this.updatePlan = updatePlan;
+        this.publishPlan = publishPlan;
+        this.createVersion = createVersion;
+        this.retirePlan = retirePlan;
+        this.simulatePlan = simulatePlan;
     }
 
     @Operation(summary = "Search", description = "Paginado. q: código o nombre; filtros status y modality. Permiso PLANES.VER.")
@@ -54,60 +85,60 @@ public class PlanController {
             @RequestParam(value = "page", required = false) Integer page,
             @RequestParam(value = "size", required = false) Integer size,
             @RequestParam(value = "sort", required = false) String sort) {
-        return PageResponse.from(plans.search(new PlanFilter(q, status, modality),
+        return PageResponse.from(searchPlans.search(new PlanFilter(q, status, modality),
                 PageableFactory.of(page, size, sort, SORTABLE, DEFAULT_SORT)));
     }
 
     @Operation(summary = "Assignable", description = "Hasta 20 planes publicados y vigentes (buscador). Permiso PLANES.ASIGNAR.")
     @GetMapping("/assignable")
     public List<PlanDto> assignable(@RequestParam(value = "q", required = false) String q) {
-        return plans.assignable(q);
+        return findAssignable.assignable(q);
     }
 
     @GetMapping("/{id}")
     public PlanDto get(@PathVariable long id) {
-        return plans.get(id);
+        return getPlan.get(id);
     }
 
     @GetMapping("/{id}/events")
     public List<PlanEventDto> events(@PathVariable long id) {
-        return plans.events(id);
+        return listEvents.events(id);
     }
 
     @Operation(summary = "Create", description = "Borrador v1. Permiso PLANES.GESTIONAR.")
     @PostMapping
     public ResponseEntity<PlanDto> create(@RequestBody SavePlanRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(plans.create(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(createPlan.create(request));
     }
 
     @Operation(summary = "Update draft", description = "Solo borradores. Requiere lock_version.")
     @PutMapping("/{id}")
     public PlanDto update(@PathVariable long id, @RequestBody SavePlanRequest request) {
-        return plans.update(id, request);
+        return updatePlan.update(id, request);
     }
 
     @Operation(summary = "Publish", description = "El borrador queda ACTIVE e inmutable; la versión activa anterior queda "
             + "SUPERSEDED sin migrar a nadie.")
     @PostMapping("/{id}/publish")
     public PlanDto publish(@PathVariable long id, @RequestBody PlanCommandRequest request) {
-        return plans.publish(id, request.lockVersion());
+        return publishPlan.publish(id, request.lockVersion());
     }
 
     @Operation(summary = "New version", description = "Borrador con las condiciones de esta versión para ajustar.")
     @PostMapping("/{id}/versions")
     public ResponseEntity<PlanDto> newVersion(@PathVariable long id, @RequestBody PlanCommandRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(plans.newVersion(id, request.lockVersion()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(createVersion.newVersion(id, request.lockVersion()));
     }
 
     @Operation(summary = "Retire", description = "No se asigna más; las asignaciones existentes continúan.")
     @PostMapping("/{id}/retire")
     public PlanDto retire(@PathVariable long id, @RequestBody PlanCommandRequest request) {
-        return plans.retire(id, request.lockVersion());
+        return retirePlan.retire(id, request.lockVersion());
     }
 
     @Operation(summary = "Simulate", description = "SOLO informativo: no crea cargos, facturas ni cobros.")
     @PostMapping("/{id}/simulate")
     public SimulationDto simulate(@PathVariable long id, @RequestBody SimulationRequest request) {
-        return plans.simulate(id, request);
+        return simulatePlan.simulate(id, request);
     }
 }

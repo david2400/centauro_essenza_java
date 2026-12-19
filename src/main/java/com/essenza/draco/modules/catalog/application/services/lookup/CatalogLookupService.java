@@ -1,70 +1,86 @@
 package com.essenza.draco.modules.catalog.application.services.lookup;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import com.essenza.draco.modules.catalog.application.dto.lookup.ProductLookupDto;
 import com.essenza.draco.modules.catalog.application.dto.lookup.SkuLookupDto;
 import com.essenza.draco.modules.catalog.application.input.lookup.CatalogLookupUseCase;
+import com.essenza.draco.modules.catalog.application.input.lookup.LookupBrandsUseCase;
+import com.essenza.draco.modules.catalog.application.input.lookup.LookupCategoriesUseCase;
+import com.essenza.draco.modules.catalog.application.input.lookup.LookupProductsUseCase;
+import com.essenza.draco.modules.catalog.application.input.lookup.LookupSkusUseCase;
+import com.essenza.draco.modules.catalog.application.input.lookup.LookupSubcategoriesUseCase;
 import com.essenza.draco.modules.catalog.application.output.repository.CatalogLookupQuery;
 import com.essenza.draco.shared.common.inventory.StockQuery;
 import com.essenza.draco.shared.common.lookup.LookupOption;
 import com.essenza.draco.shared.common.lookup.LookupRequest;
 
+/**
+ * Fachada delegante de los lookup del catálogo: la lógica vive en los servicios por operación de
+ * este paquete (las anotaciones transaccionales aplican ahí). El constructor crudo existe para las
+ * pruebas que arman el servicio a mano; en producción Spring usa el constructor con los servicios
+ * por operación.
+ */
 @Service
-@Transactional(readOnly = true)
-@RequiredArgsConstructor
 public class CatalogLookupService implements CatalogLookupUseCase {
 
-    private final CatalogLookupQuery query;
-    private final StockQuery stock;
+    private final LookupProductsUseCase lookupProducts;
+    private final LookupSkusUseCase lookupSkus;
+    private final LookupBrandsUseCase lookupBrands;
+    private final LookupCategoriesUseCase lookupCategories;
+    private final LookupSubcategoriesUseCase lookupSubcategories;
 
-    private static final Set<String> STATUSES = Set.of("DRAFT", "ACTIVE", "INACTIVE", "ARCHIVED");
+    @Autowired
+    public CatalogLookupService(LookupProductsUseCase lookupProducts, LookupSkusUseCase lookupSkus,
+                                LookupBrandsUseCase lookupBrands, LookupCategoriesUseCase lookupCategories,
+                                LookupSubcategoriesUseCase lookupSubcategories) {
+        this.lookupProducts = lookupProducts;
+        this.lookupSkus = lookupSkus;
+        this.lookupBrands = lookupBrands;
+        this.lookupCategories = lookupCategories;
+        this.lookupSubcategories = lookupSubcategories;
+    }
+
+    /** Constructor crudo para las pruebas que arman el servicio a mano. */
+    public CatalogLookupService(CatalogLookupQuery query, StockQuery stock) {
+        CatalogLookupSupport support = new CatalogLookupSupport(query, stock);
+        this.lookupProducts = new LookupProductsService(support);
+        this.lookupSkus = new LookupSkusService(support);
+        this.lookupBrands = new LookupBrandsService(support);
+        this.lookupCategories = new LookupCategoriesService(support);
+        this.lookupSubcategories = new LookupSubcategoriesService(support);
+    }
 
     @Override
     public List<ProductLookupDto> products(LookupRequest request, List<String> statuses) {
-        List<String> valid = statuses == null ? List.of()
-                : statuses.stream().map(String::trim).map(String::toUpperCase).filter(STATUSES::contains).distinct().toList();
-        return query.products(request, valid);
+        return lookupProducts.products(request, statuses);
     }
 
     @Override
     public List<SkuLookupDto> skus(LookupRequest request, Long productId, boolean sellableOnly) {
-        return skus(request, productId, sellableOnly, null);
+        return lookupSkus.skus(request, productId, sellableOnly, null);
     }
 
     @Override
     public List<SkuLookupDto> skus(LookupRequest request, Long productId, boolean sellableOnly, Long warehouseId) {
-        List<SkuLookupDto> found = query.skus(request, productId, sellableOnly);
-        if (found.isEmpty()) {
-            return found;
-        }
-        List<Long> ids = found.stream().map(SkuLookupDto::skuId).toList();
-        Map<Long, Integer> onHand = stock.onHandBySku(ids, warehouseId);
-        Map<Long, Integer> available = stock.availableBySku(ids, warehouseId);
-        return found.stream()
-                .map(s -> s.withStock(onHand.getOrDefault(s.skuId(), 0), available.getOrDefault(s.skuId(), 0)))
-                .toList();
+        return lookupSkus.skus(request, productId, sellableOnly, warehouseId);
     }
 
     @Override
     public List<LookupOption> brands(LookupRequest request) {
-        return query.brands(request);
+        return lookupBrands.brands(request);
     }
 
     @Override
     public List<LookupOption> categories(LookupRequest request) {
-        return query.categories(request);
+        return lookupCategories.categories(request);
     }
 
     @Override
     public List<LookupOption> subcategories(LookupRequest request, Long categoryId) {
-        return query.subcategories(request, categoryId);
+        return lookupSubcategories.subcategories(request, categoryId);
     }
 }

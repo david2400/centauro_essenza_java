@@ -31,12 +31,15 @@ public class OrderSearchController {
     private static final Sort DEFAULT_SORT = Sort.by(Sort.Order.desc("id"));
 
     private final BulkDeleteOrdersUseCase bulkDeleteOrders;
-    private final com.essenza.draco.modules.sales.application.input.order.OrderInsightsUseCase insights;
+    private final com.essenza.draco.modules.sales.application.input.order.SearchOrdersByFilterUseCase searchByFilter;
+    private final com.essenza.draco.modules.sales.application.input.order.GetOrderSummaryUseCase orderSummary;
 
     public OrderSearchController(BulkDeleteOrdersUseCase bulkDeleteOrders,
-                                 com.essenza.draco.modules.sales.application.input.order.OrderInsightsUseCase insights) {
+                                 com.essenza.draco.modules.sales.application.input.order.SearchOrdersByFilterUseCase searchByFilter,
+                                 com.essenza.draco.modules.sales.application.input.order.GetOrderSummaryUseCase orderSummary) {
         this.bulkDeleteOrders = bulkDeleteOrders;
-        this.insights = insights;
+        this.searchByFilter = searchByFilter;
+        this.orderSummary = orderSummary;
     }
 
     @Operation(summary = "Search", description = "q busca en número, cliente, documento, correo, teléfono, referencia y guía; "
@@ -57,7 +60,7 @@ public class OrderSearchController {
             @RequestParam(value = "page", required = false) Integer page,
             @RequestParam(value = "size", required = false) Integer size,
             @RequestParam(value = "sort", required = false) String sort) {
-        return insights.search(new com.essenza.draco.modules.sales.application.dto.order.OrderFilter(q, state, channel, storeId,
+        return searchByFilter.search(new com.essenza.draco.modules.sales.application.dto.order.OrderFilter(q, state, channel, storeId,
                 priority, deliveryMethod, paymentStatus, period, overdue, origin), PageableFactory.of(page, size, sort, SORTABLE, DEFAULT_SORT));
     }
 
@@ -74,7 +77,7 @@ public class OrderSearchController {
             @RequestParam(value = "period", required = false) String period,
             @RequestParam(value = "overdue", required = false) Boolean overdue,
             @RequestParam(value = "origin", required = false) String origin) {
-        return insights.summary(new com.essenza.draco.modules.sales.application.dto.order.OrderFilter(q, state, channel, storeId,
+        return orderSummary.summary(new com.essenza.draco.modules.sales.application.dto.order.OrderFilter(q, state, channel, storeId,
                 priority, deliveryMethod, paymentStatus, period, overdue, origin));
     }
 

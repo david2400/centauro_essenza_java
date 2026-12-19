@@ -1,130 +1,75 @@
 package com.essenza.draco.modules.sales.application.services.dispatch;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.Locale;
-import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.BackfillResultDto;
 import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.DispatchRowDto;
 import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.DispatchStatsDto;
-import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.SellerLoadDto;
+import com.essenza.draco.modules.sales.application.input.dispatch.BackfillDispatchPromisesUseCase;
+import com.essenza.draco.modules.sales.application.input.dispatch.GetDispatchPromiseUseCase;
+import com.essenza.draco.modules.sales.application.input.dispatch.GetDispatchStatsUseCase;
+import com.essenza.draco.modules.sales.application.input.dispatch.SearchDispatchesUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.DispatchBoard;
-import com.essenza.draco.modules.sales.application.output.repository.DispatchBoard.DispatchRow;
-import com.essenza.draco.modules.sales.application.output.repository.DispatchBoard.Filter;
-import com.essenza.draco.modules.sales.application.output.repository.DispatchBoard.PromiseInput;
-import com.essenza.draco.modules.sales.domain.model.dispatch.DispatchPromise;
 import com.essenza.draco.shared.security.ActorProvider;
-import com.essenza.draco.shared.security.RequestActor;
 
 /**
- * Despachos por subpedido. Al pagarse una orden se fija su fecha límite de despacho: los días de
- * alistamiento de la oferta en subpedidos de vendedores externos y
- * {@code essenza.orders.handling-days} en los propios. El tablero muestra lo pendiente por
- * despachar (propio y de cada vendedor), lo vencido, lo que va en camino y el cumplimiento.
- * Empresa y permisos salen del token (VENTAS.VER; calcular fechas pendientes, VENTAS.GESTIONAR).
+ * Fachada delegante de despachos: la lógica vive en los servicios por operación de este paquete
+ * (las anotaciones transaccionales aplican ahí). Los constructores crudos existen para las pruebas
+ * de integración que arman el servicio a mano; en producción Spring usa el constructor con los
+ * servicios por operación.
  */
 @Service
-@Transactional
 public class DispatchService {
 
-    static final ZoneId ZONE = ZoneId.of("America/Bogota");
-    static final Set<String> VIEWS = Set.of("TO_SHIP", "OVERDUE", "DUE_TODAY", "IN_TRANSIT", "DELIVERED", "ALL");
-    static final int BACKFILL_LIMIT = 500;
+    private final GetDispatchPromiseUseCase promise;
+    private final SearchDispatchesUseCase searchDispatches;
+    private final GetDispatchStatsUseCase stats;
+    private final BackfillDispatchPromisesUseCase backfill;
 
-    private final DispatchBoard board;
-    private final ActorProvider actors;
-    private final int ownHandlingDays;
-    private final Clock clock;
+    @Autowired
+    public DispatchService(GetDispatchPromiseUseCase promise, SearchDispatchesUseCase searchDispatches,
+                           GetDispatchStatsUseCase stats, BackfillDispatchPromisesUseCase backfill) {
+        this.promise = promise;
+        this.searchDispatches = searchDispatches;
+        this.stats = stats;
+        this.backfill = backfill;
+    }
 
-    @org.springframework.beans.factory.annotation.Autowired
+    /** Constructor crudo para las pruebas de integración que arman el servicio a mano. */
+    public DispatchService(DispatchBoard board, ActorProvider actors, int ownHandlingDays, Clock clock) {
+        DispatchSupport support = new DispatchSupport(board, actors, ownHandlingDays, clock);
+        this.promise = new GetDispatchPromiseService(support);
+        this.searchDispatches = new SearchDispatchesService(support);
+        this.stats = new GetDispatchStatsService(support);
+        this.backfill = new BackfillDispatchPromisesService(support, this.promise);
+    }
+
+    /** Constructor crudo con el reloj del sistema. */
     public DispatchService(DispatchBoard board, ActorProvider actors,
                            @Value("${essenza.orders.handling-days:1}") int ownHandlingDays) {
-        this(board, actors, ownHandlingDays, Clock.system(ZONE));
+        this(board, actors, ownHandlingDays, Clock.system(DispatchSupport.ZONE));
     }
 
-    /** Para pruebas: reloj fijo. */
-    public DispatchService(DispatchBoard board, ActorProvider actors, int ownHandlingDays, Clock clock) {
-        this.board = board;
-        this.actors = actors;
-        this.ownHandlingDays = ownHandlingDays;
-        this.clock = clock;
-    }
-
-    /**
-     * Fija la fecha límite de una orden recién pagada (lo llama el evento de pago, sin usuario).
-     *
-     * @return la fecha fijada, o null si la orden no se despacha (caja) o no existe
-     */
-    // Corre dentro de la transacción del pago: un error aquí no debe marcarla para rollback.
-    @Transactional(noRollbackFor = RuntimeException.class)
     public LocalDate promise(long orderId) {
-        PromiseInput input = board.promiseInput(orderId).orElse(null);
-        if (input == null) {
-            return null;
-        }
-        // Dentro de la transacción del pago, paid_at puede no estar escrito aún: se paga hoy.
-        LocalDate paidOn = input.paidAt() == null ? LocalDate.now(clock) : LocalDate.ofInstant(input.paidAt(), ZONE);
-        int days = input.thirdParty() && input.offerHandlingDays() != null ? input.offerHandlingDays() : ownHandlingDays;
-        LocalDate shipBy = DispatchPromise.shipBy(paidOn, days);
-        board.setShipBy(orderId, shipBy);
-        return shipBy;
+        return promise.promise(orderId);
     }
 
-    @Transactional(readOnly = true)
     public Page<DispatchRowDto> search(String view, String seller, String q, Pageable pageable) {
-        RequestActor actor = actors.current().requireAny("VENTAS.VER", "VENTAS.GESTIONAR");
-        String v = view == null || view.isBlank() ? "TO_SHIP" : view.trim().toUpperCase(Locale.ROOT);
-        if (!VIEWS.contains(v)) {
-            throw new IllegalArgumentException("Vista no válida: " + view + " (TO_SHIP, OVERDUE, DUE_TODAY, IN_TRANSIT, DELIVERED o ALL).");
-        }
-        String s = seller == null || seller.isBlank() ? null : seller.trim();
-        if (s != null && !"own".equalsIgnoreCase(s) && !s.matches("\\d{1,18}")) {
-            throw new IllegalArgumentException("Vendedor no válido: usa \"own\" o el id del vendedor.");
-        }
-        LocalDate today = LocalDate.now(clock);
-        return board.search(actor.companyId(), new Filter(v, s, q), today, pageable).map(r -> dto(r, today));
+        return searchDispatches.search(view, seller, q, pageable);
     }
 
-    @Transactional(readOnly = true)
     public DispatchStatsDto stats() {
-        RequestActor actor = actors.current().requireAny("VENTAS.VER", "VENTAS.GESTIONAR");
-        DispatchBoard.Stats s = board.stats(actor.companyId(), LocalDate.now(clock));
-        BigDecimal rate = s.shipped30() == 0 ? null
-                : BigDecimal.valueOf(s.onTime30() * 100L).divide(BigDecimal.valueOf(s.shipped30()), 1, RoundingMode.HALF_UP);
-        return new DispatchStatsDto(s.toShip(), s.overdue(), s.dueToday(), s.inTransit(), s.delivered30(), s.shipped30(),
-                s.onTime30(), rate, s.withoutShipBy(), s.bySeller().stream()
-                        .map(l -> new SellerLoadDto(l.sellerId(), l.sellerName(), l.thirdParty(), l.toShip(), l.overdue()))
-                        .toList());
+        return stats.stats();
     }
 
-    /** Calcula la fecha límite de las órdenes abiertas pagadas antes de esta función (idempotente). */
     public BackfillResultDto backfill() {
-        RequestActor actor = actors.current().require("VENTAS.GESTIONAR");
-        int updated = 0;
-        for (Long id : board.openWithoutShipBy(actor.companyId(), BACKFILL_LIMIT)) {
-            if (promise(id) != null) {
-                updated++;
-            }
-        }
-        return new BackfillResultDto(updated);
-    }
-
-    private static DispatchRowDto dto(DispatchRow r, LocalDate today) {
-        boolean pending = "PAID".equals(r.state()) || "PROCESSING".equals(r.state()) || "READY".equals(r.state());
-        DispatchPromise.Urgency urgency = DispatchPromise.urgency(r.shipBy(), today, pending);
-        return new DispatchRowDto(r.orderId(), r.orderNumber(), r.state(), r.deliveryMethod(), r.purchaseId(),
-                r.purchaseNumber(), r.sellerId(), r.sellerName(), r.thirdParty(), r.customerName(), r.shipCity(), r.total(),
-                r.paidAt(), r.shipBy(), urgency.name(), pending ? DispatchPromise.daysLate(r.shipBy(), today) : 0,
-                r.shippedAt(), r.deliveredAt(), r.carrierId(), r.carrierName(), r.trackingNumber(), r.consignment());
+        return backfill.backfill();
     }
 }

@@ -1,97 +1,81 @@
 package com.essenza.draco.modules.catalog.application.services.attribute;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import com.essenza.draco.modules.catalog.application.dto.attribute.ProductTemplateDto;
 import com.essenza.draco.modules.catalog.application.dto.attribute.SaveProductTemplateDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.TemplateAttributeDto;
+import com.essenza.draco.modules.catalog.application.input.attribute.CreateProductTemplateUseCase;
+import com.essenza.draco.modules.catalog.application.input.attribute.DeleteProductTemplateUseCase;
+import com.essenza.draco.modules.catalog.application.input.attribute.FindProductTemplateByIdUseCase;
+import com.essenza.draco.modules.catalog.application.input.attribute.FindProductTemplatesUseCase;
 import com.essenza.draco.modules.catalog.application.input.attribute.ManageProductTemplatesUseCase;
+import com.essenza.draco.modules.catalog.application.input.attribute.UpdateProductTemplateUseCase;
 import com.essenza.draco.modules.catalog.application.output.repository.AttributeRepository;
 import com.essenza.draco.modules.catalog.application.output.repository.ProductTemplateRepository;
-import com.essenza.draco.modules.catalog.domain.model.attribute.Attribute;
-import com.essenza.draco.modules.catalog.domain.model.attribute.ProductTemplate;
-import com.essenza.draco.modules.catalog.domain.model.attribute.TemplateAttribute;
-import com.essenza.draco.shared.exceptions.ConflictException;
-import com.essenza.draco.shared.exceptions.NotFoundException;
 
+/**
+ * Fachada delegante de las plantillas de producto: la lógica vive en los servicios por operación
+ * de este paquete (las anotaciones transaccionales aplican ahí). El constructor crudo existe para
+ * las pruebas que arman el servicio a mano; en producción Spring usa el constructor con los
+ * servicios por operación.
+ */
 @Service
-@Transactional
-@RequiredArgsConstructor
 public class ManageProductTemplatesService implements ManageProductTemplatesUseCase {
 
-    private final ProductTemplateRepository templates;
-    private final AttributeRepository attributes;
-    private final ProductTemplateDtosService templateService;
+    private final FindProductTemplatesUseCase findTemplates;
+    private final FindProductTemplateByIdUseCase findTemplateById;
+    private final CreateProductTemplateUseCase createTemplate;
+    private final UpdateProductTemplateUseCase updateTemplate;
+    private final DeleteProductTemplateUseCase deleteTemplate;
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<ProductTemplateDto> findAll() {
-        return templateService.toDtos(templates.findAll());
+    @Autowired
+    public ManageProductTemplatesService(FindProductTemplatesUseCase findTemplates, FindProductTemplateByIdUseCase findTemplateById,
+                                         CreateProductTemplateUseCase createTemplate, UpdateProductTemplateUseCase updateTemplate,
+                                         DeleteProductTemplateUseCase deleteTemplate) {
+        this.findTemplates = findTemplates;
+        this.findTemplateById = findTemplateById;
+        this.createTemplate = createTemplate;
+        this.updateTemplate = updateTemplate;
+        this.deleteTemplate = deleteTemplate;
+    }
+
+    /** Constructor crudo para las pruebas que arman el servicio a mano. */
+    public ManageProductTemplatesService(ProductTemplateRepository templates, AttributeRepository attributes,
+                                         ProductTemplateDtosService templateDtos) {
+        ProductTemplateCrudSupport support = new ProductTemplateCrudSupport(templates, attributes, templateDtos);
+        this.findTemplates = new FindProductTemplatesService(support);
+        this.findTemplateById = new FindProductTemplateByIdService(support);
+        this.createTemplate = new CreateProductTemplateService(support);
+        this.updateTemplate = new UpdateProductTemplateService(support);
+        this.deleteTemplate = new DeleteProductTemplateService(support);
     }
 
     @Override
-    @Transactional(readOnly = true)
+    public List<ProductTemplateDto> findAll() {
+        return findTemplates.findAll();
+    }
+
+    @Override
     public Optional<ProductTemplateDto> findById(Long id) {
-        return templates.findById(id).map(template -> templateService.toDtos(List.of(template)).get(0));
+        return findTemplateById.findById(id);
     }
 
     @Override
     public ProductTemplateDto create(SaveProductTemplateDto input) {
-        ProductTemplate template = toDomain(null, input);
-        validate(template, null);
-        return templateService.toDtos(List.of(templates.save(template))).get(0);
+        return createTemplate.create(input);
     }
 
     @Override
     public ProductTemplateDto update(Long id, SaveProductTemplateDto input) {
-        templates.findById(id).orElseThrow(() -> new NotFoundException("Plantilla no encontrada: " + id));
-        ProductTemplate template = toDomain(id, input);
-        validate(template, id);
-        return templateService.toDtos(List.of(templates.save(template))).get(0);
+        return updateTemplate.update(id, input);
     }
 
     @Override
     public void delete(Long id) {
-        ProductTemplate current = templates.findById(id)
-                .orElseThrow(() -> new NotFoundException("Plantilla no encontrada: " + id));
-        long products = templates.productCounts().getOrDefault(id, 0L);
-        if (products > 0) {
-            throw new ConflictException("\"" + current.getName() + "\" la usan " + products
-                    + (products == 1 ? " producto" : " productos") + ": cámbiales la plantilla antes de borrarla.");
-        }
-        templates.deleteById(id);
-    }
-
-    private void validate(ProductTemplate template, Long excludeId) {
-        if (templates.existsActiveName(template.getName(), excludeId)) {
-            throw new ConflictException("Ya existe una plantilla llamada \"" + template.getName() + "\".");
-        }
-        Set<Long> ids = template.getAttributes().stream().map(TemplateAttribute::attributeId).collect(Collectors.toSet());
-        Map<Long, Attribute> definitions = attributes.findByIds(ids).stream()
-                .collect(Collectors.toMap(Attribute::getId, Function.identity()));
-        template.validateAgainst(definitions);
-    }
-
-    private static ProductTemplate toDomain(Long id, SaveProductTemplateDto input) {
-        List<TemplateAttribute> items = new ArrayList<>();
-        List<TemplateAttributeDto> source = input.attributes() == null ? List.of() : input.attributes();
-        for (int index = 0; index < source.size(); index++) {
-            TemplateAttributeDto item = source.get(index);
-            items.add(new TemplateAttribute(item.attributeId(), Boolean.TRUE.equals(item.required()),
-                    Boolean.TRUE.equals(item.variantAxis()), Boolean.TRUE.equals(item.filterable()),
-                    item.position() != null ? item.position() : index));
-        }
-        return new ProductTemplate(id, input.name(), input.description(), items);
+        deleteTemplate.delete(id);
     }
 }

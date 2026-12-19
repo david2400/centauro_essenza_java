@@ -4,7 +4,6 @@ import com.essenza.draco.modules.promotions.application.input.coupon.*;
 import com.essenza.draco.modules.promotions.application.dto.coupon.CouponDto;
 import com.essenza.draco.modules.promotions.application.dto.coupon.CreateCouponDto;
 import com.essenza.draco.modules.promotions.application.dto.coupon.UpdateCouponDto;
-import com.essenza.draco.modules.promotions.application.services.CouponValidationService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -34,7 +33,7 @@ public class CouponController {
     private final FindCouponByIdUseCase findCouponById;
     private final FindCouponsUseCase findCoupons;
     private final ValidateCouponUseCase validateCoupon;
-    private final CouponValidationService couponValidationService;
+    private final CalculateCouponDiscountUseCase calculateCouponDiscount;
 
     public CouponController(CreateCouponUseCase createCoupon,
                            UpdateCouponUseCase updateCoupon,
@@ -42,14 +41,14 @@ public class CouponController {
                            FindCouponByIdUseCase findCouponById,
                            FindCouponsUseCase findCoupons,
                            ValidateCouponUseCase validateCoupon,
-                           CouponValidationService couponValidationService) {
+                           CalculateCouponDiscountUseCase calculateCouponDiscount) {
         this.createCoupon = createCoupon;
         this.updateCoupon = updateCoupon;
         this.deleteCoupon = deleteCoupon;
         this.findCouponById = findCouponById;
         this.findCoupons = findCoupons;
         this.validateCoupon = validateCoupon;
-        this.couponValidationService = couponValidationService;
+        this.calculateCouponDiscount = calculateCouponDiscount;
     }
 
     @Operation(summary = "Create coupon", description = "Creates a new coupon and returns it with its generated ID")
@@ -150,7 +149,7 @@ public class CouponController {
                                                                        categoryIds != null ? categoryIds : List.of());
         
         if (validCoupon.isPresent()) {
-            BigDecimal discount = couponValidationService.calculateDiscount(validCoupon.get(), orderAmount);
+            BigDecimal discount = calculateCouponDiscount.calculateDiscount(validCoupon.get(), orderAmount);
             return ResponseEntity.ok(discount);
         }
         

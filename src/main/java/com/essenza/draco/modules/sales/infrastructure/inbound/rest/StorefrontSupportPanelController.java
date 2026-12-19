@@ -12,7 +12,9 @@ import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.PanelThreadDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.ReplyRequest;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.SupportThreadDto;
-import com.essenza.draco.modules.sales.application.services.storefront.StorefrontSupportService;
+import com.essenza.draco.modules.sales.application.input.storefront.GetSupportThreadUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.ReplySupportThreadUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.SearchSupportInboxUseCase;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,26 +25,31 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Storefront", description = "Mensajes de los compradores")
 public class StorefrontSupportPanelController {
 
-    private final StorefrontSupportService support;
+    private final SearchSupportInboxUseCase supportInbox;
+    private final GetSupportThreadUseCase supportThread;
+    private final ReplySupportThreadUseCase replyThread;
 
-    public StorefrontSupportPanelController(StorefrontSupportService support) {
-        this.support = support;
+    public StorefrontSupportPanelController(SearchSupportInboxUseCase supportInbox, GetSupportThreadUseCase supportThread,
+                                            ReplySupportThreadUseCase replyThread) {
+        this.supportInbox = supportInbox;
+        this.supportThread = supportThread;
+        this.replyThread = replyThread;
     }
 
     @Operation(summary = "Inbox", description = "Conversaciones, la más reciente primero. status=AWAITING: las que esperan respuesta.")
     @GetMapping
     public PageDto<SupportThreadDto> inbox(@RequestParam(defaultValue = "AWAITING") String status, @RequestParam(defaultValue = "0") int page) {
-        return support.inbox(!"ALL".equalsIgnoreCase(status), page);
+        return supportInbox.inbox(!"ALL".equalsIgnoreCase(status), page);
     }
 
     @GetMapping("/{orderId}")
     public PanelThreadDto thread(@PathVariable long orderId) {
-        return support.thread(orderId);
+        return supportThread.thread(orderId);
     }
 
     @Operation(summary = "Reply", description = "Responder al comprador (se le avisa por correo y en su cuenta).")
     @PostMapping("/{orderId}/reply")
     public PanelThreadDto reply(@PathVariable long orderId, @RequestBody ReplyRequest request) {
-        return support.reply(orderId, request == null ? null : request.message());
+        return replyThread.reply(orderId, request == null ? null : request.message());
     }
 }

@@ -40,6 +40,27 @@ import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingRequest;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.StoreInfoDto;
 import com.essenza.draco.modules.sales.application.services.storefront.StorefrontService;
+import com.essenza.draco.modules.sales.application.input.storefront.CheckoutStorefrontUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.GetBoughtTogetherUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.GetStoreBrandUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.GetStoreCardsUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.GetStoreFacetsUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.GetStoreInfoUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.GetStoreOrderUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.GetStoreProductUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.GetStoreSellerUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.ListReviewableProductsUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.ListStoreBrandsUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.ListStoreCategoriesUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.ListStoreReviewsUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.PayStoreOrderUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.QuoteStoreCartUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.QuoteStoreCouponUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.QuoteStoreShippingUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.SearchStoreProductsUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.SearchStoreWithFacetsUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.SubmitStoreReviewUseCase;
+import com.essenza.draco.modules.sales.application.input.storefront.SuggestStoreProductsUseCase;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -54,12 +75,61 @@ import jakarta.servlet.http.HttpServletRequest;
 @Tag(name = "Storefront", description = "Tienda pública: catálogo multivendedor, compra de invitado y seguimiento del pedido")
 public class StorefrontController {
 
-    private final StorefrontService store;
+    private final GetStoreInfoUseCase storeInfo;
+    private final ListStoreCategoriesUseCase storeCategories;
+    private final ListStoreBrandsUseCase storeBrands;
+    private final GetStoreBrandUseCase storeBrand;
+    private final GetStoreSellerUseCase storeSeller;
+    private final SearchStoreProductsUseCase storeSearch;
+    private final SuggestStoreProductsUseCase storeSuggest;
+    private final SearchStoreWithFacetsUseCase storeSearchFacets;
+    private final GetStoreFacetsUseCase storeFacets;
+    private final GetStoreCardsUseCase storeCards;
+    private final GetBoughtTogetherUseCase storeTogether;
+    private final GetStoreProductUseCase storeProduct;
+    private final QuoteStoreShippingUseCase storeShipping;
+    private final QuoteStoreCouponUseCase storeCoupon;
+    private final QuoteStoreCartUseCase storeQuote;
+    private final CheckoutStorefrontUseCase storeCheckout;
+    private final GetStoreOrderUseCase storeOrder;
+    private final PayStoreOrderUseCase storePay;
+    private final ListStoreReviewsUseCase storeReviews;
+    private final ListReviewableProductsUseCase storeReviewable;
+    private final SubmitStoreReviewUseCase storeSubmitReview;
     private final boolean trustForwarded;
 
-    public StorefrontController(StorefrontService store,
+    public StorefrontController(GetStoreInfoUseCase storeInfo, ListStoreCategoriesUseCase storeCategories,
+                                ListStoreBrandsUseCase storeBrands, GetStoreBrandUseCase storeBrand, GetStoreSellerUseCase storeSeller,
+                                SearchStoreProductsUseCase storeSearch, SuggestStoreProductsUseCase storeSuggest,
+                                SearchStoreWithFacetsUseCase storeSearchFacets, GetStoreFacetsUseCase storeFacets,
+                                GetStoreCardsUseCase storeCards, GetBoughtTogetherUseCase storeTogether,
+                                GetStoreProductUseCase storeProduct, QuoteStoreShippingUseCase storeShipping,
+                                QuoteStoreCouponUseCase storeCoupon, QuoteStoreCartUseCase storeQuote,
+                                CheckoutStorefrontUseCase storeCheckout, GetStoreOrderUseCase storeOrder,
+                                PayStoreOrderUseCase storePay, ListStoreReviewsUseCase storeReviews,
+                                ListReviewableProductsUseCase storeReviewable, SubmitStoreReviewUseCase storeSubmitReview,
                                 @Value("${essenza.storefront.trust-forwarded-for:false}") boolean trustForwarded) {
-        this.store = store;
+        this.storeInfo = storeInfo;
+        this.storeCategories = storeCategories;
+        this.storeBrands = storeBrands;
+        this.storeBrand = storeBrand;
+        this.storeSeller = storeSeller;
+        this.storeSearch = storeSearch;
+        this.storeSuggest = storeSuggest;
+        this.storeSearchFacets = storeSearchFacets;
+        this.storeFacets = storeFacets;
+        this.storeCards = storeCards;
+        this.storeTogether = storeTogether;
+        this.storeProduct = storeProduct;
+        this.storeShipping = storeShipping;
+        this.storeCoupon = storeCoupon;
+        this.storeQuote = storeQuote;
+        this.storeCheckout = storeCheckout;
+        this.storeOrder = storeOrder;
+        this.storePay = storePay;
+        this.storeReviews = storeReviews;
+        this.storeReviewable = storeReviewable;
+        this.storeSubmitReview = storeSubmitReview;
         this.trustForwarded = trustForwarded;
     }
 
@@ -98,32 +168,32 @@ public class StorefrontController {
     @Operation(summary = "Store info", description = "Nombre, moneda, medios de pago en línea, tipos de documento y envío.")
     @GetMapping("/info")
     public ResponseEntity<StoreInfoDto> info() {
-        return cached(store.info());
+        return cached(storeInfo.info());
     }
 
     @Operation(summary = "Categories", description = "Categorías con productos a la venta.")
     @GetMapping("/categories")
     public ResponseEntity<List<CategoryDto>> categories() {
-        return cached(store.categories());
+        return cached(storeCategories.categories());
     }
 
     @Operation(summary = "Brands", description = "Marcas con productos a la venta.")
     @GetMapping("/brands")
     public ResponseEntity<List<BrandDto>> brands() {
-        return cached(store.brands());
+        return cached(storeBrands.brands());
     }
 
     @Operation(summary = "Brand", description = "Página pública de una marca (por slug o id) con productos a la venta.")
     @GetMapping("/brands/{slug}")
     public ResponseEntity<BrandProfileDto> brand(@PathVariable String slug) {
-        return cached(store.brand(slug));
+        return cached(storeBrand.brand(slug));
     }
 
     @Operation(summary = "Seller", description = "Página pública de un vendedor aprobado: nombre comercial, ciudad, descripción, "
             + "sitio web (https) y productos a la venta. Sin datos de contacto ni documento.")
     @GetMapping("/sellers/{id}")
     public ResponseEntity<SellerProfileDto> seller(@PathVariable Long id) {
-        return cached(store.seller(id));
+        return cached(storeSeller.seller(id));
     }
 
     @Operation(summary = "Products", description = "Productos a la venta. q: texto; category y seller: id; brand: uno o varios ids (brand=1&brand=2 o brand=1,2; hasta 20); min_price y "
@@ -145,7 +215,7 @@ public class StorefrontController {
                                                             @RequestParam(value = "sort", required = false) String sort,
                                                             @RequestParam(value = "page", required = false) Integer page,
                                                             @RequestParam(value = "size", required = false) Integer size) {
-        return cached(store.search(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
+        return cached(storeSearch.search(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
                 Boolean.TRUE.equals(deals), condition, minRating, brand, attr), sort, page, size));
     }
 
@@ -153,7 +223,7 @@ public class StorefrontController {
             + "y 3 categorías y 3 marcas cuyo nombre contiene q (sin tildes). Con menos de 2 letras, todo vacío.")
     @GetMapping("/suggest")
     public ResponseEntity<SuggestDto> suggest(@RequestParam(value = "q", required = false) String q) {
-        return cached(store.suggest(q));
+        return cached(storeSuggest.suggest(q));
     }
 
     @Operation(summary = "Product search", description = "Listado y conteos de filtros de la misma búsqueda en una respuesta "
@@ -173,7 +243,7 @@ public class StorefrontController {
                                                           @RequestParam(value = "sort", required = false) String sort,
                                                           @RequestParam(value = "page", required = false) Integer page,
                                                           @RequestParam(value = "size", required = false) Integer size) {
-        return cached(store.searchWithFacets(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
+        return cached(storeSearchFacets.searchWithFacets(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
                 Boolean.TRUE.equals(deals), condition, minRating, brand, attr), sort, page, size));
     }
 
@@ -190,7 +260,7 @@ public class StorefrontController {
                                             @RequestParam(value = "condition", required = false) String condition,
                                             @RequestParam(value = "min_rating", required = false) Integer minRating,
                                             @RequestParam(value = "attr", required = false) List<Long> attr) {
-        return cached(store.facets(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
+        return cached(storeFacets.facets(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
                 Boolean.TRUE.equals(deals), condition, minRating, brand, attr)));
     }
 
@@ -198,7 +268,7 @@ public class StorefrontController {
             + "el mismo orden; se omiten los que ya no se venden. Para favoritos y vistos recientemente.")
     @GetMapping("/products/cards")
     public ResponseEntity<List<ProductCardDto>> cards(@RequestParam(value = "ids", required = false) List<Long> ids) {
-        return cached(store.cards(ids));
+        return cached(storeCards.cards(ids));
     }
 
     @Operation(summary = "Bought together", description = "Productos que más se compraron junto con este en pedidos pagados del "
@@ -207,26 +277,26 @@ public class StorefrontController {
     @GetMapping("/products/{slug}/bought-together")
     public ResponseEntity<List<ProductCardDto>> boughtTogether(@PathVariable String slug,
                                                                @RequestParam(value = "size", required = false) Integer size) {
-        return cached(store.boughtTogether(slug, size));
+        return cached(storeTogether.boughtTogether(slug, size));
     }
 
     @Operation(summary = "Product", description = "Ficha por slug (o id): SKU y quién los vende (tienda y vendedores).")
     @GetMapping("/products/{slug}")
     public ResponseEntity<ProductDetailDto> product(@PathVariable String slug) {
-        return cached(store.product(slug));
+        return cached(storeProduct.product(slug));
     }
 
     @Operation(summary = "Shipping quote", description = "Opciones de envío para el destino (ids del catálogo de parametros) y el "
             + "carrito, con el tarifario de logística (available=false: no se envía a ese lugar).")
     @PostMapping("/shipping")
     public ResponseEntity<ShippingQuoteDto> shipping(@RequestBody ShippingRequest request, HttpServletRequest http) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(store.shipping(request, client(http)));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(storeShipping.shipping(request, client(http)));
     }
 
     @Operation(summary = "Coupon", description = "Vista previa de un cupón de la tienda para el carrito (no lo reserva).")
     @PostMapping("/coupon")
     public ResponseEntity<CouponQuoteDto> coupon(@RequestBody CouponRequest request, HttpServletRequest http) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(store.coupon(request, client(http)));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(storeCoupon.coupon(request, client(http)));
     }
 
     @Operation(summary = "Cart quote", description = "Descuentos del carrito antes de pagar: promociones automáticas de la tienda "
@@ -234,7 +304,7 @@ public class StorefrontController {
             + "conviene al comprador (coupon_replaced). El checkout lo vuelve a calcular.")
     @PostMapping("/cart/quote")
     public ResponseEntity<CartQuoteDto> cartQuote(@RequestBody CouponRequest request, HttpServletRequest http) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(store.quote(request, client(http)));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(storeQuote.quote(request, client(http)));
     }
 
     @Operation(summary = "Checkout", description = "Compra de invitado: crea la compra y el link de pago. Responde el secreto del "
@@ -242,40 +312,40 @@ public class StorefrontController {
     @PostMapping("/checkout")
     public ResponseEntity<CheckoutResultDto> checkout(@RequestBody CheckoutRequest request, HttpServletRequest http) {
         return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
-                .body(store.checkout(request, client(http)));
+                .body(storeCheckout.checkout(request, client(http)));
     }
 
     @Operation(summary = "Order", description = "Estado del pedido por su enlace privado.")
     @GetMapping("/orders/{token}")
     public ResponseEntity<OrderViewDto> order(@PathVariable String token, HttpServletRequest http) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(store.order(token, client(http)));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(storeOrder.order(token, client(http)));
     }
 
     @Operation(summary = "Pay", description = "Nuevo link de pago por el saldo del pedido.")
     @PostMapping("/orders/{token}/pay")
     public ResponseEntity<OrderViewDto> pay(@PathVariable String token, @RequestBody PayRequest request, HttpServletRequest http) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(store.pay(token, request == null ? null : request.paymentMethodId(), client(http)));
+                .body(storePay.pay(token, request == null ? null : request.paymentMethodId(), client(http)));
     }
 
     @Operation(summary = "Product reviews", description = "Reseñas aprobadas del producto (más recientes primero) y su resumen.")
     @GetMapping("/products/{slug}/reviews")
     public ResponseEntity<ReviewPageDto> reviews(@PathVariable String slug, @RequestParam(defaultValue = "0") int page,
                                                  @RequestParam(defaultValue = "10") int size) {
-        return cached(store.reviews(slug, page, size));
+        return cached(storeReviews.reviews(slug, page, size));
     }
 
     @Operation(summary = "Reviewable products", description = "Productos del pedido que el comprador puede calificar.")
     @GetMapping("/orders/{token}/reviews")
     public ResponseEntity<List<ReviewableDto>> reviewable(@PathVariable String token, HttpServletRequest http) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(store.reviewable(token, client(http)));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(storeReviewable.reviewable(token, client(http)));
     }
 
     @Operation(summary = "Review", description = "Calificar un producto del pedido. Queda pendiente hasta que el panel la apruebe.")
     @PostMapping("/orders/{token}/reviews")
     public ResponseEntity<java.util.Map<String, String>> review(@PathVariable String token, @RequestBody ReviewRequest request,
                                                                 HttpServletRequest http) {
-        store.review(token, request, client(http));
+        storeSubmitReview.review(token, request, client(http));
         return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
                 .body(java.util.Map.of("status", "PENDING"));
     }

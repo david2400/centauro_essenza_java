@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.essenza.draco.modules.operations.application.dto.AlertDtos.AlertsDto;
-import com.essenza.draco.modules.operations.application.service.OperationsService;
+import com.essenza.draco.modules.operations.application.input.GetOperationsAlertsUseCase;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,9 +16,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Operations", description = "Alertas operativas: despachos, vendedores, consignación, facturas, devoluciones y stock")
 public class OperationsController {
 
-    private final OperationsService operations;
+    private final GetOperationsAlertsUseCase operations;
 
-    public OperationsController(OperationsService operations) {
+    public OperationsController(GetOperationsAlertsUseCase operations) {
         this.operations = operations;
     }
 

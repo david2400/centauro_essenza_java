@@ -16,8 +16,10 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.promotions.application.services.LoyaltyVoucherService;
-import com.essenza.draco.modules.promotions.application.services.LoyaltyVoucherService.VoucherState;
+import com.essenza.draco.modules.promotions.application.dto.coupon.VoucherState;
+import com.essenza.draco.modules.promotions.application.input.loyalty_voucher.CancelLoyaltyVoucherUseCase;
+import com.essenza.draco.modules.promotions.application.input.loyalty_voucher.FindLoyaltyVoucherUseCase;
+import com.essenza.draco.modules.promotions.application.input.loyalty_voucher.IssueLoyaltyVoucherUseCase;
 
 import io.swagger.v3.oas.annotations.Hidden;
 
@@ -34,11 +36,17 @@ public class LoyaltyVoucherController {
     static final String KEY_HEADER = "X-Voucher-Key";
     static final int MIN_KEY = 32;
 
-    private final LoyaltyVoucherService vouchers;
+    private final IssueLoyaltyVoucherUseCase issueVoucher;
+    private final FindLoyaltyVoucherUseCase findVoucher;
+    private final CancelLoyaltyVoucherUseCase cancelVoucher;
     private final byte[] key;
 
-    public LoyaltyVoucherController(LoyaltyVoucherService vouchers, @Value("${essenza.loyalty.voucher-key:}") String key) {
-        this.vouchers = vouchers;
+    public LoyaltyVoucherController(IssueLoyaltyVoucherUseCase issueVoucher, FindLoyaltyVoucherUseCase findVoucher,
+                                    CancelLoyaltyVoucherUseCase cancelVoucher,
+                                    @Value("${essenza.loyalty.voucher-key:}") String key) {
+        this.issueVoucher = issueVoucher;
+        this.findVoucher = findVoucher;
+        this.cancelVoucher = cancelVoucher;
         this.key = key == null || key.length() < MIN_KEY ? new byte[0] : key.getBytes(StandardCharsets.UTF_8);
     }
 
@@ -55,7 +63,7 @@ public class LoyaltyVoucherController {
             return deny();
         }
         return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
-                .body(vouchers.issue(request.amount(), request.validDays() == null ? 30 : request.validDays()));
+                .body(issueVoucher.issue(request.amount(), request.validDays() == null ? 30 : request.validDays()));
     }
 
     @GetMapping("/{code}")
@@ -64,7 +72,7 @@ public class LoyaltyVoucherController {
         if (!allowed(presented)) {
             return deny();
         }
-        return vouchers.find(code).map(v -> ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(v))
+        return findVoucher.find(code).map(v -> ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(v))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -74,7 +82,7 @@ public class LoyaltyVoucherController {
         if (!allowed(presented)) {
             return deny();
         }
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new CancelResult(vouchers.cancel(code)));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new CancelResult(cancelVoucher.cancel(code)));
     }
 
     private boolean allowed(String presented) {

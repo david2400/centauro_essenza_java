@@ -22,7 +22,17 @@ import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.Tarif
 import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.SaveZoneRateRequest;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.SaveZoneRequest;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.ZoneDto;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.services.TariffAdminService;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.input.DeleteRateCardUseCase;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.input.DeleteZoneRateUseCase;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.input.DeleteZoneUseCase;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.input.DismissCoverageGapUseCase;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.input.ListCoverageGapsUseCase;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.input.ListRateCardsUseCase;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.input.ListZonesUseCase;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.input.SaveRateCardUseCase;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.input.SaveZoneRateUseCase;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.input.SaveZoneUseCase;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.input.SimulateShippingQuoteUseCase;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,34 +43,58 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Shipping tariffs", description = "Tarifario de envíos por zona y peso, con ubicaciones del catálogo de parametros")
 public class TariffController {
 
-    private final TariffAdminService tariffs;
+    private final ListRateCardsUseCase listRateCards;
+    private final SaveRateCardUseCase saveRateCard;
+    private final DeleteRateCardUseCase deleteRateCard;
+    private final SaveZoneRateUseCase saveZoneRate;
+    private final DeleteZoneRateUseCase deleteZoneRate;
+    private final ListZonesUseCase listZones;
+    private final SaveZoneUseCase saveZone;
+    private final DeleteZoneUseCase deleteZone;
+    private final SimulateShippingQuoteUseCase simulateQuote;
+    private final ListCoverageGapsUseCase listCoverageGaps;
+    private final DismissCoverageGapUseCase dismissCoverageGap;
 
-    public TariffController(TariffAdminService tariffs) {
-        this.tariffs = tariffs;
+    public TariffController(ListRateCardsUseCase listRateCards, SaveRateCardUseCase saveRateCard,
+                            DeleteRateCardUseCase deleteRateCard, SaveZoneRateUseCase saveZoneRate,
+                            DeleteZoneRateUseCase deleteZoneRate, ListZonesUseCase listZones, SaveZoneUseCase saveZone,
+                            DeleteZoneUseCase deleteZone, SimulateShippingQuoteUseCase simulateQuote,
+                            ListCoverageGapsUseCase listCoverageGaps, DismissCoverageGapUseCase dismissCoverageGap) {
+        this.listRateCards = listRateCards;
+        this.saveRateCard = saveRateCard;
+        this.deleteRateCard = deleteRateCard;
+        this.saveZoneRate = saveZoneRate;
+        this.deleteZoneRate = deleteZoneRate;
+        this.listZones = listZones;
+        this.saveZone = saveZone;
+        this.deleteZone = deleteZone;
+        this.simulateQuote = simulateQuote;
+        this.listCoverageGaps = listCoverageGaps;
+        this.dismissCoverageGap = dismissCoverageGap;
     }
 
     @Operation(summary = "List rate cards", description = "Tarifarios con tarifas y franjas. Menú /logistica/shipping-costs.")
     @GetMapping("/cards")
     public List<RateCardDto> cards() {
-        return tariffs.cards();
+        return listRateCards.cards();
     }
 
     @Operation(summary = "Create rate card", description = "Un tarifario por transportadora. Menú /logistica/shipping-costs.")
     @PostMapping("/cards")
     public ResponseEntity<RateCardDto> createCard(@RequestBody SaveRateCardRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(tariffs.saveCard(null, request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(saveRateCard.saveCard(null, request));
     }
 
     @Operation(summary = "Update rate card", description = "Requiere la versión leída (409 si otro la cambió). Menú /logistica/shipping-costs.")
     @PutMapping("/cards/{id}")
     public RateCardDto updateCard(@PathVariable long id, @RequestBody SaveRateCardRequest request) {
-        return tariffs.saveCard(id, request);
+        return saveRateCard.saveCard(id, request);
     }
 
     @Operation(summary = "Delete rate card", description = "Borra el tarifario con sus tarifas. Menú /logistica/shipping-costs.")
     @DeleteMapping("/cards/{id}")
     public ResponseEntity<Void> deleteCard(@PathVariable long id) {
-        tariffs.deleteCard(id);
+        deleteRateCard.deleteCard(id);
         return ResponseEntity.noContent().build();
     }
 
@@ -68,56 +102,56 @@ public class TariffController {
             + "con sus franjas de peso. Menú /logistica/shipping-costs.")
     @PutMapping("/cards/{id}/rates/{zoneKey}")
     public RateCardDto saveRate(@PathVariable long id, @PathVariable String zoneKey, @RequestBody SaveZoneRateRequest request) {
-        return tariffs.saveRate(id, zoneKey, request);
+        return saveZoneRate.saveRate(id, zoneKey, request);
     }
 
     @Operation(summary = "Delete zone rate", description = "Menú /logistica/shipping-costs.")
     @DeleteMapping("/cards/{id}/rates/{zoneKey}")
     public RateCardDto deleteRate(@PathVariable long id, @PathVariable String zoneKey, @RequestParam Long version) {
-        return tariffs.deleteRate(id, zoneKey, version);
+        return deleteZoneRate.deleteRate(id, zoneKey, version);
     }
 
     @Operation(summary = "List zones", description = "Zonas propias con sus lugares. Menú /logistica/shipping-costs.")
     @GetMapping("/zones")
     public List<ZoneDto> zones() {
-        return tariffs.zones();
+        return listZones.zones();
     }
 
     @Operation(summary = "Create zone", description = "Un lugar solo puede estar en una zona. Menú /logistica/shipping-costs.")
     @PostMapping("/zones")
     public ResponseEntity<ZoneDto> createZone(@RequestBody SaveZoneRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(tariffs.saveZone(null, request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(saveZone.saveZone(null, request));
     }
 
     @Operation(summary = "Update zone", description = "Reemplaza los lugares. Menú /logistica/shipping-costs.")
     @PutMapping("/zones/{id}")
     public ZoneDto updateZone(@PathVariable long id, @RequestBody SaveZoneRequest request) {
-        return tariffs.saveZone(id, request);
+        return saveZone.saveZone(id, request);
     }
 
     @Operation(summary = "Delete zone", description = "Solo si ningún tarifario la usa. Menú /logistica/shipping-costs.")
     @DeleteMapping("/zones/{id}")
     public ResponseEntity<Void> deleteZone(@PathVariable long id) {
-        tariffs.deleteZone(id);
+        deleteZone.deleteZone(id);
         return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "Simulate quote", description = "Cotiza con artículos o paquetes escritos a mano. No guarda nada. Menú /logistica/shipping-costs.")
     @PostMapping("/quote")
     public QuoteDto quote(@RequestBody QuoteRequestDto request) {
-        return tariffs.simulate(request);
+        return simulateQuote.simulate(request);
     }
 
     @Operation(summary = "Coverage gaps", description = "Destinos cotizados que siguen sin tarifa. Menú /logistica/shipping-costs.")
     @GetMapping("/coverage-gaps")
     public List<CoverageGapDto> gaps() {
-        return tariffs.gaps();
+        return listCoverageGaps.gaps();
     }
 
     @Operation(summary = "Dismiss coverage gap", description = "Menú /logistica/shipping-costs.")
     @DeleteMapping("/coverage-gaps")
     public ResponseEntity<Void> dismissGap(@RequestParam Long countryId, @RequestParam Long stateId, @RequestParam Long cityId) {
-        tariffs.dismissGap(countryId, stateId, cityId);
+        dismissCoverageGap.dismissGap(countryId, stateId, cityId);
         return ResponseEntity.noContent().build();
     }
 }

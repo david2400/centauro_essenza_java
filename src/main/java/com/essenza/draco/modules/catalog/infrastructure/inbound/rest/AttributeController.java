@@ -20,7 +20,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import com.essenza.draco.modules.catalog.application.dto.attribute.AttributeDto;
 import com.essenza.draco.modules.catalog.application.dto.attribute.SaveAttributeDto;
-import com.essenza.draco.modules.catalog.application.input.attribute.ManageAttributesUseCase;
+import com.essenza.draco.modules.catalog.application.input.attribute.CreateAttributeUseCase;
+import com.essenza.draco.modules.catalog.application.input.attribute.DeleteAttributeUseCase;
+import com.essenza.draco.modules.catalog.application.input.attribute.FindAttributeByIdUseCase;
+import com.essenza.draco.modules.catalog.application.input.attribute.FindAttributesUseCase;
+import com.essenza.draco.modules.catalog.application.input.attribute.GetAttributeUsageUseCase;
+import com.essenza.draco.modules.catalog.application.input.attribute.UpdateAttributeUseCase;
 import com.essenza.draco.shared.exceptions.NotFoundException;
 
 @RestController
@@ -28,35 +33,47 @@ import com.essenza.draco.shared.exceptions.NotFoundException;
 @Tag(name = "Attributes", description = "Atributos del catálogo (ficha técnica y ejes de variante)")
 public class AttributeController {
 
-    private final ManageAttributesUseCase attributes;
+    private final FindAttributesUseCase findAttributes;
+    private final FindAttributeByIdUseCase findAttributeById;
+    private final GetAttributeUsageUseCase attributeUsage;
+    private final CreateAttributeUseCase createAttribute;
+    private final UpdateAttributeUseCase updateAttribute;
+    private final DeleteAttributeUseCase deleteAttribute;
 
-    public AttributeController(ManageAttributesUseCase attributes) {
-        this.attributes = attributes;
+    public AttributeController(FindAttributesUseCase findAttributes, FindAttributeByIdUseCase findAttributeById,
+                               GetAttributeUsageUseCase attributeUsage, CreateAttributeUseCase createAttribute,
+                               UpdateAttributeUseCase updateAttribute, DeleteAttributeUseCase deleteAttribute) {
+        this.findAttributes = findAttributes;
+        this.findAttributeById = findAttributeById;
+        this.attributeUsage = attributeUsage;
+        this.createAttribute = createAttribute;
+        this.updateAttribute = updateAttribute;
+        this.deleteAttribute = deleteAttribute;
     }
 
     @Operation(summary = "List attributes", description = "Todos los atributos con sus opciones (lista corta, sin paginar).")
     @GetMapping
     public List<AttributeDto> findAll() {
-        return attributes.findAll();
+        return findAttributes.findAll();
     }
 
     @Operation(summary = "Get attribute")
     @GetMapping("/{id}")
     public AttributeDto findById(@PathVariable Long id) {
-        return attributes.findById(id).orElseThrow(() -> new NotFoundException("Atributo no encontrado: " + id));
+        return findAttributeById.findById(id).orElseThrow(() -> new NotFoundException("Atributo no encontrado: " + id));
     }
 
     @Operation(summary = "Uso del atributo",
             description = "Plantillas que lo incluyen, productos y variantes con valor, y uso de cada opción")
     @GetMapping("/{id}/usage")
     public com.essenza.draco.modules.catalog.application.dto.attribute.AttributeUsageDto usage(@PathVariable Long id) {
-        return attributes.usage(id);
+        return attributeUsage.usage(id);
     }
 
     @Operation(summary = "Create attribute", description = "409 si el código ya existe.")
     @PostMapping
     public ResponseEntity<AttributeDto> create(@Valid @RequestBody SaveAttributeDto input) {
-        AttributeDto created = attributes.create(input);
+        AttributeDto created = createAttribute.create(input);
         return ResponseEntity.created(URI.create("/catalog/attributes/" + created.id())).body(created);
     }
 
@@ -64,13 +81,13 @@ public class AttributeController {
             description = "Reemplaza el atributo. 409 si se cambia el tipo de un atributo en uso o se quita una opción en uso.")
     @PutMapping("/{id}")
     public AttributeDto update(@PathVariable Long id, @Valid @RequestBody SaveAttributeDto input) {
-        return attributes.update(id, input);
+        return updateAttribute.update(id, input);
     }
 
     @Operation(summary = "Delete attribute", description = "409 si se usa en plantillas o productos.")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        attributes.delete(id);
+        deleteAttribute.delete(id);
         return ResponseEntity.noContent().build();
     }
 }

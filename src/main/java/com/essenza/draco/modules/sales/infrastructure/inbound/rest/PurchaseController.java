@@ -22,7 +22,11 @@ import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.Pur
 import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.SkuOptionsDto;
 import com.essenza.draco.modules.sales.application.output.repository.PurchaseLedger.PurchaseFilter;
 import com.essenza.draco.modules.sales.application.services.payment.StartPurchaseCheckoutService;
-import com.essenza.draco.modules.sales.application.services.purchase.PurchaseService;
+import com.essenza.draco.modules.sales.application.input.purchase.CreatePurchaseUseCase;
+import com.essenza.draco.modules.sales.application.input.purchase.GetOrderPurchaseUseCase;
+import com.essenza.draco.modules.sales.application.input.purchase.GetPurchaseUseCase;
+import com.essenza.draco.modules.sales.application.input.purchase.GetSkuPurchaseOptionsUseCase;
+import com.essenza.draco.modules.sales.application.input.purchase.SearchPurchasesUseCase;
 import com.essenza.draco.shared.common.domain.dto.PageResponse;
 import com.essenza.draco.shared.common.web.PageableFactory;
 
@@ -39,11 +43,21 @@ public class PurchaseController {
     private static final Set<String> SORTABLE = Set.of("id", "number", "createdAt", "total", "status");
     private static final Sort DEFAULT_SORT = Sort.by(Sort.Order.desc("createdAt"));
 
-    private final PurchaseService purchases;
+    private final SearchPurchasesUseCase searchPurchases;
+    private final GetPurchaseUseCase getPurchase;
+    private final CreatePurchaseUseCase createPurchase;
+    private final GetSkuPurchaseOptionsUseCase skuOptions;
+    private final GetOrderPurchaseUseCase orderPurchase;
     private final StartPurchaseCheckoutService checkout;
 
-    public PurchaseController(PurchaseService purchases, StartPurchaseCheckoutService checkout) {
-        this.purchases = purchases;
+    public PurchaseController(SearchPurchasesUseCase searchPurchases, GetPurchaseUseCase getPurchase,
+                              CreatePurchaseUseCase createPurchase, GetSkuPurchaseOptionsUseCase skuOptions,
+                              GetOrderPurchaseUseCase orderPurchase, StartPurchaseCheckoutService checkout) {
+        this.searchPurchases = searchPurchases;
+        this.getPurchase = getPurchase;
+        this.createPurchase = createPurchase;
+        this.skuOptions = skuOptions;
+        this.orderPurchase = orderPurchase;
         this.checkout = checkout;
     }
 
@@ -56,14 +70,14 @@ public class PurchaseController {
             @RequestParam(value = "page", required = false) Integer page,
             @RequestParam(value = "size", required = false) Integer size,
             @RequestParam(value = "sort", required = false) String sort) {
-        return PageResponse.from(purchases.search(new PurchaseFilter(q, status),
+        return PageResponse.from(searchPurchases.search(new PurchaseFilter(q, status),
                 PageableFactory.of(page, size, sort, SORTABLE, DEFAULT_SORT)));
     }
 
     @Operation(summary = "Get", description = "Compra con sus subpedidos (vendedor, estado, total). VENTAS.VER.")
     @GetMapping("/{id}")
     public PurchaseDetailDto get(@PathVariable long id) {
-        return purchases.get(id);
+        return getPurchase.get(id);
     }
 
     @Operation(summary = "Create", description = "Crea la compra y un subpedido PENDIENTE por vendedor. Los productos propios "
@@ -71,7 +85,7 @@ public class PurchaseController {
             + "está a la venta. VENTAS.GESTIONAR.")
     @PostMapping
     public ResponseEntity<PurchaseDetailDto> create(@Valid @RequestBody CreatePurchaseRequest input) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(purchases.create(input));
+        return ResponseEntity.status(HttpStatus.CREATED).body(createPurchase.create(input));
     }
 
     @Operation(summary = "Checkout", description = "Un solo link de pago en línea por el saldo de todos los subpedidos "
@@ -85,13 +99,13 @@ public class PurchaseController {
     @Operation(summary = "Sku options", description = "Quién vende el SKU: tienda propia y ofertas activas. VENTAS.GESTIONAR.")
     @GetMapping("/sku-options/{skuId}")
     public SkuOptionsDto skuOptions(@PathVariable long skuId) {
-        return purchases.skuOptions(skuId);
+        return skuOptions.skuOptions(skuId);
     }
 
     @Operation(summary = "Purchase of an order", description = "Compra y vendedor de un subpedido; 404 si la orden no "
             + "pertenece a una compra de la empresa. VENTAS.VER.")
     @GetMapping("/by-order/{orderId}")
     public OrderPurchaseDto ofOrder(@PathVariable long orderId) {
-        return purchases.ofOrder(orderId);
+        return orderPurchase.ofOrder(orderId);
     }
 }

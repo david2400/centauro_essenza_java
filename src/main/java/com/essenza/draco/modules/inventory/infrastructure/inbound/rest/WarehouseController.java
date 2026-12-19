@@ -12,11 +12,18 @@ import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseSt
 import com.essenza.draco.modules.inventory.application.input.warehouse.ChangeWarehouseStatusUseCase;
 import com.essenza.draco.modules.inventory.application.input.warehouse.CreateWarehouseUseCase;
 import com.essenza.draco.modules.inventory.application.input.warehouse.DeleteWarehouseUseCase;
-import com.essenza.draco.modules.inventory.application.input.warehouse.FindWarehousesUseCase;
+import com.essenza.draco.modules.inventory.application.input.warehouse.FindWarehouseByIdUseCase;
+import com.essenza.draco.modules.inventory.application.input.warehouse.GetWarehouseStatsUseCase;
+import com.essenza.draco.modules.inventory.application.input.warehouse.SearchWarehousesUseCase;
 import com.essenza.draco.modules.inventory.application.input.warehouse.SetMainWarehouseUseCase;
 import com.essenza.draco.modules.inventory.application.input.warehouse.UpdateWarehouseUseCase;
-import com.essenza.draco.modules.inventory.application.input.warehouse.WarehouseLocationsUseCase;
-import com.essenza.draco.modules.inventory.application.input.warehouse.WarehouseStockUseCase;
+import com.essenza.draco.modules.inventory.application.input.warehouse.DeleteWarehouseLocationUseCase;
+import com.essenza.draco.modules.inventory.application.input.warehouse.GetWarehouseLinksUseCase;
+import com.essenza.draco.modules.inventory.application.input.warehouse.GetWarehouseStockUseCase;
+import com.essenza.draco.modules.inventory.application.input.warehouse.ListWarehouseLocationsUseCase;
+import com.essenza.draco.modules.inventory.application.input.warehouse.ListWarehouseMovementsUseCase;
+import com.essenza.draco.modules.inventory.application.input.warehouse.SaveWarehouseLocationUseCase;
+import com.essenza.draco.modules.inventory.application.input.warehouse.UpdateWarehouseMinUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.WarehouseFilter;
 import com.essenza.draco.shared.common.domain.dto.BulkIdsRequest;
 import com.essenza.draco.shared.common.domain.dto.BulkOperationResult;
@@ -54,21 +61,28 @@ public class WarehouseController {
     private static final Set<String> STOCK_SORTABLE = Set.of("skuCode", "productName", "onHand", "reserved", "available",
             "minThreshold", "stockValue");
 
-    private final FindWarehousesUseCase findWarehouses;
+    private final FindWarehouseByIdUseCase findWarehouseById;
+    private final SearchWarehousesUseCase searchWarehouses;
+    private final GetWarehouseStatsUseCase warehouseStats;
     private final CreateWarehouseUseCase createWarehouse;
     private final UpdateWarehouseUseCase updateWarehouse;
     private final ChangeWarehouseStatusUseCase changeStatus;
     private final SetMainWarehouseUseCase setMain;
     private final DeleteWarehouseUseCase deleteWarehouse;
-    private final WarehouseStockUseCase warehouseStock;
-    private final WarehouseLocationsUseCase locations;
+    private final GetWarehouseStockUseCase warehouseStockUseCase;
+    private final UpdateWarehouseMinUseCase updateWarehouseMin;
+    private final ListWarehouseMovementsUseCase warehouseMovements;
+    private final GetWarehouseLinksUseCase warehouseLinks;
+    private final ListWarehouseLocationsUseCase warehouseLocations;
+    private final SaveWarehouseLocationUseCase saveLocation;
+    private final DeleteWarehouseLocationUseCase deleteLocation;
 
     @Operation(summary = "List", description = "Página de bodegas (compatibilidad: page, size, sort). Para tablas usar /search.")
     @GetMapping
     public PageResponse<WarehouseDto> list(@RequestParam(value = "page", required = false) Integer page,
                                            @RequestParam(value = "size", required = false) Integer size,
                                            @RequestParam(value = "sort", required = false) String sort) {
-        return PageResponse.from(findWarehouses.search(new WarehouseFilter(null, null, null, null),
+        return PageResponse.from(searchWarehouses.search(new WarehouseFilter(null, null, null, null),
                 PageableFactory.of(page, size, sort, SORTABLE, DEFAULT_SORT)));
     }
 
@@ -83,20 +97,20 @@ public class WarehouseController {
             @RequestParam(value = "page", required = false) Integer page,
             @RequestParam(value = "size", required = false) Integer size,
             @RequestParam(value = "sort", required = false) String sort) {
-        return PageResponse.from(findWarehouses.search(new WarehouseFilter(q, type, active, cityId),
+        return PageResponse.from(searchWarehouses.search(new WarehouseFilter(q, type, active, cityId),
                 PageableFactory.of(page, size, sort, SORTABLE, DEFAULT_SORT)));
     }
 
     @Operation(summary = "Stats", description = "Totales, unidades, valor al costo, SKU bajo mínimo y bodega principal.")
     @GetMapping("/stats")
     public WarehouseStatsDto stats() {
-        return findWarehouses.stats();
+        return warehouseStats.stats();
     }
 
     @Operation(summary = "Get", description = "Bodega con resumen de existencias, ocupación, ubicaciones y tiendas.")
     @GetMapping("/{id}")
     public WarehouseDto get(@PathVariable Long id) {
-        return findWarehouses.findById(id);
+        return findWarehouseById.findById(id);
     }
 
     @Operation(summary = "Create", description = "Código vacío = BOD_<n>; 409 si el código existe. La primera bodega queda como principal.")
@@ -144,7 +158,7 @@ public class WarehouseController {
                                                  @RequestParam(value = "page", required = false) Integer page,
                                                  @RequestParam(value = "size", required = false) Integer size,
                                                  @RequestParam(value = "sort", required = false) String sort) {
-        return PageResponse.from(warehouseStock.stock(id, q, belowMin,
+        return PageResponse.from(warehouseStockUseCase.stock(id, q, belowMin,
                 PageableFactory.of(page, size, sort, STOCK_SORTABLE, Sort.unsorted())));
     }
 
@@ -152,45 +166,45 @@ public class WarehouseController {
     @PutMapping("/{id}/stock/{skuId}/min")
     public WarehouseStockDto updateMin(@PathVariable Long id, @PathVariable Long skuId,
                                        @Valid @RequestBody UpdateMinThresholdDto input) {
-        return warehouseStock.updateMin(id, skuId, input);
+        return updateWarehouseMin.updateMin(id, skuId, input);
     }
 
     @Operation(summary = "Recent movements")
     @GetMapping("/{id}/movements")
     public List<WarehouseMovementDto> movements(@PathVariable Long id,
                                                 @RequestParam(value = "limit", defaultValue = "15") int limit) {
-        return warehouseStock.movements(id, limit);
+        return warehouseMovements.movements(id, limit);
     }
 
     @Operation(summary = "Linked stores and registers")
     @GetMapping("/{id}/links")
     public WarehouseLinksDto links(@PathVariable Long id) {
-        return warehouseStock.links(id);
+        return warehouseLinks.links(id);
     }
 
     @Operation(summary = "Locations")
     @GetMapping("/{id}/locations")
     public List<WarehouseLocationDto> locations(@PathVariable Long id) {
-        return locations.list(id);
+        return warehouseLocations.list(id);
     }
 
     @Operation(summary = "Add location", description = "409 si el código ya existe en la bodega.")
     @PostMapping("/{id}/locations")
     public ResponseEntity<WarehouseLocationDto> addLocation(@PathVariable Long id, @Valid @RequestBody SaveLocationDto input) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(locations.save(id, null, input));
+        return ResponseEntity.status(HttpStatus.CREATED).body(saveLocation.save(id, null, input));
     }
 
     @Operation(summary = "Update location")
     @PutMapping("/{id}/locations/{locationId}")
     public WarehouseLocationDto updateLocation(@PathVariable Long id, @PathVariable Long locationId,
                                                @Valid @RequestBody SaveLocationDto input) {
-        return locations.save(id, locationId, input);
+        return saveLocation.save(id, locationId, input);
     }
 
     @Operation(summary = "Remove location")
     @DeleteMapping("/{id}/locations/{locationId}")
     public ResponseEntity<Void> deleteLocation(@PathVariable Long id, @PathVariable Long locationId) {
-        locations.delete(id, locationId);
+        deleteLocation.delete(id, locationId);
         return ResponseEntity.noContent().build();
     }
 }
