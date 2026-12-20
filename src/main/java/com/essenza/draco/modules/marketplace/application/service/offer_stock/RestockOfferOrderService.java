@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.offer_stock;
 
+import com.essenza.draco.modules.marketplace.application.input.offer_stock.RestockOfferOrderUseCase;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -8,7 +9,7 @@ import com.essenza.draco.modules.marketplace.domain.offer.OfferReservation.Opera
 /** Reingresa el stock al cancelar un pedido pagado y reversa consignación y abonos. */
 @Service
 @Transactional
-public class RestockOfferOrderService {
+public class RestockOfferOrderService implements RestockOfferOrderUseCase {
 
     private final OfferStockSupport support;
 

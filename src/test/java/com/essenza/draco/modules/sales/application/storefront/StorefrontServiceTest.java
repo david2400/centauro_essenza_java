@@ -38,13 +38,35 @@ import com.essenza.draco.modules.sales.application.output.storefront.StorefrontA
 import com.essenza.draco.shared.common.logistics.ShippingQuotes;
 import com.essenza.draco.shared.common.promotions.Coupons;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore;
+import com.essenza.draco.modules.sales.application.input.purchase.CreatePurchaseUseCase;
+import com.essenza.draco.modules.sales.application.input.purchase.GetPurchaseUseCase;
+import com.essenza.draco.modules.sales.application.services.storefront.CheckoutStorefrontService;
+import com.essenza.draco.modules.sales.application.services.storefront.GetBoughtTogetherService;
+import com.essenza.draco.modules.sales.application.services.storefront.GetStoreBrandService;
+import com.essenza.draco.modules.sales.application.services.storefront.GetStoreCardsService;
+import com.essenza.draco.modules.sales.application.services.storefront.GetStoreFacetsService;
+import com.essenza.draco.modules.sales.application.services.storefront.GetStoreInfoService;
+import com.essenza.draco.modules.sales.application.services.storefront.GetStoreOrderService;
+import com.essenza.draco.modules.sales.application.services.storefront.GetStoreProductService;
+import com.essenza.draco.modules.sales.application.services.storefront.GetStoreSellerService;
+import com.essenza.draco.modules.sales.application.services.storefront.ListReviewableProductsService;
+import com.essenza.draco.modules.sales.application.services.storefront.ListStoreBrandsService;
+import com.essenza.draco.modules.sales.application.services.storefront.ListStoreCategoriesService;
+import com.essenza.draco.modules.sales.application.services.storefront.ListStoreReviewsService;
+import com.essenza.draco.modules.sales.application.services.storefront.PayStoreOrderService;
+import com.essenza.draco.modules.sales.application.services.storefront.QuoteStoreCartService;
+import com.essenza.draco.modules.sales.application.services.storefront.QuoteStoreCouponService;
+import com.essenza.draco.modules.sales.application.services.storefront.QuoteStoreShippingService;
+import com.essenza.draco.modules.sales.application.services.storefront.SearchStoreProductsService;
+import com.essenza.draco.modules.sales.application.services.storefront.SearchStoreWithFacetsService;
+import com.essenza.draco.modules.sales.application.services.storefront.StorefrontSupport;
+import com.essenza.draco.modules.sales.application.services.storefront.SubmitStoreReviewService;
+import com.essenza.draco.modules.sales.application.services.storefront.SuggestStoreProductsService;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.OfferRow;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.PaymentOption;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.ProductRow;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.SkuRow;
 import com.essenza.draco.modules.sales.application.services.payment.StartPurchaseCheckoutService;
-import com.essenza.draco.modules.sales.application.services.purchase.PurchaseService;
-import com.essenza.draco.modules.sales.application.services.storefront.StorefrontService;
 import com.essenza.draco.modules.sales.domain.model.order.OrderRuleViolation;
 import com.essenza.draco.modules.sales.domain.model.storefront.StorefrontRules;
 import com.essenza.draco.shared.exceptions.ConflictException;
@@ -59,9 +81,10 @@ class StorefrontServiceTest {
     StorefrontReadStore read;
     StorefrontAccessStore access;
     ShippingQuotes shippingQuotes;
-    PurchaseService purchases;
+    CreatePurchaseUseCase createPurchase;
+    GetPurchaseUseCase getPurchase;
     StartPurchaseCheckoutService checkout;
-    StorefrontService store;
+    Store store;
     final List<RequestActor> actorsSeen = new ArrayList<>();
 
     @BeforeEach
@@ -69,15 +92,19 @@ class StorefrontServiceTest {
         read = mock(StorefrontReadStore.class);
         access = mock(StorefrontAccessStore.class);
         shippingQuotes = mock(ShippingQuotes.class);
-        purchases = mock(PurchaseService.class);
+        createPurchase = mock(CreatePurchaseUseCase.class);
+        getPurchase = mock(GetPurchaseUseCase.class);
         checkout = mock(StartPurchaseCheckoutService.class);
         store = service(true, "7", 3);
         when(read.gateways()).thenReturn(List.of(new PaymentOption(5, "Wompi", "WOMPI")));
     }
 
-    StorefrontService service(boolean enabled, String company, int perHour) {
-        return new StorefrontService(read, access, shippingQuotes, purchases, checkout, Clock.fixed(Instant.parse("2026-11-09T15:00:00Z"), ZoneOffset.UTC),
-                enabled, company, "Essenza", "COP", "https://tienda.example.co/es/pedido/{token}", new BigDecimal("8000"), perHour);
+    /** Arma la tienda como en produccion: soporte compartido + un servicio por operacion. */
+    Store service(boolean enabled, String company, int perHour) {
+        StorefrontSupport support = new StorefrontSupport(read, access, shippingQuotes, createPurchase, getPurchase, checkout,
+                Clock.fixed(Instant.parse("2026-11-09T15:00:00Z"), ZoneOffset.UTC), enabled, company, "Essenza", "COP",
+                "https://tienda.example.co/es/pedido/{token}", new BigDecimal("8000"), perHour);
+        return new Store(support);
     }
 
     static CheckoutRequest request(Long paymentMethod) {
@@ -116,18 +143,18 @@ class StorefrontServiceTest {
     void marketplaceFiltersAreNormalizedAndValidated() {
         when(read.search(anyLong(), any(), any(StorefrontReadStore.SearchFilter.class), any(), org.mockito.ArgumentMatchers.anyInt(),
                 org.mockito.ArgumentMatchers.anyInt())).thenReturn(new StorefrontReadStore.ProductPage(List.of(), 0));
-        store.search(new StorefrontService.CatalogQuery(null, null, null, null, null, null, true, " used ", 4), "discount", 0, 24);
+        store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, null, null, null, null, null, true, " used ", 4), "discount", 0, 24);
         ArgumentCaptor<StorefrontReadStore.SearchFilter> filter = ArgumentCaptor.forClass(StorefrontReadStore.SearchFilter.class);
         verify(read).search(eq(7L), eq("COP"), filter.capture(), eq("DISCOUNT"), eq(0), eq(24));
         assertThat(filter.getValue().deals()).isTrue();
         assertThat(filter.getValue().condition()).isEqualTo("USED");
         assertThat(filter.getValue().minRating()).isEqualTo(4);
 
-        assertThatThrownBy(() -> store.search(new StorefrontService.CatalogQuery(null, null, null, null, null, null, false, "ROTO", null),
+        assertThatThrownBy(() -> store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, null, null, null, null, null, false, "ROTO", null),
                 null, 0, 24)).isInstanceOf(OrderRuleViolation.class).hasMessageContaining("Condición");
-        assertThatThrownBy(() -> store.search(new StorefrontService.CatalogQuery(null, null, null, null, null, null, false, null, 6),
+        assertThatThrownBy(() -> store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, null, null, null, null, null, false, null, 6),
                 null, 0, 24)).isInstanceOf(OrderRuleViolation.class).hasMessageContaining("calificación");
-        assertThatThrownBy(() -> store.facets(new StorefrontService.CatalogQuery(null, null, null, new BigDecimal("9"), new BigDecimal("1"),
+        assertThatThrownBy(() -> store.facets(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, null, null, new BigDecimal("9"), new BigDecimal("1"),
                 null, false, null, null))).hasMessageContaining("mínimo");
     }
 
@@ -140,7 +167,7 @@ class StorefrontServiceTest {
         when(read.facets(eq(7L), eq("COP"), any(StorefrontReadStore.SearchFilter.class))).thenReturn(new StorefrontReadStore.Facets(
                 List.of(new StorefrontReadStore.FacetCount(2, "Hogar", 3)), List.of(new StorefrontReadStore.FacetCount(1, "Andes", 5)), 2,
                 conditions, 0, 2));
-        var facets = store.facets(new StorefrontService.CatalogQuery("lino", null, null, null, null, null, false, null, null));
+        var facets = store.facets(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery("lino", null, null, null, null, null, false, null, null));
         assertThat(facets.categories()).extracting(o -> o.value() + ":" + o.label() + ":" + o.products()).containsExactly("2:Hogar:3");
         assertThat(facets.brands()).extracting(o -> o.value() + ":" + o.products()).containsExactly("1:5");
         assertThat(facets.deals()).isEqualTo(2);
@@ -173,8 +200,8 @@ class StorefrontServiceTest {
     void withTextAndNoSortOrdersByRelevanceAndPassesTheRawText() {
         when(read.search(anyLong(), any(), any(StorefrontReadStore.SearchFilter.class), any(), org.mockito.ArgumentMatchers.anyInt(),
                 org.mockito.ArgumentMatchers.anyInt())).thenReturn(new StorefrontReadStore.ProductPage(List.of(), 0));
-        store.search(new StorefrontService.CatalogQuery("camisa lino", null, null, null, null, null, false, null, null), null, 0, 24);
-        store.search(new StorefrontService.CatalogQuery(null, null, null, null, null, null, false, null, null), " ", 0, 24);
+        store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery("camisa lino", null, null, null, null, null, false, null, null), null, 0, 24);
+        store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, null, null, null, null, null, false, null, null), " ", 0, 24);
 
         ArgumentCaptor<StorefrontReadStore.SearchFilter> filter = ArgumentCaptor.forClass(StorefrontReadStore.SearchFilter.class);
         ArgumentCaptor<String> sort = ArgumentCaptor.forClass(String.class);
@@ -227,7 +254,7 @@ class StorefrontServiceTest {
 
     @Test
     void checkoutRunsAsTheStoreActorAndReturnsThePrivateLink() {
-        when(purchases.create(any())).thenAnswer(inv -> {
+        when(createPurchase.create(any())).thenAnswer(inv -> {
             actorsSeen.add(ActorScope.current().orElseThrow());
             return purchase(new BigDecimal("158000"));
         });
@@ -248,7 +275,7 @@ class StorefrontServiceTest {
         verify(access).insert(eq(44L), eq(COMPANY), eq(StorefrontRules.hash(result.token())), eq("ana@x.co"), any());
 
         ArgumentCaptor<CreatePurchaseRequest> created = ArgumentCaptor.forClass(CreatePurchaseRequest.class);
-        verify(purchases).create(created.capture());
+        verify(createPurchase).create(created.capture());
         assertThat(created.getValue().details().channel()).isEqualTo("ONLINE");
         assertThat(created.getValue().details().delivery().shippingAmount()).isEqualByComparingTo("8000");
         assertThat(created.getValue().details().customer().customerId()).isNull();
@@ -264,7 +291,7 @@ class StorefrontServiceTest {
                 .hasMessageContaining("medio de pago");
         CheckoutRequest noTerms = new CheckoutRequest(request(5L).buyer(), request(5L).delivery(), request(5L).lines(), 5L, false, null);
         assertThatThrownBy(() -> store.checkout(noTerms, "3.3.3.3")).hasMessageContaining("términos");
-        verify(purchases, never()).create(any());
+        verify(createPurchase, never()).create(any());
     }
 
     @Test
@@ -284,7 +311,7 @@ class StorefrontServiceTest {
         assertThatThrownBy(() -> store.order(token, "4.4.4.4")).isInstanceOf(NotFoundException.class); // otra empresa
 
         when(access.find(StorefrontRules.hash(token))).thenReturn(Optional.of(new StorefrontAccessStore.Access(44, COMPANY)));
-        when(purchases.get(44L)).thenReturn(purchase(new BigDecimal("158000")));
+        when(getPurchase.get(44L)).thenReturn(purchase(new BigDecimal("158000")));
         when(read.orderLines(any())).thenReturn(List.of(
                 new StorefrontReadStore.LineRow(100, "Camisa", "CAM-M", 2, new BigDecimal("50000"), new BigDecimal("100000"))));
         when(read.openCheckout(any(), any())).thenReturn(Optional.of("https://checkout.wompi.co/l/x"));
@@ -326,7 +353,7 @@ class StorefrontServiceTest {
         assertThat(detail.skus().get(0).options().get(1).available()).isEqualTo(10);
         assertThatThrownBy(() -> store.product("x' OR 1=1")).isInstanceOf(NotFoundException.class);
         verify(read, never()).productBySlug("x' OR 1=1");
-        verify(purchases, never()).get(anyLong());
+        verify(getPurchase, never()).get(anyLong());
     }
 
     @Test
@@ -415,15 +442,15 @@ class StorefrontServiceTest {
         var ok = new com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewRequest(3L, 5, "Top",
                 "Me encantó la textura");
 
-        when(purchases.get(44L)).thenReturn(purchaseWithStatus("PENDING"));
+        when(getPurchase.get(44L)).thenReturn(purchaseWithStatus("PENDING"));
         assertThatThrownBy(() -> store.review(token, ok, "7.7.7.1")).hasMessageContaining("recibas tu pedido");
         assertThat(store.reviewable(token, "7.7.7.1")).isEmpty();
         // Pagado o en camino todavía no: solo quien ya lo recibió.
-        when(purchases.get(44L)).thenReturn(purchaseWithStatus("IN_DELIVERY"));
+        when(getPurchase.get(44L)).thenReturn(purchaseWithStatus("IN_DELIVERY"));
         assertThatThrownBy(() -> store.review(token, ok, "7.7.7.8")).hasMessageContaining("recibas tu pedido");
         assertThat(store.reviewable(token, "7.7.7.8")).isEmpty();
 
-        when(purchases.get(44L)).thenReturn(purchaseWithStatus("DELIVERED"));
+        when(getPurchase.get(44L)).thenReturn(purchaseWithStatus("DELIVERED"));
         assertThatThrownBy(() -> store.review(token, new com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
                 .ReviewRequest(9L, 5, null, "Me encantó la textura"), "7.7.7.2")).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> store.review(token, new com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
@@ -483,7 +510,7 @@ class StorefrontServiceTest {
                 request(5L).lines(), 5L, true, null);
         assertThatThrownBy(() -> store.checkout(bogota, "7.7.7.7")).isInstanceOf(OrderRuleViolation.class)
                 .hasMessageContaining("Bogotá");
-        verify(purchases, never()).create(any());
+        verify(createPurchase, never()).create(any());
     }
 
     @Test
@@ -491,12 +518,12 @@ class StorefrontServiceTest {
         when(shippingQuotes.hasTariff(COMPANY)).thenReturn(true);
         when(shippingQuotes.quote(eq(COMPANY), any())).thenReturn(new ShippingQuotes.QuoteResult("LOCAL", null, 1L,
                 List.of(option(3, 1, "Coordinadora", "6000", false), option(4, 2, "Servientrega", "9000", false))));
-        when(purchases.create(any())).thenReturn(purchase(new BigDecimal("299000")));
+        when(createPurchase.create(any())).thenReturn(purchase(new BigDecimal("299000")));
         when(checkout.start(eq(44L), any())).thenReturn(new PurchaseCheckoutDto("R", BigDecimal.ONE, "https://x", List.of()));
         CheckoutRequest chosen = new CheckoutRequest(request(5L).buyer(), request(5L).delivery(), request(5L).lines(), 5L, true, 4L);
         store.checkout(chosen, "8.8.8.8");
         ArgumentCaptor<CreatePurchaseRequest> created = ArgumentCaptor.forClass(CreatePurchaseRequest.class);
-        verify(purchases).create(created.capture());
+        verify(createPurchase).create(created.capture());
         var delivery = created.getValue().details().delivery();
         assertThat(delivery.shippingAmount()).isEqualByComparingTo("9000");
         assertThat(delivery.carrierId()).isEqualTo(2L);
@@ -554,13 +581,13 @@ class StorefrontServiceTest {
 
     @Test
     void checkoutSendsTheCouponWithTheOrder() {
-        when(purchases.create(any())).thenReturn(purchase(new BigDecimal("150000")));
+        when(createPurchase.create(any())).thenReturn(purchase(new BigDecimal("150000")));
         when(checkout.start(eq(44L), any())).thenReturn(new PurchaseCheckoutDto("R", BigDecimal.ONE, "https://x", List.of()));
         CheckoutRequest withCoupon = new CheckoutRequest(request(5L).buyer(), request(5L).delivery(), request(5L).lines(), 5L, true,
                 null, " VERANO ");
         store.checkout(withCoupon, "6.6.6.6");
         ArgumentCaptor<CreatePurchaseRequest> created = ArgumentCaptor.forClass(CreatePurchaseRequest.class);
-        verify(purchases).create(created.capture());
+        verify(createPurchase).create(created.capture());
         assertThat(created.getValue().details().discount().type()).isEqualTo("COUPON");
         assertThat(created.getValue().details().discount().couponCode()).isEqualTo("VERANO");
     }
@@ -572,10 +599,10 @@ class StorefrontServiceTest {
                 new com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.StateRow(7, "SHIPPED", t0.plusSeconds(7200)),
                 new com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.StateRow(7, "PROCESSING", t0.plusSeconds(60)),
                 new com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.StateRow(7, "PAID", t0));
-        var steps = com.essenza.draco.modules.sales.application.services.storefront.StorefrontService.timeline(rows);
+        var steps = com.essenza.draco.modules.sales.application.services.storefront.StorefrontSupport.timeline(rows);
         assertThat(steps).extracting(s -> s.state()).containsExactly("PAID", "SHIPPED");
         assertThat(steps.get(1).at()).isEqualTo(t0.plusSeconds(7200));
-        assertThat(com.essenza.draco.modules.sales.application.services.storefront.StorefrontService.timeline(null)).isEmpty();
+        assertThat(com.essenza.draco.modules.sales.application.services.storefront.StorefrontSupport.timeline(null)).isEmpty();
     }
 
     @Test
@@ -588,7 +615,7 @@ class StorefrontServiceTest {
         attributeOf.put(5L, 1L);
         when(read.optionAttributes(any())).thenReturn(attributeOf);
 
-        store.search(new StorefrontService.CatalogQuery(null, 3L, null, null, null, null, false, null, null, null,
+        store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, 3L, null, null, null, null, false, null, null, null,
                 List.of(4L, 9L, 5L, 4L, 77L)), null, 0, 24);
 
         ArgumentCaptor<StorefrontReadStore.SearchFilter> filter = ArgumentCaptor.forClass(StorefrontReadStore.SearchFilter.class);
@@ -603,11 +630,11 @@ class StorefrontServiceTest {
     void withoutAttributeOptionsTheReadStoreIsNotAskedAndTooManyAreRejected() {
         when(read.search(anyLong(), any(), any(StorefrontReadStore.SearchFilter.class), any(), org.mockito.ArgumentMatchers.anyInt(),
                 org.mockito.ArgumentMatchers.anyInt())).thenReturn(new StorefrontReadStore.ProductPage(List.of(), 0));
-        store.search(new StorefrontService.CatalogQuery(null, 3L, null, null, null, null, false, null, null), null, 0, 24);
+        store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, 3L, null, null, null, null, false, null, null), null, 0, 24);
         verify(read, never()).optionAttributes(any());
 
         List<Long> many = java.util.stream.LongStream.rangeClosed(1, 31).boxed().toList();
-        assertThatThrownBy(() -> store.search(new StorefrontService.CatalogQuery(null, 3L, null, null, null, null, false, null, null,
+        assertThatThrownBy(() -> store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, 3L, null, null, null, null, false, null, null,
                 null, many), null, 0, 24)).isInstanceOf(OrderRuleViolation.class).hasMessageContaining("opciones");
     }
 
@@ -618,7 +645,7 @@ class StorefrontServiceTest {
         when(read.facets(eq(7L), eq("COP"), any(StorefrontReadStore.SearchFilter.class))).thenReturn(new StorefrontReadStore.Facets(
                 List.of(), List.of(), 0, Map.of(), 0, 0, List.of(), List.of(color)));
 
-        var facets = store.facets(new StorefrontService.CatalogQuery(null, 3L, null, null, null, null, false, null, null));
+        var facets = store.facets(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, 3L, null, null, null, null, false, null, null));
 
         assertThat(facets.attributes()).singleElement().satisfies(a -> {
             assertThat(a.id()).isEqualTo(1);
@@ -694,13 +721,180 @@ class StorefrontServiceTest {
     @Test
     void checkoutSendsThePromotionDiscountOnTheStoreLineAndNotesIt() {
         promotionsWith(true);
-        when(purchases.create(any())).thenReturn(purchase(new BigDecimal("130000")));
+        when(createPurchase.create(any())).thenReturn(purchase(new BigDecimal("130000")));
         when(checkout.start(eq(44L), any())).thenReturn(new PurchaseCheckoutDto("R", BigDecimal.ONE, "https://x", List.of()));
         store.checkout(request(5L), "4.4.4.4");
         ArgumentCaptor<CreatePurchaseRequest> created = ArgumentCaptor.forClass(CreatePurchaseRequest.class);
-        verify(purchases).create(created.capture());
+        verify(createPurchase).create(created.capture());
         assertThat(created.getValue().lines()).extracting(l -> l.skuId() + ":" + l.discount())
                 .containsExactly("11:20000.00", "12:null");
         assertThat(created.getValue().details().internalNotes()).contains("Promociones: Navidad");
+    }
+
+    /** Superficie de la tienda sobre los servicios por operacion (antes la fachada StorefrontService). */
+    static class Store {
+        final StorefrontSupport support;
+        final GetStoreInfoService infoService;
+        final ListStoreCategoriesService categoriesService;
+        final ListStoreBrandsService brandsService;
+        final GetStoreBrandService brandService;
+        final GetStoreSellerService sellerService;
+        final SearchStoreProductsService searchProductsService;
+        final SuggestStoreProductsService suggestService;
+        final GetStoreFacetsService facetsService;
+        final SearchStoreWithFacetsService searchFacetsService;
+        final GetStoreCardsService cardsService;
+        final GetBoughtTogetherService togetherService;
+        final GetStoreProductService productService;
+        final ListStoreReviewsService reviewsService;
+        final ListReviewableProductsService reviewableService;
+        final SubmitStoreReviewService submitReviewService;
+        final QuoteStoreCouponService couponQuoteService;
+        final QuoteStoreCartService cartQuoteService;
+        final QuoteStoreShippingService shippingQuoteService;
+        final CheckoutStorefrontService checkoutService;
+        final GetStoreOrderService orderViewService;
+        final PayStoreOrderService payOrderService;
+
+        Store(StorefrontSupport support) {
+            this.support = support;
+            this.infoService = new GetStoreInfoService(support);
+            this.categoriesService = new ListStoreCategoriesService(support);
+            this.brandsService = new ListStoreBrandsService(support);
+            this.brandService = new GetStoreBrandService(support);
+            this.sellerService = new GetStoreSellerService(support);
+            this.searchProductsService = new SearchStoreProductsService(support);
+            this.suggestService = new SuggestStoreProductsService(searchProductsService, categoriesService, brandsService);
+            this.facetsService = new GetStoreFacetsService(support);
+            this.searchFacetsService = new SearchStoreWithFacetsService(searchProductsService, facetsService);
+            this.cardsService = new GetStoreCardsService(support);
+            this.togetherService = new GetBoughtTogetherService(support);
+            this.productService = new GetStoreProductService(support);
+            this.reviewsService = new ListStoreReviewsService(support);
+            this.reviewableService = new ListReviewableProductsService(support);
+            this.submitReviewService = new SubmitStoreReviewService(support);
+            this.couponQuoteService = new QuoteStoreCouponService(support);
+            this.cartQuoteService = new QuoteStoreCartService(support);
+            this.shippingQuoteService = new QuoteStoreShippingService(support);
+            this.checkoutService = new CheckoutStorefrontService(support);
+            this.orderViewService = new GetStoreOrderService(support);
+            this.payOrderService = new PayStoreOrderService(support);
+        }
+
+        void setReviews(com.essenza.draco.modules.sales.application.output.storefront.StorefrontReviewStore reviews) {
+            support.setReviews(reviews);
+        }
+
+        void setCoupons(Coupons coupons) {
+            support.setCoupons(coupons);
+        }
+
+        void setPromotions(com.essenza.draco.shared.common.promotions.Promotions promotions) {
+            support.setPromotions(promotions);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.StoreInfoDto info() {
+            return infoService.info();
+        }
+
+        java.util.List<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CategoryDto> categories() {
+            return categoriesService.categories();
+        }
+
+        java.util.List<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BrandDto> brands() {
+            return brandsService.brands();
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BrandProfileDto brand(String slugOrId) {
+            return brandService.brand(slugOrId);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SellerProfileDto seller(Long sellerId) {
+            return sellerService.seller(sellerId);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto> search(
+                String q, Long categoryId, Long brandId, java.math.BigDecimal minPrice, java.math.BigDecimal maxPrice,
+                String sort, Integer page, Integer size) {
+            return search(q, categoryId, brandId, minPrice, maxPrice, null, sort, page, size);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto> search(
+                String q, Long categoryId, Long brandId, java.math.BigDecimal minPrice, java.math.BigDecimal maxPrice,
+                Long sellerId, String sort, Integer page, Integer size) {
+            return search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(q, categoryId, brandId, minPrice, maxPrice,
+                    sellerId, false, null, null), sort, page, size);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto> search(
+                com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery query, String sort, Integer page, Integer size) {
+            return searchProductsService.search(query, sort, page, size);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SuggestDto suggest(String q) {
+            return suggestService.suggest(q);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CatalogSearchDto searchWithFacets(
+                com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery query, String sort, Integer page, Integer size) {
+            return searchFacetsService.searchWithFacets(query, sort, page, size);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.FacetsDto facets(
+                com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery query) {
+            return facetsService.facets(query);
+        }
+
+        java.util.List<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto> cards(java.util.List<Long> ids) {
+            return cardsService.cards(ids);
+        }
+
+        java.util.List<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto> boughtTogether(String slugOrId, Integer size) {
+            return togetherService.boughtTogether(slugOrId, size);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductDetailDto product(String slugOrId) {
+            return productService.product(slugOrId);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewPageDto reviews(String slugOrId, int page, int size) {
+            return reviewsService.reviews(slugOrId, page, size);
+        }
+
+        java.util.List<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewableDto> reviewable(String token, String clientKey) {
+            return reviewableService.reviewable(token, clientKey);
+        }
+
+        void review(String token, com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewRequest request, String clientKey) {
+            submitReviewService.review(token, request, clientKey);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponQuoteDto coupon(
+                com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponRequest request, String clientKey) {
+            return couponQuoteService.coupon(request, clientKey);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CartQuoteDto quote(
+                com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponRequest request, String clientKey) {
+            return cartQuoteService.quote(request, clientKey);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingQuoteDto shipping(
+                com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingRequest request, String clientKey) {
+            return shippingQuoteService.shipping(request, clientKey);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutResultDto checkout(
+                com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutRequest request, String clientKey) {
+            return checkoutService.checkout(request, clientKey);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto order(String token, String clientKey) {
+            return orderViewService.order(token, clientKey);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto pay(String token, Long paymentMethodId, String clientKey) {
+            return payOrderService.pay(token, paymentMethodId, clientKey);
+        }
     }
 }

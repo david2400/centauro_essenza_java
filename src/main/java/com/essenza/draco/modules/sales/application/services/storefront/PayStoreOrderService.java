@@ -30,9 +30,9 @@ public class PayStoreOrderService implements PayStoreOrderUseCase {
         }
         Long method = support.gateway(paymentMethodId);
         return ActorScope.runAs(StorefrontSupport.actor(company), () -> {
-            PurchaseDetailDto purchase = support.purchases.get(purchaseId);
+            PurchaseDetailDto purchase = support.getPurchase.get(purchaseId);
             support.checkout.start(purchaseId, new StartPurchaseCheckoutDto(method, purchase.customerEmail(), support.returnUrl(token)));
-            return support.view(support.purchases.get(purchaseId));
+            return support.view(support.getPurchase.get(purchaseId));
         });
     }
 }

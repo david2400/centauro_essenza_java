@@ -23,7 +23,7 @@ public class SearchQuestionInboxService implements SearchQuestionInboxUseCase {
     @Override
     public PageDto<PanelQuestionDto> inbox(String status, int page) {
         support.actors.current().requireAny(QuestionSupport.SALES_VIEW, QuestionSupport.SALES_MANAGE);
-        long company = support.store.storeCompany();
+        long company = support.company();
         String s = status == null || status.isBlank() ? "PENDING" : status.trim().toUpperCase(Locale.ROOT);
         if (!QuestionSupport.STATUSES.contains(s)) {
             throw new OrderRuleViolation("Estado no válido: usa PENDING, ANSWERED o HIDDEN.");

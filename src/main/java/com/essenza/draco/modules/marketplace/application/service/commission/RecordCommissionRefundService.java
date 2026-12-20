@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.commission;
 
+import com.essenza.draco.modules.marketplace.application.input.commission.RefundCommissionUseCase;
 import java.math.BigDecimal;
 import java.util.Optional;
 
@@ -19,7 +20,7 @@ import com.essenza.draco.modules.marketplace.domain.billing.CommissionRules.Stat
 /** Reverso de comisión por el reembolso de una devolución, según la política del plan. Idempotente por devolución. */
 @Service
 @Transactional
-public class RecordCommissionRefundService implements RecordCommissionRefundUseCase {
+public class RecordCommissionRefundService implements RefundCommissionUseCase, RecordCommissionRefundUseCase {
 
     private final CommissionStore commissions;
     private final AssignmentStore assignments;

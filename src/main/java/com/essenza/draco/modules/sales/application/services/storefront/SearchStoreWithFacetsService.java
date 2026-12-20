@@ -7,7 +7,7 @@ import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
 import com.essenza.draco.modules.sales.application.input.storefront.GetStoreFacetsUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.SearchStoreProductsUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.SearchStoreWithFacetsUseCase;
-import com.essenza.draco.modules.sales.application.services.storefront.StorefrontService.CatalogQuery;
+import com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery;
 
 @Service
 public class SearchStoreWithFacetsService implements SearchStoreWithFacetsUseCase {

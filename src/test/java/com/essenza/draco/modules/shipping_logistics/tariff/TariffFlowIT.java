@@ -32,7 +32,18 @@ import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.Tarif
 import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.SaveZoneRequest;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.ZoneDto;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.services.ShippingQuoteService;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.services.TariffAdminService;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.DeleteRateCardService;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.DeleteZoneRateService;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.DeleteZoneService;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.DismissCoverageGapService;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.ListCoverageGapsService;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.ListRateCardsService;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.ListZonesService;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.SaveRateCardService;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.SaveZoneRateService;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.SaveZoneService;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.SimulateShippingQuoteService;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.TariffSupport;
 import com.essenza.draco.modules.shipping_logistics.tariff.infrastructure.outbound.jdbc.TariffJdbcStore;
 import com.essenza.draco.shared.common.logistics.ShippingQuotes;
 import com.essenza.draco.shared.exceptions.ConflictException;
@@ -51,9 +62,9 @@ class TariffFlowIT {
     static final long COMPANY = 7;
     // Colombia 1; Antioquia 10 (Medellín 100, Envigado 101); Cundinamarca 20 (Bogotá 200); San Andrés 30 (300)
     static NamedParameterJdbcTemplate jdbc;
-    static TariffAdminService admin;
-    static TariffAdminService otherCompany;
-    static TariffAdminService noMenu;
+    static TariffAdmin admin;
+    static TariffAdmin otherCompany;
+    static TariffAdmin noMenu;
     static ShippingQuoteService quotes;
     static long cardId;
     static long zoneId;
@@ -131,11 +142,11 @@ class TariffFlowIT {
         TariffJdbcStore store = new TariffJdbcStore(jdbc);
         quotes = new ShippingQuoteService(store, clock, new DataSourceTransactionManager(ds));
         // Acceso por menú: Laura y "Otra" tienen el menú del tarifario; Ana no.
-        MenuAccess withMenu = paths -> List.of(paths).contains(TariffAdminService.MENU);
+        MenuAccess withMenu = paths -> List.of(paths).contains(TariffSupport.MENU);
         MenuAccess withoutMenu = paths -> false;
-        admin = new TariffAdminService(store, quotes, () -> new RequestActor(COMPANY, "u1", "Laura", Set.of()), withMenu, clock);
-        otherCompany = new TariffAdminService(store, quotes, () -> new RequestActor(99, "u9", "Otra", Set.of()), withMenu, clock);
-        noMenu = new TariffAdminService(store, quotes, () -> new RequestActor(COMPANY, "u2", "Ana", Set.of()), withoutMenu, clock);
+        admin = new TariffAdmin(store, quotes, () -> new RequestActor(COMPANY, "u1", "Laura", Set.of()), withMenu, clock);
+        otherCompany = new TariffAdmin(store, quotes, () -> new RequestActor(99, "u9", "Otra", Set.of()), withMenu, clock);
+        noMenu = new TariffAdmin(store, quotes, () -> new RequestActor(COMPANY, "u2", "Ana", Set.of()), withoutMenu, clock);
     }
 
     static List<BracketDto> brackets() {
@@ -264,5 +275,80 @@ class TariffFlowIT {
         assertThat(admin.cards()).isEmpty();
         assertThat(admin.zones()).isEmpty();
         assertThat(jdbc.getJdbcOperations().queryForObject("SELECT COUNT(*) FROM shipping_rate_brackets", Integer.class)).isZero();
+    }
+
+    /** Superficie de administración del tarifario sobre los servicios por operación (antes la fachada TariffAdminService). */
+    static class TariffAdmin {
+        final ListRateCardsService listCards;
+        final SaveRateCardService saveCardService;
+        final DeleteRateCardService deleteCardService;
+        final SaveZoneRateService saveRateService;
+        final DeleteZoneRateService deleteRateService;
+        final ListZonesService listZonesService;
+        final SaveZoneService saveZoneService;
+        final DeleteZoneService deleteZoneService;
+        final SimulateShippingQuoteService simulateService;
+        final ListCoverageGapsService gapsService;
+        final DismissCoverageGapService dismissService;
+
+        TariffAdmin(com.essenza.draco.modules.shipping_logistics.tariff.application.output.TariffStore store,
+                    ShippingQuoteService quotes, com.essenza.draco.shared.security.ActorProvider actors, MenuAccess menus, Clock clock) {
+            TariffSupport support = new TariffSupport(store, quotes, actors, menus, clock);
+            this.listCards = new ListRateCardsService(support);
+            this.saveCardService = new SaveRateCardService(support);
+            this.deleteCardService = new DeleteRateCardService(support);
+            this.saveRateService = new SaveZoneRateService(support);
+            this.deleteRateService = new DeleteZoneRateService(support);
+            this.listZonesService = new ListZonesService(support);
+            this.saveZoneService = new SaveZoneService(support);
+            this.deleteZoneService = new DeleteZoneService(support);
+            this.simulateService = new SimulateShippingQuoteService(support);
+            this.gapsService = new ListCoverageGapsService(support);
+            this.dismissService = new DismissCoverageGapService(support);
+        }
+
+        java.util.List<RateCardDto> cards() {
+            return listCards.cards();
+        }
+
+        RateCardDto saveCard(Long id, SaveRateCardRequest in) {
+            return saveCardService.saveCard(id, in);
+        }
+
+        void deleteCard(long id) {
+            deleteCardService.deleteCard(id);
+        }
+
+        RateCardDto saveRate(long cardId, String zoneKey, SaveZoneRateRequest in) {
+            return saveRateService.saveRate(cardId, zoneKey, in);
+        }
+
+        RateCardDto deleteRate(long cardId, String zoneKey, Long version) {
+            return deleteRateService.deleteRate(cardId, zoneKey, version);
+        }
+
+        java.util.List<ZoneDto> zones() {
+            return listZonesService.zones();
+        }
+
+        ZoneDto saveZone(Long id, SaveZoneRequest in) {
+            return saveZoneService.saveZone(id, in);
+        }
+
+        void deleteZone(long id) {
+            deleteZoneService.deleteZone(id);
+        }
+
+        com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.QuoteDto simulate(QuoteRequestDto in) {
+            return simulateService.simulate(in);
+        }
+
+        java.util.List<com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.CoverageGapDto> gaps() {
+            return gapsService.gaps();
+        }
+
+        void dismissGap(Long countryId, Long stateId, Long cityId) {
+            dismissService.dismissGap(countryId, stateId, cityId);
+        }
     }
 }

@@ -17,7 +17,7 @@ import com.essenza.draco.modules.marketplace.application.dto.OfferDtos.SaveOffer
 import com.essenza.draco.modules.marketplace.application.port.OfferStore;
 import com.essenza.draco.modules.marketplace.application.port.OfferStore.CatalogCopy;
 import com.essenza.draco.modules.marketplace.application.port.OfferStore.OfferRow;
-import com.essenza.draco.modules.marketplace.application.service.ConsignmentService;
+import com.essenza.draco.modules.marketplace.application.input.consignment.FindConsignmentAvailableUseCase;
 import com.essenza.draco.modules.marketplace.domain.MarketplaceRuleViolation;
 import com.essenza.draco.modules.marketplace.domain.offer.OfferEnums.Action;
 import com.essenza.draco.modules.marketplace.domain.offer.OfferEnums.Condition;
@@ -43,12 +43,12 @@ public class OfferSupport {
     private final Clock clock;
     private final String catalogCurrency;
     private final boolean fourEyes;
-    private final ConsignmentService consignment;
+    private final FindConsignmentAvailableUseCase consignment;
 
     public OfferSupport(OfferStore offers, SkuPricing skus, Clock marketplaceClock,
                         @Value("${essenza.marketplace.catalog-currency:COP}") String catalogCurrency,
                         @Value("${essenza.marketplace.offers.four-eyes:false}") boolean fourEyes,
-                        @Nullable ConsignmentService consignment) {
+                        @Nullable FindConsignmentAvailableUseCase consignment) {
         this.offers = offers;
         this.skus = skus;
         this.clock = marketplaceClock;

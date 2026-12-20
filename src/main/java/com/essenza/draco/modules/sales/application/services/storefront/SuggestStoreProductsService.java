@@ -14,7 +14,7 @@ import com.essenza.draco.modules.sales.application.input.storefront.ListStoreBra
 import com.essenza.draco.modules.sales.application.input.storefront.ListStoreCategoriesUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.SearchStoreProductsUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.SuggestStoreProductsUseCase;
-import com.essenza.draco.modules.sales.application.services.storefront.StorefrontService.CatalogQuery;
+import com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery;
 import com.essenza.draco.modules.sales.domain.model.storefront.SearchText;
 
 @Service

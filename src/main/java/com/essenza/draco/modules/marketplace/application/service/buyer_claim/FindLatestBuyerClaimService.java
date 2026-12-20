@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.buyer_claim;
 
+import com.essenza.draco.modules.marketplace.application.input.buyer_claim.FindLatestBuyerClaimUseCase;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -10,7 +11,7 @@ import com.essenza.draco.shared.common.marketplace.BuyerClaims.Claim;
 
 /** Último reclamo del comprador de una orden, si tiene. */
 @Service
-public class FindLatestBuyerClaimService {
+public class FindLatestBuyerClaimService implements FindLatestBuyerClaimUseCase {
 
     private final DisputeStore store;
 

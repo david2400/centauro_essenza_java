@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.consignment;
 
+import com.essenza.draco.modules.marketplace.application.input.consignment.ReverseConsignmentSaleUseCase;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -18,7 +19,7 @@ import com.essenza.draco.shared.exceptions.ConflictException;
 /** Cancelar una venta pagada: repone lo vendido en las mismas bodegas (dentro de la transacción del pedido). */
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
-public class ReverseConsignmentSaleService {
+public class ReverseConsignmentSaleService implements ReverseConsignmentSaleUseCase {
 
     private final ConsignmentSupport support;
     private final Clock clock;

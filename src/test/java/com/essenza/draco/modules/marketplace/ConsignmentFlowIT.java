@@ -31,15 +31,13 @@ import com.essenza.draco.modules.marketplace.application.dto.ConsignmentDtos.Sav
 import com.essenza.draco.modules.marketplace.application.dto.ConsignmentDtos.StockFilter;
 import com.essenza.draco.modules.marketplace.application.dto.ConsignmentDtos.StockRowDto;
 import com.essenza.draco.modules.marketplace.application.dto.OfferDtos.SaveOfferRequest;
-import com.essenza.draco.modules.marketplace.application.service.ConsignmentService;
-import com.essenza.draco.modules.marketplace.application.service.OfferService;
-import com.essenza.draco.modules.marketplace.application.service.OfferStockService;
 import com.essenza.draco.modules.marketplace.domain.MarketplaceRuleViolation;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.ConsignmentJdbcStore;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.OfferJdbcStore;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.OfferSaleJdbcStore;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.SellerJdbcStore;
 import com.essenza.draco.shared.common.catalog.SkuPricing;
+import com.essenza.draco.shared.common.marketplace.OfferStock;
 import com.essenza.draco.shared.common.marketplace.ConsignmentReturns.ReturnedLine;
 import com.essenza.draco.shared.common.web.PageableFactory;
 import com.essenza.draco.shared.exceptions.ForbiddenException;
@@ -61,10 +59,10 @@ class ConsignmentFlowIT {
     static final List<String> CONSIGNMENT = List.of("mp_consignment_movements", "mp_consignment_documents", "mp_consignment_stock");
     static RequestActor actor = new RequestActor(COMPANY, "u-1", "Bodeguero", ALL);
     static NamedParameterJdbcTemplate jdbc;
-    static ConsignmentService consignment;
-    static OfferService offers;
-    static OfferStockService stock;
-    static com.essenza.draco.modules.marketplace.application.service.SellerAccountService accounts;
+    static MpTestServices.Consignments consignment;
+    static MpTestServices.Offers offers;
+    static OfferStock stock;
+    static MpTestServices.SellerAccounts accounts;
     static long vendor, north, south, closed, offerId, order1, line1, order2, line2;
 
     @BeforeAll
@@ -81,20 +79,21 @@ class ConsignmentFlowIT {
         }
         Clock clock = Clock.fixed(Instant.parse("2026-11-09T15:00:00Z"), ZoneId.of("America/Bogota"));
         var ledgerStore = new com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.SellerLedgerJdbcStore(jdbc);
-        consignment = new ConsignmentService(new ConsignmentJdbcStore(jdbc), () -> actor, clock, ledgerStore);
-        accounts = new com.essenza.draco.modules.marketplace.application.service.SellerAccountService(new SellerJdbcStore(jdbc),
+        consignment = MpTestServices.consignments(new ConsignmentJdbcStore(jdbc), () -> actor, clock, ledgerStore);
+        accounts = MpTestServices.sellerAccounts(new SellerJdbcStore(jdbc),
                 ledgerStore, new com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.CommissionJdbcStore(jdbc),
                 new com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.AssignmentJdbcStore(jdbc), () -> actor, clock,
-                consignment);
+                consignment.unitDays);
         SkuPricing pricing = (productId, skuId) -> jdbc.query(
                 "SELECT id_sku, product_id, code, name, price FROM product_skus WHERE id_sku = :id",
                 new MapSqlParameterSource("id", skuId),
                 (rs, i) -> new SkuPricing.SkuSnapshot(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4),
                         rs.getBigDecimal(5), true))
                 .stream().findFirst().orElseThrow(() -> new NotFoundException("SKU no encontrado: " + skuId));
-        offers = new OfferService(new OfferJdbcStore(jdbc), new SellerJdbcStore(jdbc), pricing, () -> actor, clock, "COP", false,
-                consignment);
-        stock = new OfferStockService(new OfferSaleJdbcStore(jdbc), clock, consignment);
+        offers = MpTestServices.offers(new OfferJdbcStore(jdbc), new SellerJdbcStore(jdbc), pricing, () -> actor, clock, "COP", false,
+                consignment.available);
+        stock = MpTestServices.offerStock(new OfferSaleJdbcStore(jdbc), clock, consignment.sales, consignment.saleReversals,
+                null, null);
         vendor = seller(COMPANY, "Moda Andina");
         seller(3, "Otra empresa");
         north = warehouse("Bodega Norte");
@@ -155,7 +154,7 @@ class ConsignmentFlowIT {
         for (int i = 0; i < skuQty.length; i += 2) {
             lines.add(new LineRequest(skuQty[i], (int) skuQty[i + 1]));
         }
-        return consignment.saveDocument(new SaveDocumentRequest(kind, vendor, warehouse, "REM-77", null, lines));
+        return consignment.saveDocument.saveDocument(new SaveDocumentRequest(kind, vendor, warehouse, "REM-77", null, lines));
     }
 
     static int onHand(long warehouse, long sku) {
@@ -172,7 +171,7 @@ class ConsignmentFlowIT {
     }
 
     static List<StockRowDto> rows() {
-        return consignment.stock(new StockFilter(vendor, null, null, true),
+        return consignment.stock.stock(new StockFilter(vendor, null, null, true),
                 PageableFactory.of(0, 50, null, Set.of("onHand"), Sort.by(Sort.Order.desc("onHand")))).getContent();
     }
 
@@ -186,7 +185,7 @@ class ConsignmentFlowIT {
         assertThat(onHand(north, 101)).isEqualTo(6);
         assertThat(onHand(south, 101)).isEqualTo(4);
         assertThat(rows()).hasSize(3);
-        var stats = consignment.stats();
+        var stats = consignment.stats.stats();
         assertThat(stats.units()).isEqualTo(12);
         assertThat(stats.withoutPlatformOffer()).isEqualTo(2);
 
@@ -197,14 +196,14 @@ class ConsignmentFlowIT {
 
     @Test @Order(2)
     void platformOfferTakesItsAvailabilityFromConsignment() {
-        var created = offers.create(new SaveOfferRequest(vendor, 101L, "COP", new BigDecimal("95000"), 999, 1, null, "PLATFORM",
+        var created = offers.create.create(new SaveOfferRequest(vendor, 101L, "COP", new BigDecimal("95000"), 999, 1, null, "PLATFORM",
                 null, null));
         offerId = created.id();
         assertThat(created.availableQuantity()).isEqualTo(10); // 6 + 4, no 999
         jdbc.update("UPDATE mp_offers SET status = 'ACTIVE' WHERE id = :id", new MapSqlParameterSource("id", offerId));
         document("RECEIPT", north, 101, 2);
         assertThat(offerAvailable()).isEqualTo(12);
-        assertThat(consignment.stats().withoutPlatformOffer()).isEqualTo(1); // queda el SKU 102
+        assertThat(consignment.stats.stats().withoutPlatformOffer()).isEqualTo(1); // queda el SKU 102
     }
 
     @Test @Order(3)
@@ -228,7 +227,7 @@ class ConsignmentFlowIT {
         assertThat(ledger("CONSIGNMENT_REVERSAL")).isEqualByComparingTo("665000");
         assertThat(onHand(north, 101)).isEqualTo(8);
         assertThat(offerAvailable()).isEqualTo(12);
-        List<MovementDto> moves = consignment.movements(new MovementFilter(null, null, null, order1, null),
+        List<MovementDto> moves = consignment.movements.movements(new MovementFilter(null, null, null, order1, null),
                 PageableFactory.of(0, 20, null, Set.of("createdAt"), Sort.by(Sort.Order.asc("createdAt")))).getContent();
         assertThat(moves).extracting(MovementDto::kind).containsExactlyInAnyOrder("SALE", "SALE_CANCEL");
         assertThat(moves).extracting(MovementDto::orderNumber).containsOnly("ORD-C1");
@@ -242,7 +241,7 @@ class ConsignmentFlowIT {
         stock.reserveLine(COMPANY, offerId, order2, line2, 2);
         stock.commitOrder(order2);
         assertThat(onHand(north, 101)).isEqualTo(6);
-        Set<Long> taken = consignment.receiveReturn(order2, 99L, south, List.of(new ReturnedLine(line2, 101L, 2),
+        Set<Long> taken = consignment.returns.receiveReturn(order2, 99L, south, List.of(new ReturnedLine(line2, 101L, 2),
                 new ReturnedLine(424242L, 101L, 1)));
         assertThat(taken).containsExactly(line2); // la otra línea no es de consignación: va al inventario propio
         assertThat(ledger("CONSIGNMENT_SALE")).isEqualByComparingTo("-855000");
@@ -253,7 +252,7 @@ class ConsignmentFlowIT {
 
     @Test @Order(5)
     void adjustmentAndReturnToSeller() {
-        DocumentDto adjustment = consignment.adjust(new AdjustmentRequest(vendor, south, 101L, 5, "Conteo mensual"));
+        DocumentDto adjustment = consignment.adjust.adjust(new AdjustmentRequest(vendor, south, 101L, 5, "Conteo mensual"));
         assertThat(adjustment.kind()).isEqualTo("ADJUSTMENT");
         assertThat(adjustment.units()).isEqualTo(1);
         assertThat(adjustment.lines()).extracting(MovementDto::quantity).containsExactly(-1);
@@ -267,9 +266,9 @@ class ConsignmentFlowIT {
         StockRowDto row = rows().get(0);
         assertThat(row.available()).isEqualTo(11);
         assertThat(row.offerFulfillment()).isEqualTo("PLATFORM");
-        assertThat(consignment.documents(vendor, null, PageableFactory.of(0, 20, null, Set.of("createdAt"),
+        assertThat(consignment.documents.documents(vendor, null, PageableFactory.of(0, 20, null, Set.of("createdAt"),
                 Sort.by(Sort.Order.desc("createdAt")))).getTotalElements()).isEqualTo(5); // 3 recepciones, 1 ajuste, 1 devolución
-        assertThatThrownBy(() -> consignment.movements(new MovementFilter(null, null, null, null, "LOST"),
+        assertThatThrownBy(() -> consignment.movements.movements(new MovementFilter(null, null, null, null, "LOST"),
                 PageableFactory.of(0, 20, null, Set.of("createdAt"), Sort.by(Sort.Order.desc("createdAt")))))
                 .isInstanceOf(MarketplaceRuleViolation.class);
     }
@@ -279,12 +278,12 @@ class ConsignmentFlowIT {
         long[] o = orderWithLine(offerId, "ORD-C3", 1);
         stock.reserveLine(COMPANY, offerId, o[0], o[1], 1);
         stock.commitOrder(o[0]);
-        var account = accounts.statement(vendor, null);
+        var account = accounts.statement.statement(vendor, null);
         assertThat(account.balance()).isEqualByComparingTo("-95000"); // la tienda le debe al vendedor
         var tooMuch = new com.essenza.draco.modules.marketplace.application.dto.BillingDtos.SellerPaymentRequest(
                 new BigDecimal("100000"), null, "TRF-1", null, "settle-key-1");
-        assertThatThrownBy(() -> accounts.registerSettlement(vendor, tooMuch)).hasMessageContaining("no se puede liquidar más");
-        var settled = accounts.registerSettlement(vendor, new com.essenza.draco.modules.marketplace.application.dto.BillingDtos
+        assertThatThrownBy(() -> accounts.settlements.registerSettlement(vendor, tooMuch)).hasMessageContaining("no se puede liquidar más");
+        var settled = accounts.settlements.registerSettlement(vendor, new com.essenza.draco.modules.marketplace.application.dto.BillingDtos
                 .SellerPaymentRequest(new BigDecimal("95000"), null, "TRF-1", "Liquidación noviembre", "settle-key-2"));
         assertThat(settled.balance()).isEqualByComparingTo("0");
         assertThat(ledger("SETTLEMENT")).isEqualByComparingTo("95000");
@@ -292,15 +291,15 @@ class ConsignmentFlowIT {
         // Unidades-día: todo se movió el 9 de noviembre; los días siguientes conservan el saldo.
         int units = jdbc.queryForObject("SELECT SUM(on_hand) FROM mp_consignment_stock WHERE seller_id = :s",
                 new MapSqlParameterSource("s", vendor), Integer.class);
-        assertThat(consignment.unitDays(COMPANY, vendor, java.time.LocalDate.of(2026, 11, 9), java.time.LocalDate.of(2026, 11, 11)))
+        assertThat(consignment.unitDays.unitDays(COMPANY, vendor, java.time.LocalDate.of(2026, 11, 9), java.time.LocalDate.of(2026, 11, 11)))
                 .isEqualTo(3L * units);
-        assertThat(consignment.unitDays(COMPANY, vendor, java.time.LocalDate.of(2026, 11, 1), java.time.LocalDate.of(2026, 11, 8)))
+        assertThat(consignment.unitDays.unitDays(COMPANY, vendor, java.time.LocalDate.of(2026, 11, 1), java.time.LocalDate.of(2026, 11, 8)))
                 .isZero();
     }
 
     @Test @Order(7)
     void permissionsAndIsolation() {
-        long documentId = consignment.documents(vendor, "RECEIPT", PageableFactory.of(0, 1, null, Set.of("createdAt"),
+        long documentId = consignment.documents.documents(vendor, "RECEIPT", PageableFactory.of(0, 1, null, Set.of("createdAt"),
                 Sort.by(Sort.Order.desc("createdAt")))).getContent().get(0).id();
         RequestActor previous = actor;
         try {
@@ -310,8 +309,8 @@ class ConsignmentFlowIT {
             actor = new RequestActor(COMPANY, "u-3", "sin permisos", Set.of());
             assertThatThrownBy(ConsignmentFlowIT::rows).isInstanceOf(ForbiddenException.class);
             actor = new RequestActor(3, "u-9", "otra", ALL);
-            assertThat(consignment.stats().units()).isZero();
-            assertThatThrownBy(() -> consignment.document(documentId)).isInstanceOf(NotFoundException.class);
+            assertThat(consignment.stats.stats().units()).isZero();
+            assertThatThrownBy(() -> consignment.document.document(documentId)).isInstanceOf(NotFoundException.class);
             assertThatThrownBy(() -> document("RECEIPT", north, 101, 1)).isInstanceOf(NotFoundException.class); // vendedor ajeno
         } finally {
             actor = previous;

@@ -45,9 +45,11 @@ import com.essenza.draco.modules.sales.application.output.storefront.StorefrontR
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.SkuRow;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReviewStore;
 import com.essenza.draco.modules.sales.application.services.payment.StartPurchaseCheckoutService;
-import com.essenza.draco.modules.sales.application.services.purchase.PurchaseService;
-import com.essenza.draco.modules.sales.application.services.storefront.StorefrontService.CatalogQuery;
-import com.essenza.draco.modules.sales.application.services.storefront.StorefrontService.PlacedOrder;
+import com.essenza.draco.modules.sales.application.input.purchase.CreatePurchaseUseCase;
+import com.essenza.draco.modules.sales.application.input.purchase.GetPurchaseUseCase;
+import com.essenza.draco.modules.sales.application.services.purchase.PurchaseSupport;
+import com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery;
+import com.essenza.draco.modules.sales.application.dto.storefront.PlacedOrder;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutResultDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SubOrderViewDto;
@@ -92,7 +94,8 @@ public class StorefrontSupport {
     final StorefrontReadStore read;
     final StorefrontAccessStore access;
     final ShippingQuotes shippingQuotes;
-    final PurchaseService purchases;
+    final CreatePurchaseUseCase createPurchase;
+    final GetPurchaseUseCase getPurchase;
     final StartPurchaseCheckoutService checkout;
     final Clock clock;
     final boolean enabled;
@@ -114,7 +117,8 @@ public class StorefrontSupport {
 
     @Autowired
     public StorefrontSupport(StorefrontReadStore read, StorefrontAccessStore access, ShippingQuotes shippingQuotes,
-                             PurchaseService purchases, StartPurchaseCheckoutService checkout,
+                             CreatePurchaseUseCase createPurchase, GetPurchaseUseCase getPurchase,
+                             StartPurchaseCheckoutService checkout,
                              @Value("${essenza.storefront.enabled:false}") boolean enabled,
                              @Value("${essenza.storefront.company-id:}") String companyId,
                              @Value("${essenza.storefront.store-name:Tienda en línea}") String storeName,
@@ -122,18 +126,20 @@ public class StorefrontSupport {
                              @Value("${essenza.storefront.return-url:}") String returnUrl,
                              @Value("${essenza.storefront.shipping-amount:0}") BigDecimal shipping,
                              @Value("${essenza.storefront.checkouts-per-hour:10}") int checkoutsPerHour) {
-        this(read, access, shippingQuotes, purchases, checkout, Clock.systemUTC(), enabled, companyId, storeName, currency, returnUrl,
+        this(read, access, shippingQuotes, createPurchase, getPurchase, checkout, Clock.systemUTC(), enabled, companyId, storeName, currency, returnUrl,
                 shipping, checkoutsPerHour);
     }
 
     public StorefrontSupport(StorefrontReadStore read, StorefrontAccessStore access, ShippingQuotes shippingQuotes,
-                             PurchaseService purchases, StartPurchaseCheckoutService checkout, Clock clock, boolean enabled,
+                             CreatePurchaseUseCase createPurchase, GetPurchaseUseCase getPurchase,
+                             StartPurchaseCheckoutService checkout, Clock clock, boolean enabled,
                              String companyId, String storeName, String currency, String returnUrl, BigDecimal shipping,
                              int checkoutsPerHour) {
         this.read = read;
         this.access = access;
         this.shippingQuotes = shippingQuotes;
-        this.purchases = purchases;
+        this.createPurchase = createPurchase;
+        this.getPurchase = getPurchase;
         this.checkout = checkout;
         this.clock = clock;
         this.companyId = companyId == null || companyId.isBlank() ? null : Long.valueOf(companyId.trim());
@@ -413,7 +419,7 @@ public class StorefrontSupport {
     static final Set<String> REVIEWABLE = Set.of("DELIVERED");
 
     boolean paidPurchase(long company, long purchaseId) {
-        return ActorScope.runAs(actor(company), () -> REVIEWABLE.contains(purchases.get(purchaseId).status()));
+        return ActorScope.runAs(actor(company), () -> REVIEWABLE.contains(getPurchase.get(purchaseId).status()));
     }
 
     static String blankToNull(String value) {
@@ -584,7 +590,7 @@ public class StorefrontSupport {
     /** Crea la compra, el enlace privado (solo su hash en la base) y el link de pago, a nombre de la tienda. */
     PlacedOrder open(long company, Buyer buyer, CreatePurchaseRequest create, Long method) {
         return ActorScope.runAs(actor(company), () -> {
-            PurchaseDetailDto purchase = purchases.create(create);
+            PurchaseDetailDto purchase = createPurchase.create(create);
             String token = StorefrontRules.newToken();
             access.insert(purchase.id(), company, StorefrontRules.hash(token), buyer.email(), clock.instant());
             PurchaseCheckoutDto link = checkout.start(purchase.id(), new StartPurchaseCheckoutDto(method, buyer.email(),
@@ -637,7 +643,27 @@ public class StorefrontSupport {
     /** Estados públicos del seguimiento; los internos (p. ej. PROCESSING) no se muestran al comprador. */
     static final Set<String> PUBLIC_STATES = Set.of("PAID", "READY", "SHIPPED", "DELIVERED", "CANCELLED");
 
-    static List<StepViewDto> timeline(List<StorefrontReadStore.StateRow> rows) {
+
+    /** Cliente de la orden a partir del comprador validado (NIT = empresa). */
+    public static SaveOrderDetailsDto.Customer customer(Buyer buyer, String billingAddress, String billingCity) {
+        return new SaveOrderDetailsDto.Customer(null, "NIT".equals(buyer.docType()) ? "COMPANY" : "PERSON", buyer.docType(),
+                buyer.docNumber(), buyer.name(), buyer.email(), buyer.phone(), billingAddress, billingCity);
+    }
+
+    /** Cabecera de una orden de la tienda en línea: canal ONLINE, a nombre del actor "Tienda en línea". */
+    public static SaveOrderDetailsDto onlineOrder(SaveOrderDetailsDto.Customer customer, SaveOrderDetailsDto.Delivery delivery,
+                                                  SaveOrderDetailsDto.Discount discount, String customerNotes) {
+        return onlineOrder(customer, delivery, discount, customerNotes, "Compra en la tienda en línea.");
+    }
+
+    /** Igual, con la nota interna indicada (p. ej. con las promociones aplicadas). */
+    public static SaveOrderDetailsDto onlineOrder(SaveOrderDetailsDto.Customer customer, SaveOrderDetailsDto.Delivery delivery,
+                                                  SaveOrderDetailsDto.Discount discount, String customerNotes, String internalNotes) {
+        return new SaveOrderDetailsDto(customer, delivery, discount, "ONLINE", null, null, null, null, null, internalNotes,
+                customerNotes, ACTOR_NAME);
+    }
+
+    public static List<StepViewDto> timeline(List<StorefrontReadStore.StateRow> rows) {
         if (rows == null) {
             return List.of();
         }
@@ -651,7 +677,7 @@ public class StorefrontSupport {
                 row.pickupAddress(), row.pickupHours());
     }
 
-    long purchaseOf(String token, long company, String clientKey) {
+    public long purchaseOf(String token, long company, String clientKey) {
         if (!lookupLimiter.tryAcquire(clientKey, clock.instant())) {
             throw new ConflictException("Demasiadas consultas. Espera un momento.");
         }
@@ -675,7 +701,7 @@ public class StorefrontSupport {
     }
 
     /** Empresa de la tienda, o 404 si la tienda está apagada. */
-    long company() {
+    public long company() {
         if (!enabled) {
             throw new NotFoundException("La tienda en línea no está habilitada.");
         }
@@ -683,7 +709,7 @@ public class StorefrontSupport {
     }
 
     static RequestActor actor(long company) {
-        return new RequestActor(company, ACTOR_ID, ACTOR_NAME, Set.of(PurchaseService.SALES_VIEW, PurchaseService.SALES_MANAGE));
+        return new RequestActor(company, ACTOR_ID, ACTOR_NAME, Set.of(PurchaseSupport.SALES_VIEW, PurchaseSupport.SALES_MANAGE));
     }
 
     static String maskEmail(String email) {

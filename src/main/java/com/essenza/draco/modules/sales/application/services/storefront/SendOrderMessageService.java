@@ -25,8 +25,8 @@ public class SendOrderMessageService implements SendOrderMessageUseCase {
     @Override
     @Transactional
     public OrderSupportDto message(String token, OrderMessageRequest request, String clientKey) {
-        long company = support.store.storeCompany();
-        List<SubOrderRef> orders = support.support.subOrders(support.store.purchaseFor(token, clientKey));
+        long company = support.company();
+        List<SubOrderRef> orders = support.support.subOrders(support.purchaseFor(token, clientKey));
         SubOrderRef order = SupportMessageSupport.pick(orders, request == null ? null : request.orderNumber());
         String body = OrderMessageRules.message(request.message());
         if (!support.messageLimiter.tryAcquire(SupportMessageSupport.key(clientKey), support.clock.instant())) {

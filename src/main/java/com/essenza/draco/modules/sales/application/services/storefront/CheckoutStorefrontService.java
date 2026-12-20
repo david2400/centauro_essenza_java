@@ -67,7 +67,7 @@ public class CheckoutStorefrontService implements CheckoutStorefrontUseCase {
         // Promociones y cupón: se recalculan aquí (nada sale del navegador) y van como descuento de cada línea propia.
         StorefrontSupport.DiscountPlan discounts = support.plan(company, lines,
                 request.couponCode() == null || request.couponCode().isBlank() ? null : request.couponCode().strip());
-        SaveOrderDetailsDto details = StorefrontService.onlineOrder(StorefrontService.customer(buyer, address.address(), address.city()),
+        SaveOrderDetailsDto details = StorefrontSupport.onlineOrder(StorefrontSupport.customer(buyer, address.address(), address.city()),
                 new SaveOrderDetailsDto.Delivery("SHIPPING", null, address.recipientName(), address.phone(), address.address(),
                         address.addressDetail(), delivery.countryId(), delivery.stateId(), delivery.cityId(),
                         delivery.country() == null || delivery.country().isBlank() ? "Colombia" : delivery.country().trim(),

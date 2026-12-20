@@ -15,7 +15,7 @@ import com.essenza.draco.modules.marketplace.application.dto.DisputeDtos.Resolve
 import com.essenza.draco.modules.marketplace.application.input.dispute.ResolveDisputeUseCase;
 import com.essenza.draco.modules.marketplace.application.port.DisputeStore.DisputeRow;
 import com.essenza.draco.modules.marketplace.application.port.SellerLedgerStore;
-import com.essenza.draco.modules.marketplace.application.service.SellerProceedsService;
+import com.essenza.draco.modules.marketplace.application.input.seller_proceeds.RefundSellerProceedsUseCase;
 import com.essenza.draco.modules.marketplace.domain.MarketplaceRuleViolation;
 import com.essenza.draco.modules.marketplace.domain.dispute.DisputeWorkflow;
 import com.essenza.draco.modules.marketplace.domain.dispute.DisputeWorkflow.Resolution;
@@ -34,10 +34,10 @@ public class ResolveDisputeService implements ResolveDisputeUseCase {
     private final SellerLedgerStore ledger;
     private final Clock clock;
     @Nullable
-    private final SellerProceedsService proceeds;
+    private final RefundSellerProceedsUseCase proceeds;
 
     public ResolveDisputeService(DisputeSupport support, ActorProvider actors, SellerLedgerStore ledger, Clock marketplaceClock,
-                                 @Nullable SellerProceedsService proceeds) {
+                                 @Nullable RefundSellerProceedsUseCase proceeds) {
         this.support = support;
         this.actors = actors;
         this.ledger = ledger;

@@ -28,7 +28,6 @@ import com.essenza.draco.modules.marketplace.application.dto.DisputeDtos.Dispute
 import com.essenza.draco.modules.marketplace.application.dto.DisputeDtos.OpenDisputeRequest;
 import com.essenza.draco.modules.marketplace.application.dto.DisputeDtos.ResolveRequest;
 import com.essenza.draco.modules.marketplace.application.dto.DisputeDtos.RespondRequest;
-import com.essenza.draco.modules.marketplace.application.service.DisputeService;
 import com.essenza.draco.modules.marketplace.domain.MarketplaceRuleViolation;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.DisputeJdbcStore;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.SellerLedgerJdbcStore;
@@ -47,8 +46,8 @@ class DisputeFlowIT {
     static final Set<String> ALL = Set.of("DISPUTAS.VER", "DISPUTAS.GESTIONAR", "DISPUTAS.RESOLVER");
     static RequestActor actor = new RequestActor(COMPANY, "u-1", "Servicio al cliente", ALL);
     static NamedParameterJdbcTemplate jdbc;
-    static DisputeService disputes;
-    static DisputeService later; // 5 días después: el plazo del vendedor (3 días) ya venció
+    static MpTestServices.Disputes disputes;
+    static MpTestServices.Disputes later; // 5 días después: el plazo del vendedor (3 días) ya venció
     static long vendor, own, delivered, second, pending, ownOrder, firstId;
 
     @BeforeAll
@@ -65,9 +64,9 @@ class DisputeFlowIT {
         }
         var store = new DisputeJdbcStore(jdbc);
         var ledger = new SellerLedgerJdbcStore(jdbc);
-        disputes = new DisputeService(store, ledger, () -> actor,
+        disputes = MpTestServices.disputes(store, ledger, () -> actor,
                 Clock.fixed(Instant.parse("2026-11-09T15:00:00Z"), ZoneId.of("America/Bogota")), 3);
-        later = new DisputeService(store, ledger, () -> actor,
+        later = MpTestServices.disputes(store, ledger, () -> actor,
                 Clock.fixed(Instant.parse("2026-11-14T15:00:00Z"), ZoneId.of("America/Bogota")), 3);
         vendor = seller("EXTERNAL", "Moda Andina");
         own = seller("OWN", "Tienda");
@@ -110,37 +109,37 @@ class DisputeFlowIT {
 
     @Test @Order(1)
     void openOnlyOnPaidThirdPartyOrders() {
-        DisputeDetailDto created = disputes.open(open(delivered));
+        DisputeDetailDto created = disputes.open.open(open(delivered));
         firstId = created.summary().id();
         assertThat(created.summary().number()).startsWith("DSP-");
         assertThat(created.summary().status()).isEqualTo("OPEN");
         assertThat(created.summary().respondBy()).isEqualTo(java.time.LocalDate.of(2026, 11, 12));
         assertThat(created.actions()).containsExactly("RESPOND", "CANCEL"); // aún no se puede decidir
-        assertThatThrownBy(() -> disputes.open(open(delivered))).isInstanceOf(MarketplaceRuleViolation.class)
+        assertThatThrownBy(() -> disputes.open.open(open(delivered))).isInstanceOf(MarketplaceRuleViolation.class)
                 .hasMessageContaining("ya tiene");
-        assertThatThrownBy(() -> disputes.open(open(pending))).hasMessageContaining("pagadas");
-        assertThatThrownBy(() -> disputes.open(open(ownOrder))).hasMessageContaining("externos");
-        assertThatThrownBy(() -> disputes.open(new OpenDisputeRequest(delivered, "LOST", "Descripción suficiente", null)))
+        assertThatThrownBy(() -> disputes.open.open(open(pending))).hasMessageContaining("pagadas");
+        assertThatThrownBy(() -> disputes.open.open(open(ownOrder))).hasMessageContaining("externos");
+        assertThatThrownBy(() -> disputes.open.open(new OpenDisputeRequest(delivered, "LOST", "Descripción suficiente", null)))
                 .hasMessageContaining("motivo");
-        assertThatThrownBy(() -> disputes.open(new OpenDisputeRequest(second, "OTHER", "Valor excesivo reclamado",
+        assertThatThrownBy(() -> disputes.open.open(new OpenDisputeRequest(second, "OTHER", "Valor excesivo reclamado",
                 new BigDecimal("200000")))).hasMessageContaining("superar");
     }
 
     @Test @Order(2)
     void sellerRespondsAndStoreDecidesWithCharge() {
-        DisputeDetailDto current = disputes.get(firstId);
-        assertThatThrownBy(() -> disputes.resolve(firstId, new ResolveRequest("REFUND", new BigDecimal("40000"), null, "Aún no",
+        DisputeDetailDto current = disputes.get.get(firstId);
+        assertThatThrownBy(() -> disputes.resolve.resolve(firstId, new ResolveRequest("REFUND", new BigDecimal("40000"), null, "Aún no",
                 null, current.lockVersion()))).hasMessageContaining("tiene hasta");
-        DisputeDetailDto answered = disputes.respond(firstId, new RespondRequest("Se envió en buen estado, guía 77",
+        DisputeDetailDto answered = disputes.respond.respond(firstId, new RespondRequest("Se envió en buen estado, guía 77",
                 current.lockVersion()));
         assertThat(answered.summary().status()).isEqualTo("SELLER_RESPONDED");
         assertThat(answered.actions()).containsExactly("CANCEL", "RESOLVE");
-        assertThatThrownBy(() -> disputes.respond(firstId, new RespondRequest("Otra respuesta", answered.lockVersion())))
+        assertThatThrownBy(() -> disputes.respond.respond(firstId, new RespondRequest("Otra respuesta", answered.lockVersion())))
                 .hasMessageContaining("ya respondió");
-        assertThatThrownBy(() -> disputes.resolve(firstId, new ResolveRequest("REFUND", new BigDecimal("40000"), null, "Viejo",
+        assertThatThrownBy(() -> disputes.resolve.resolve(firstId, new ResolveRequest("REFUND", new BigDecimal("40000"), null, "Viejo",
                 null, current.lockVersion()))).isInstanceOf(ConflictException.class);
 
-        DisputeDetailDto resolved = disputes.resolve(firstId, new ResolveRequest("refund", new BigDecimal("40000"),
+        DisputeDetailDto resolved = disputes.resolve.resolve(firstId, new ResolveRequest("refund", new BigDecimal("40000"),
                 new BigDecimal("40000"), "Las fotos muestran el daño", null, answered.lockVersion()));
         assertThat(resolved.summary().status()).isEqualTo("RESOLVED_BUYER");
         assertThat(resolved.actions()).isEmpty();
@@ -149,29 +148,29 @@ class DisputeFlowIT {
                 new MapSqlParameterSource("s", vendor), BigDecimal.class);
         assertThat(charged).isEqualByComparingTo("40000");
         // Cerrado: se puede abrir otro reclamo sobre la misma orden.
-        assertThat(disputes.ofOrder(delivered)).get().extracting(d -> d.status()).isEqualTo("RESOLVED_BUYER");
+        assertThat(disputes.ofOrder.ofOrder(delivered)).get().extracting(d -> d.status()).isEqualTo("RESOLVED_BUYER");
     }
 
     @Test @Order(3)
     void deadlinePassedLetsTheStoreDecideAndBuyersCanWithdraw() {
-        DisputeDetailDto open = disputes.open(new OpenDisputeRequest(second, "NOT_RECEIVED", "No ha llegado después de 10 días", null));
-        assertThat(later.get(open.summary().id()).summary().overdue()).isTrue();
-        assertThat(later.search("OVERDUE", null, null, page()).getContent()).extracting(d -> d.id()).containsExactly(open.summary().id());
-        DisputeDetailDto rejected = later.resolve(open.summary().id(), new ResolveRequest("REJECTED", null, null,
+        DisputeDetailDto open = disputes.open.open(new OpenDisputeRequest(second, "NOT_RECEIVED", "No ha llegado después de 10 días", null));
+        assertThat(later.get.get(open.summary().id()).summary().overdue()).isTrue();
+        assertThat(later.search.search("OVERDUE", null, null, page()).getContent()).extracting(d -> d.id()).containsExactly(open.summary().id());
+        DisputeDetailDto rejected = later.resolve.resolve(open.summary().id(), new ResolveRequest("REJECTED", null, null,
                 "La transportadora confirma la entrega", null, open.lockVersion()));
         assertThat(rejected.summary().status()).isEqualTo("RESOLVED_SELLER");
 
-        DisputeDetailDto again = disputes.open(new OpenDisputeRequest(second, "OTHER", "Cobro duplicado en el extracto", null));
-        DisputeDetailDto withdrawn = disputes.cancel(again.summary().id(), new CancelRequest("El banco reversó el cobro",
+        DisputeDetailDto again = disputes.open.open(new OpenDisputeRequest(second, "OTHER", "Cobro duplicado en el extracto", null));
+        DisputeDetailDto withdrawn = disputes.cancel.cancel(again.summary().id(), new CancelRequest("El banco reversó el cobro",
                 again.lockVersion()));
         assertThat(withdrawn.summary().status()).isEqualTo("CANCELLED");
-        var stats = disputes.stats();
+        var stats = disputes.stats.stats();
         assertThat(stats.open()).isZero();
         assertThat(stats.resolvedBuyer30()).isEqualTo(1);
         assertThat(stats.resolvedSeller30()).isEqualTo(1);
         assertThat(stats.charged30()).isEqualByComparingTo("40000");
-        assertThat(disputes.search("ACTIVE", null, null, page()).getTotalElements()).isZero();
-        assertThat(disputes.search(null, vendor, "moda", page()).getTotalElements()).isEqualTo(3);
+        assertThat(disputes.search.search("ACTIVE", null, null, page()).getTotalElements()).isZero();
+        assertThat(disputes.search.search(null, vendor, "moda", page()).getTotalElements()).isEqualTo(3);
     }
 
     @Test @Order(4)
@@ -179,16 +178,16 @@ class DisputeFlowIT {
         RequestActor previous = actor;
         try {
             actor = new RequestActor(COMPANY, "u-2", "lector", Set.of("DISPUTAS.VER"));
-            assertThat(disputes.get(firstId).actions()).isEmpty();
-            assertThatThrownBy(() -> disputes.open(open(delivered))).isInstanceOf(ForbiddenException.class);
+            assertThat(disputes.get.get(firstId).actions()).isEmpty();
+            assertThatThrownBy(() -> disputes.open.open(open(delivered))).isInstanceOf(ForbiddenException.class);
             actor = new RequestActor(COMPANY, "u-3", "gestor", Set.of("DISPUTAS.GESTIONAR"));
-            DisputeDetailDto open = disputes.open(open(delivered));
-            assertThatThrownBy(() -> later.resolve(open.summary().id(), new ResolveRequest("REJECTED", null, null, "Sin permiso",
+            DisputeDetailDto open = disputes.open.open(open(delivered));
+            assertThatThrownBy(() -> later.resolve.resolve(open.summary().id(), new ResolveRequest("REJECTED", null, null, "Sin permiso",
                     null, open.lockVersion()))).isInstanceOf(ForbiddenException.class);
             actor = new RequestActor(3, "u-9", "otra", ALL);
-            assertThatThrownBy(() -> disputes.get(firstId)).isInstanceOf(NotFoundException.class);
-            assertThatThrownBy(() -> disputes.open(open(second))).isInstanceOf(NotFoundException.class);
-            assertThat(disputes.search(null, null, null, page()).getTotalElements()).isZero();
+            assertThatThrownBy(() -> disputes.get.get(firstId)).isInstanceOf(NotFoundException.class);
+            assertThatThrownBy(() -> disputes.open.open(open(second))).isInstanceOf(NotFoundException.class);
+            assertThat(disputes.search.search(null, null, null, page()).getTotalElements()).isZero();
         } finally {
             actor = previous;
         }

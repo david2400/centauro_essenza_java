@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.CreatePurchaseRequest;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BuyerInput;
 import com.essenza.draco.modules.sales.application.input.storefront.PlaceStoreOrderUseCase;
-import com.essenza.draco.modules.sales.application.services.storefront.StorefrontService.PlacedOrder;
+import com.essenza.draco.modules.sales.application.dto.storefront.PlacedOrder;
 import com.essenza.draco.modules.sales.domain.model.order.OrderRuleViolation;
 import com.essenza.draco.modules.sales.domain.model.storefront.StorefrontRules.Buyer;
 import com.essenza.draco.shared.exceptions.ConflictException;

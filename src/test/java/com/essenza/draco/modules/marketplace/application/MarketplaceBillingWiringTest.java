@@ -18,6 +18,8 @@ import com.essenza.draco.modules.marketplace.application.input.commission.Accrue
 import com.essenza.draco.modules.marketplace.application.input.commission.FindDueCommissionsUseCase;
 import com.essenza.draco.modules.marketplace.application.input.commission.GetBillingSummaryUseCase;
 import com.essenza.draco.modules.marketplace.application.input.commission.RecalculateCommissionUseCase;
+import com.essenza.draco.modules.marketplace.application.input.commission.RecordSaleChangeUseCase;
+import com.essenza.draco.modules.marketplace.application.input.commission.RefundCommissionUseCase;
 import com.essenza.draco.modules.marketplace.application.input.commission.RecordCommissionRefundUseCase;
 import com.essenza.draco.modules.marketplace.application.input.commission.SearchCommissionsUseCase;
 import com.essenza.draco.modules.marketplace.application.input.payout.CancelPayoutBatchUseCase;
@@ -119,9 +121,7 @@ class MarketplaceBillingWiringTest {
                 PayoutDispatchSupport.class,
                 DispatchPayoutBatchService.class, SyncPayoutBatchService.class, SyncAllPayoutBatchesService.class,
                 HandlePayoutProviderEventService.class, ListProviderBanksService.class, MatchProviderBanksService.class,
-                com.essenza.draco.modules.marketplace.application.service.CommissionService.class,
-                com.essenza.draco.modules.marketplace.application.service.PayoutService.class,
-                com.essenza.draco.modules.marketplace.application.service.PayoutDispatchService.class);
+                com.essenza.draco.modules.marketplace.application.service.commission.SellerCommissionsAdapter.class);
         context.refresh();
     }
 
@@ -134,7 +134,7 @@ class MarketplaceBillingWiringTest {
     void everyCommissionInputPortHasExactlyOneImplementation() {
         List.of(SearchCommissionsUseCase.class, GetBillingSummaryUseCase.class, AccrueDueCommissionsUseCase.class,
                 RecalculateCommissionUseCase.class, FindDueCommissionsUseCase.class, AccrueCommissionUseCase.class,
-                RecordCommissionRefundUseCase.class)
+                RecordCommissionRefundUseCase.class, RecordSaleChangeUseCase.class, RefundCommissionUseCase.class)
                 .forEach(port -> assertThat(context.getBeanNamesForType(port))
                         .as("implementaciones de " + port.getSimpleName()).hasSize(1));
     }
@@ -155,9 +155,9 @@ class MarketplaceBillingWiringTest {
     }
 
     @Test
-    void commissionsSpiResolvesToTheDelegatingFacadeWithoutAmbiguity() {
+    void commissionsSpiResolvesToTheAdapterWithoutAmbiguity() {
         assertThat(context.getBeanNamesForType(SellerCommissions.class)).hasSize(1);
         assertThat(context.getBean(SellerCommissions.class))
-                .isInstanceOf(com.essenza.draco.modules.marketplace.application.service.CommissionService.class);
+                .isInstanceOf(com.essenza.draco.modules.marketplace.application.service.commission.SellerCommissionsAdapter.class);
     }
 }

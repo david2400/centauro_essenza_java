@@ -23,7 +23,7 @@ public class AnswerStorefrontQuestionService implements AnswerStorefrontQuestion
     @Override
     public PanelQuestionDto answer(long id, String text) {
         RequestActor actor = support.actors.current().require(QuestionSupport.SALES_MANAGE);
-        long company = support.store.storeCompany();
+        long company = support.company();
         String answer = QuestionRules.answer(text);
         QuestionRow row = support.questions.find(company, id).orElseThrow(() -> new NotFoundException("Pregunta no encontrada."));
         if ("HIDDEN".equals(row.status())) {

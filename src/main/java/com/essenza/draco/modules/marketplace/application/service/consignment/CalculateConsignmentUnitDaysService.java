@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.consignment;
 
+import com.essenza.draco.modules.marketplace.application.input.consignment.CalculateConsignmentUnitDaysUseCase;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
@@ -14,7 +15,7 @@ import com.essenza.draco.modules.marketplace.application.port.ConsignmentStore;
  * Lo usa la generación de cargos del ciclo, con su propio permiso.
  */
 @Service
-public class CalculateConsignmentUnitDaysService {
+public class CalculateConsignmentUnitDaysService implements CalculateConsignmentUnitDaysUseCase {
 
     private final ConsignmentSupport support;
     private final Clock clock;

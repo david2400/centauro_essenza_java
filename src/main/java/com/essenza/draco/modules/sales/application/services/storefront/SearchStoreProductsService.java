@@ -9,7 +9,7 @@ import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto;
 import com.essenza.draco.modules.sales.application.input.storefront.SearchStoreProductsUseCase;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore;
-import com.essenza.draco.modules.sales.application.services.storefront.StorefrontService.CatalogQuery;
+import com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery;
 import com.essenza.draco.modules.sales.domain.model.order.OrderRuleViolation;
 
 @Service

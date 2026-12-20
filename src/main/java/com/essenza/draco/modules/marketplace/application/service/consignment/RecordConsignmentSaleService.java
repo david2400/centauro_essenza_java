@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.consignment;
 
+import com.essenza.draco.modules.marketplace.application.input.consignment.RecordConsignmentSaleUseCase;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -19,7 +20,7 @@ import com.essenza.draco.modules.marketplace.domain.consignment.ConsignmentRules
 /** Pagar: descuenta el saldo físico si la oferta despacha desde la plataforma (dentro de la transacción del pedido). */
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
-public class RecordConsignmentSaleService {
+public class RecordConsignmentSaleService implements RecordConsignmentSaleUseCase {
 
     private final ConsignmentSupport support;
     private final Clock clock;

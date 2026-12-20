@@ -35,8 +35,6 @@ import com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.ReasonRe
 import com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankAccountRequest;
 import com.essenza.draco.modules.marketplace.application.port.PayoutDispatcher;
 import com.essenza.draco.modules.marketplace.application.port.SellerLedgerStore;
-import com.essenza.draco.modules.marketplace.application.service.PayoutDispatchService;
-import com.essenza.draco.modules.marketplace.application.service.PayoutService;
 import com.essenza.draco.modules.marketplace.domain.MarketplaceRuleViolation;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.PayoutJdbcStore;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.SellerLedgerJdbcStore;
@@ -57,8 +55,8 @@ class PayoutDispatchFlowIT {
     static RequestActor actor = MANAGER;
     static NamedParameterJdbcTemplate jdbc;
     static SellerLedgerJdbcStore ledger;
-    static PayoutService payouts;
-    static PayoutDispatchService dispatch;
+    static MpTestServices.Payouts payouts;
+    static MpTestServices.PayoutDispatches dispatch;
     static FakeDispatcher provider = new FakeDispatcher();
     static MutableClock clock = new MutableClock(Instant.parse("2026-11-09T15:00:00Z"));
     static long alpha, beta, gamma, firstBatch;
@@ -146,14 +144,14 @@ class PayoutDispatchFlowIT {
         clean();
         ledger = new SellerLedgerJdbcStore(jdbc);
         PayoutJdbcStore store = new PayoutJdbcStore(jdbc);
-        payouts = new PayoutService(store, ledger, () -> actor, clock, 7, provider);
+        payouts = MpTestServices.payouts(store, ledger, () -> actor, clock, 7, provider);
         TransactionOperations direct = new TransactionOperations() {
             @Override
             public <T> T execute(TransactionCallback<T> action) {
                 return action.doInTransaction(null);
             }
         };
-        dispatch = new PayoutDispatchService(store, ledger, payouts, provider, () -> actor, clock, direct);
+        dispatch = MpTestServices.payoutDispatches(store, ledger, payouts, provider, () -> actor, clock, direct);
         alpha = seller("Alfa Dispersión", "pagos@alfa.co");
         beta = seller("Beta Dispersión", "beta@x.co");
         gamma = seller("Gama Dispersión", null);
@@ -161,9 +159,9 @@ class PayoutDispatchFlowIT {
             post(s, "MARKETPLACE_SALE", "-100000", "MP-SALE:DIT-" + s);
         }
         long bancolombia = bankId("BANCOLOMBIA");
-        payouts.saveBankAccount(alpha, new SaveBankAccountRequest(bancolombia, "SAVINGS", "12345678901", null, "Alfa SAS", "NIT", "900111222"));
-        payouts.saveBankAccount(beta, new SaveBankAccountRequest(null, "BRE_B_KEY", "3001234567", "PHONE", "Beta Pérez", "CC", "1020304050"));
-        payouts.saveBankAccount(gamma, new SaveBankAccountRequest(bancolombia, "CHECKING", "99887766", null, "Gama", "CC", "123456"));
+        payouts.saveBankAccount.saveBankAccount(alpha, new SaveBankAccountRequest(bancolombia, "SAVINGS", "12345678901", null, "Alfa SAS", "NIT", "900111222"));
+        payouts.saveBankAccount.saveBankAccount(beta, new SaveBankAccountRequest(null, "BRE_B_KEY", "3001234567", "PHONE", "Beta Pérez", "CC", "1020304050"));
+        payouts.saveBankAccount.saveBankAccount(gamma, new SaveBankAccountRequest(bancolombia, "CHECKING", "99887766", null, "Gama", "CC", "123456"));
     }
 
     @AfterAll
@@ -210,7 +208,7 @@ class PayoutDispatchFlowIT {
 
     @Test @Order(1)
     void problemsBlockDispatchUntilDataIsComplete() {
-        BatchDetailDto batch = payouts.create(new CreateBatchRequest(List.of(new CreateItem(alpha, null), new CreateItem(beta, null),
+        BatchDetailDto batch = payouts.create.create(new CreateBatchRequest(List.of(new CreateItem(alpha, null), new CreateItem(beta, null),
                 new CreateItem(gamma, null)), null));
         firstBatch = batch.summary().id();
         assertThat(batch.dispatch().provider()).isEqualTo("WOMPI");
@@ -219,33 +217,33 @@ class PayoutDispatchFlowIT {
         assertThat(batch.dispatch().problems()).hasSize(2)
                 .anySatisfy(p -> assertThat(p).startsWith("Alfa").contains("id de la entidad"))
                 .anySatisfy(p -> assertThat(p).startsWith("Gama").contains("correo"));
-        assertThatThrownBy(() -> dispatch.dispatch(firstBatch)).isInstanceOf(MarketplaceRuleViolation.class).hasMessageContaining("Faltan datos");
+        assertThatThrownBy(() -> dispatch.dispatch.dispatch(firstBatch)).isInstanceOf(MarketplaceRuleViolation.class).hasMessageContaining("Faltan datos");
         assertThat(provider.sent).isEmpty();
 
         // Ligar el catálogo con el proveedor: Bancolombia por código; la entidad del proveedor sin par se ignora.
-        var match = dispatch.matchProviderBanks();
+        var match = dispatch.matchProviderBanks.matchProviderBanks();
         assertThat(match.matched()).isGreaterThanOrEqualTo(1);
         assertThat(match.providerBanks()).anySatisfy(b -> {
             assertThat(b.id()).isEqualTo("w-bancolombia");
             assertThat(b.linkedBankId()).isEqualTo(bankId("BANCOLOMBIA"));
         });
-        payouts.reject(firstBatch, itemOf(batch, gamma), new ReasonRequest("Sin correo registrado"));
-        BatchDetailDto ready = payouts.get(firstBatch);
+        payouts.reject.reject(firstBatch, itemOf(batch, gamma), new ReasonRequest("Sin correo registrado"));
+        BatchDetailDto ready = payouts.get.get(firstBatch);
         assertThat(ready.dispatch().problems()).isEmpty();
         assertThat(ready.actions()).contains("DISPATCH", "PAY");
 
         RequestActor previous = actor;
         try {
             actor = new RequestActor(COMPANY, "u-2", "Consulta", Set.of("COMISIONES.VER"));
-            assertThatThrownBy(() -> dispatch.dispatch(firstBatch)).isInstanceOf(ForbiddenException.class);
-            assertThat(payouts.get(firstBatch).actions()).isEmpty();
+            assertThatThrownBy(() -> dispatch.dispatch.dispatch(firstBatch)).isInstanceOf(ForbiddenException.class);
+            assertThat(payouts.get.get(firstBatch).actions()).isEmpty();
         } finally {
             actor = previous;
         }
         provider.configured = false;
         try {
-            assertThat(payouts.get(firstBatch).actions()).doesNotContain("DISPATCH");
-            assertThatThrownBy(() -> dispatch.dispatch(firstBatch)).hasMessageContaining("no está configurada");
+            assertThat(payouts.get.get(firstBatch).actions()).doesNotContain("DISPATCH");
+            assertThatThrownBy(() -> dispatch.dispatch.dispatch(firstBatch)).hasMessageContaining("no está configurada");
         } finally {
             provider.configured = true;
         }
@@ -254,7 +252,7 @@ class PayoutDispatchFlowIT {
     @Test @Order(2)
     void uncertainDispatchBlocksManualPaymentAndResolvesBySync() {
         provider.failNext = new PayoutDispatcher.DispatchException("timeout", true);
-        BatchDetailDto sent = dispatch.dispatch(firstBatch);
+        BatchDetailDto sent = dispatch.dispatch.dispatch(firstBatch);
         assertThat(sent.dispatch().status()).isEqualTo("SENT");
         assertThat(sent.dispatch().providerBatchId()).isNull();
         assertThat(sent.dispatch().detail()).contains("incierto");
@@ -275,9 +273,9 @@ class PayoutDispatchFlowIT {
         });
         long alphaItem = itemOf(sent, alpha);
         long betaItem = itemOf(sent, beta);
-        assertThatThrownBy(() -> payouts.pay(firstBatch, alphaItem, new PayRequest("TRF-1", null, null)))
+        assertThatThrownBy(() -> payouts.pay.pay(firstBatch, alphaItem, new PayRequest("TRF-1", null, null)))
                 .isInstanceOf(ConflictException.class).hasMessageContaining("dispersión");
-        assertThatThrownBy(() -> dispatch.dispatch(firstBatch)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> dispatch.dispatch.dispatch(firstBatch)).isInstanceOf(ConflictException.class);
 
         // El proveedor sí creó el lote: se encuentra por referencia; Alfa aprobado, Beta aún procesando.
         provider.byReference = Optional.of("po-1");
@@ -285,7 +283,7 @@ class PayoutDispatchFlowIT {
         String betaRef = request.items().stream().filter(i -> i.key() != null).findFirst().orElseThrow().reference();
         provider.statuses = List.of(new PayoutDispatcher.TxStatus(alphaRef, "tx-a", "APPROVED", null),
                 new PayoutDispatcher.TxStatus(betaRef, "tx-b", "PROCESSING", null));
-        BatchDetailDto synced = dispatch.sync(firstBatch);
+        BatchDetailDto synced = dispatch.sync.sync(firstBatch);
         assertThat(synced.dispatch().providerBatchId()).isEqualTo("po-1");
         assertThat(synced.dispatch().status()).isEqualTo("SENT");
         assertThat(synced.items()).filteredOn(i -> i.id() == alphaItem).singleElement().satisfies(i -> {
@@ -295,14 +293,14 @@ class PayoutDispatchFlowIT {
         });
         assertThat(balance(alpha)).isEqualByComparingTo("0");
         // Repetir la sincronización no asienta dos veces.
-        dispatch.sync(firstBatch);
+        dispatch.sync.sync(firstBatch);
         assertThat(balance(alpha)).isEqualByComparingTo("0");
 
         // Aviso del proveedor: solo dispara la consulta (un id desconocido se ignora).
         provider.statuses = List.of(new PayoutDispatcher.TxStatus(alphaRef, "tx-a", "APPROVED", null),
                 new PayoutDispatcher.TxStatus(betaRef, "tx-b", "FAILED", "Llave inexistente"));
-        dispatch.onProviderEvent(List.of("desconocido", "po-1"));
-        BatchDetailDto done = payouts.get(firstBatch);
+        dispatch.providerEvents.onProviderEvent(List.of("desconocido", "po-1"));
+        BatchDetailDto done = payouts.get.get(firstBatch);
         assertThat(done.dispatch().status()).isEqualTo("DONE");
         assertThat(done.summary().status()).isEqualTo("CLOSED");
         assertThat(done.items()).filteredOn(i -> i.id() == betaItem).singleElement().satisfies(i -> {
@@ -315,17 +313,17 @@ class PayoutDispatchFlowIT {
 
     @Test @Order(3)
     void definiteFailureAllowsResendWithNewKey() {
-        BatchDetailDto batch = payouts.create(new CreateBatchRequest(List.of(new CreateItem(beta, null)), null));
+        BatchDetailDto batch = payouts.create.create(new CreateBatchRequest(List.of(new CreateItem(beta, null)), null));
         long id = batch.summary().id();
         provider.sent.clear();
         provider.byReference = Optional.empty();
         provider.failNext = new PayoutDispatcher.DispatchException("El proveedor rechazó el lote (400)", false);
-        BatchDetailDto failed = dispatch.dispatch(id);
+        BatchDetailDto failed = dispatch.dispatch.dispatch(id);
         assertThat(failed.dispatch().status()).isEqualTo("FAILED");
         assertThat(failed.actions()).contains("PAY", "DISPATCH");
         clock.now = clock.now.plusSeconds(90);
         provider.payoutId = "po-2";
-        BatchDetailDto resent = dispatch.dispatch(id);
+        BatchDetailDto resent = dispatch.dispatch.dispatch(id);
         assertThat(resent.dispatch().status()).isEqualTo("SENT");
         assertThat(resent.dispatch().providerBatchId()).isEqualTo("po-2");
         assertThat(provider.sent).hasSize(2);
@@ -333,8 +331,8 @@ class PayoutDispatchFlowIT {
                 .matches("[A-Za-z0-9-]{1,64}");
 
         provider.statuses = List.of(new PayoutDispatcher.TxStatus(provider.sent.get(1).items().get(0).reference(), "tx-c", "APPROVED", null));
-        assertThat(dispatch.syncAll()).isEqualTo(1);
-        assertThat(payouts.get(id).summary().status()).isEqualTo("CLOSED");
+        assertThat(dispatch.syncAll.syncAll()).isEqualTo(1);
+        assertThat(payouts.get.get(id).summary().status()).isEqualTo("CLOSED");
         assertThat(balance(beta)).isEqualByComparingTo("0");
     }
 
@@ -342,15 +340,15 @@ class PayoutDispatchFlowIT {
     void lostDispatchFailsAfterWaiting() {
         post(gamma, "COMMISSION", "1", "COM-DIT:1");
         jdbc.update("UPDATE mp_sellers SET email = 'gama@x.co' WHERE id = :s", new MapSqlParameterSource("s", gamma));
-        BatchDetailDto batch = payouts.create(new CreateBatchRequest(List.of(new CreateItem(gamma, null)), null));
+        BatchDetailDto batch = payouts.create.create(new CreateBatchRequest(List.of(new CreateItem(gamma, null)), null));
         long id = batch.summary().id();
         provider.byReference = Optional.empty();
         provider.failNext = new IllegalStateException("bug inesperado");
-        assertThat(dispatch.dispatch(id).dispatch().status()).isEqualTo("SENT");
-        dispatch.sync(id);
-        assertThat(payouts.get(id).dispatch().status()).isEqualTo("SENT");
+        assertThat(dispatch.dispatch.dispatch(id).dispatch().status()).isEqualTo("SENT");
+        dispatch.sync.sync(id);
+        assertThat(payouts.get.get(id).dispatch().status()).isEqualTo("SENT");
         clock.now = clock.now.plus(Duration.ofMinutes(31));
-        assertThat(dispatch.sync(id).dispatch().status()).isEqualTo("FAILED");
-        assertThat(payouts.get(id).actions()).contains("PAY", "REJECT", "CANCEL", "DISPATCH");
+        assertThat(dispatch.sync.sync(id).dispatch().status()).isEqualTo("FAILED");
+        assertThat(payouts.get.get(id).actions()).contains("PAY", "REJECT", "CANCEL", "DISPATCH");
     }
 }

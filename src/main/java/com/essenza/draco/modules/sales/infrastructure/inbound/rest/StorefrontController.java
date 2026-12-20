@@ -39,7 +39,6 @@ import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingQuoteDto;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingRequest;
 import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.StoreInfoDto;
-import com.essenza.draco.modules.sales.application.services.storefront.StorefrontService;
 import com.essenza.draco.modules.sales.application.input.storefront.CheckoutStorefrontUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.GetBoughtTogetherUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.GetStoreBrandUseCase;
@@ -133,11 +132,17 @@ public class StorefrontController {
         this.trustForwarded = trustForwarded;
     }
 
-    private com.essenza.draco.modules.sales.application.services.storefront.StorefrontQuestionService questions;
+    private com.essenza.draco.modules.sales.application.input.storefront.ListAnsweredQuestionsUseCase listAnsweredQuestions;
+    private com.essenza.draco.modules.sales.application.input.storefront.AskStorefrontQuestionUseCase askQuestion;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
-    public void setQuestions(com.essenza.draco.modules.sales.application.services.storefront.StorefrontQuestionService questions) {
-        this.questions = questions;
+    public void setListAnsweredQuestions(com.essenza.draco.modules.sales.application.input.storefront.ListAnsweredQuestionsUseCase listAnsweredQuestions) {
+        this.listAnsweredQuestions = listAnsweredQuestions;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAskQuestion(com.essenza.draco.modules.sales.application.input.storefront.AskStorefrontQuestionUseCase askQuestion) {
+        this.askQuestion = askQuestion;
     }
 
     @Operation(summary = "Product questions", description = "Preguntas respondidas del producto (la respuesta más reciente primero).")
@@ -145,7 +150,7 @@ public class StorefrontController {
     public ResponseEntity<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto<
             com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.QuestionDto>> questions(
             @PathVariable String slug, @RequestParam(defaultValue = "0") int page) {
-        return cached(requireQuestions().answered(slug, page));
+        return cached(requireAnswered().answered(slug, page));
     }
 
     @Operation(summary = "Ask", description = "Preguntar sobre el producto. Se publica cuando la tienda responde; sin datos de contacto.")
@@ -153,16 +158,23 @@ public class StorefrontController {
     public ResponseEntity<java.util.Map<String, String>> ask(@PathVariable String slug,
             @RequestBody com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.QuestionRequest request,
             HttpServletRequest http) {
-        requireQuestions().ask(slug, request == null ? null : request.question(), client(http));
+        requireAsk().ask(slug, request == null ? null : request.question(), client(http));
         return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
                 .body(java.util.Map.of("status", "PENDING"));
     }
 
-    private com.essenza.draco.modules.sales.application.services.storefront.StorefrontQuestionService requireQuestions() {
-        if (questions == null) {
+    private com.essenza.draco.modules.sales.application.input.storefront.ListAnsweredQuestionsUseCase requireAnswered() {
+        if (listAnsweredQuestions == null) {
             throw new com.essenza.draco.shared.exceptions.NotFoundException("Las preguntas no están disponibles.");
         }
-        return questions;
+        return listAnsweredQuestions;
+    }
+
+    private com.essenza.draco.modules.sales.application.input.storefront.AskStorefrontQuestionUseCase requireAsk() {
+        if (askQuestion == null) {
+            throw new com.essenza.draco.shared.exceptions.NotFoundException("Las preguntas no están disponibles.");
+        }
+        return askQuestion;
     }
 
     @Operation(summary = "Store info", description = "Nombre, moneda, medios de pago en línea, tipos de documento y envío.")
@@ -215,7 +227,7 @@ public class StorefrontController {
                                                             @RequestParam(value = "sort", required = false) String sort,
                                                             @RequestParam(value = "page", required = false) Integer page,
                                                             @RequestParam(value = "size", required = false) Integer size) {
-        return cached(storeSearch.search(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
+        return cached(storeSearch.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
                 Boolean.TRUE.equals(deals), condition, minRating, brand, attr), sort, page, size));
     }
 
@@ -243,7 +255,7 @@ public class StorefrontController {
                                                           @RequestParam(value = "sort", required = false) String sort,
                                                           @RequestParam(value = "page", required = false) Integer page,
                                                           @RequestParam(value = "size", required = false) Integer size) {
-        return cached(storeSearchFacets.searchWithFacets(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
+        return cached(storeSearchFacets.searchWithFacets(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
                 Boolean.TRUE.equals(deals), condition, minRating, brand, attr), sort, page, size));
     }
 
@@ -260,7 +272,7 @@ public class StorefrontController {
                                             @RequestParam(value = "condition", required = false) String condition,
                                             @RequestParam(value = "min_rating", required = false) Integer minRating,
                                             @RequestParam(value = "attr", required = false) List<Long> attr) {
-        return cached(storeFacets.facets(new StorefrontService.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
+        return cached(storeFacets.facets(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
                 Boolean.TRUE.equals(deals), condition, minRating, brand, attr)));
     }
 

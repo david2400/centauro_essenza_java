@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.buyer_claim;
 
+import com.essenza.draco.modules.marketplace.application.input.buyer_claim.OpenBuyerClaimUseCase;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -9,7 +10,7 @@ import com.essenza.draco.shared.common.marketplace.BuyerClaims.Claim;
 
 /** Abre el reclamo del comprador desde la tienda: el mismo flujo de disputas, registrado a su nombre. */
 @Service
-public class OpenBuyerClaimService {
+public class OpenBuyerClaimService implements OpenBuyerClaimUseCase {
 
     /** Actor con el que quedan registrados los reclamos que abre el comprador en la tienda en línea. */
     public static final String BUYER_ACTOR = "comprador";

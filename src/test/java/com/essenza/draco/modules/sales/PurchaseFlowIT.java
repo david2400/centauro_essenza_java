@@ -23,9 +23,8 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-import com.essenza.draco.modules.marketplace.application.service.OfferStockService;
-import com.essenza.draco.modules.marketplace.application.service.SellerProceedsService;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.ConsignmentJdbcStore;
+import com.essenza.draco.modules.marketplace.MpTestServices;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.SellerLedgerJdbcStore;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.OfferSaleJdbcStore;
 import com.essenza.draco.modules.sales.application.output.repository.PurchaseLedger;
@@ -71,7 +70,7 @@ class PurchaseFlowIT {
             jdbc.update("DELETE FROM " + t, new MapSqlParameterSource());
         }
         Clock clock = Clock.fixed(Instant.parse("2026-11-07T15:00:00Z"), ZoneId.of("America/Bogota"));
-        stock = new OfferStockService(new OfferSaleJdbcStore(jdbc), clock);
+        stock = MpTestServices.offerStock(new OfferSaleJdbcStore(jdbc), clock);
         purchases = new PurchaseJdbcAdapter(jdbc, null);
         own = seller(COMPANY, "OWN", "Tienda propia", "APPROVED");
         vendor = seller(COMPANY, "EXTERNAL", "Moda Andina", "APPROVED");
@@ -269,8 +268,9 @@ class PurchaseFlowIT {
     void storeCollectsAndCreditsTheSeller() {
         Clock clock = Clock.fixed(Instant.parse("2026-11-07T15:00:00Z"), ZoneId.of("America/Bogota"));
         SellerLedgerJdbcStore ledgerStore = new SellerLedgerJdbcStore(jdbc);
-        SellerProceedsService proceeds = new SellerProceedsService(new ConsignmentJdbcStore(jdbc), ledgerStore, clock, "STORE");
-        OfferStockService collecting = new OfferStockService(new OfferSaleJdbcStore(jdbc), clock, null, proceeds);
+        MpTestServices.SellerProceeds proceeds = MpTestServices.sellerProceeds(new ConsignmentJdbcStore(jdbc), ledgerStore, clock, "STORE");
+        OfferStock collecting = MpTestServices.offerStock(new OfferSaleJdbcStore(jdbc), clock, null, null,
+                proceeds.sales, proceeds.reversals);
         long seller = seller(COMPANY, "EXTERNAL", "Cuero Fino", "APPROVED");
         long sellerOffer = offer(COMPANY, seller, 101, "95000", 5, "ACTIVE");
 
@@ -288,15 +288,15 @@ class PurchaseFlowIT {
         // Reembolso por reclamo: nunca más de lo que le queda abonado por la orden; repetir la clave no duplica.
         long d1 = dispute(order, seller);
         long d2 = dispute(order, seller);
-        assertThat(proceeds.refund(COMPANY, seller, order, "ORD", "DSP-REFUND:" + d1, new BigDecimal("50000"), null, "u-1", "demo"))
+        assertThat(proceeds.refunds.refund(COMPANY, seller, order, "ORD", "DSP-REFUND:" + d1, new BigDecimal("50000"), null, "u-1", "demo"))
                 .isEqualByComparingTo("50000");
-        assertThat(proceeds.refund(COMPANY, seller, order, "ORD", "DSP-REFUND:" + d1, new BigDecimal("50000"), null, "u-1", "demo"))
+        assertThat(proceeds.refunds.refund(COMPANY, seller, order, "ORD", "DSP-REFUND:" + d1, new BigDecimal("50000"), null, "u-1", "demo"))
                 .isZero();
         assertThat(ledgerStore.netSaleCredits(COMPANY, order)).isEqualByComparingTo("140000");
-        assertThat(proceeds.refund(COMPANY, seller, order, "ORD", "DSP-REFUND:" + d2, new BigDecimal("900000"), null, "u-1", "demo"))
+        assertThat(proceeds.refunds.refund(COMPANY, seller, order, "ORD", "DSP-REFUND:" + d2, new BigDecimal("900000"), null, "u-1", "demo"))
                 .isEqualByComparingTo("140000");
         long unpaid = order(purchase, seller, "PENDING", "1000");
-        assertThat(proceeds.refund(COMPANY, seller, unpaid, "X", "DSP-REFUND:" + dispute(unpaid, seller), BigDecimal.TEN, null,
+        assertThat(proceeds.refunds.refund(COMPANY, seller, unpaid, "X", "DSP-REFUND:" + dispute(unpaid, seller), BigDecimal.TEN, null,
                 "u-1", "demo")).isZero(); // orden que la tienda no cobró
 
         // Cancelar lo pagado reversa solo lo que quede abonado (aquí ya nada).
@@ -317,8 +317,10 @@ class PurchaseFlowIT {
         assertThat(ledger(seller)).hasSize(5).endsWith("MARKETPLACE_SALE -95000.00", "MARKETPLACE_REVERSAL 95000.00");
 
         // Si los cobra el vendedor (SELLER), no se abona nada.
-        OfferStockService sellerCollects = new OfferStockService(new OfferSaleJdbcStore(jdbc), clock, null,
-                new SellerProceedsService(new ConsignmentJdbcStore(jdbc), ledgerStore, clock, "SELLER"));
+        MpTestServices.SellerProceeds sellerProceeds = MpTestServices.sellerProceeds(new ConsignmentJdbcStore(jdbc), ledgerStore,
+                clock, "SELLER");
+        OfferStock sellerCollects = MpTestServices.offerStock(new OfferSaleJdbcStore(jdbc), clock, null, null,
+                sellerProceeds.sales, sellerProceeds.reversals);
         long other = order(purchase, seller, "PENDING", "95000");
         long otherLine = line(other, 1);
         jdbc.update("UPDATE product_orders SET total = 95000, offer_id = :o WHERE id_product_order = :l",

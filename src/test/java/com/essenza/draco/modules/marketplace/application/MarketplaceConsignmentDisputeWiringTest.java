@@ -31,9 +31,6 @@ import com.essenza.draco.modules.marketplace.application.input.dispute.SearchDis
 import com.essenza.draco.modules.marketplace.application.port.ConsignmentStore;
 import com.essenza.draco.modules.marketplace.application.port.DisputeStore;
 import com.essenza.draco.modules.marketplace.application.port.SellerLedgerStore;
-import com.essenza.draco.modules.marketplace.application.service.BuyerClaimService;
-import com.essenza.draco.modules.marketplace.application.service.ConsignmentService;
-import com.essenza.draco.modules.marketplace.application.service.DisputeService;
 import com.essenza.draco.modules.marketplace.application.service.buyer_claim.CheckBuyerClaimableService;
 import com.essenza.draco.modules.marketplace.application.service.buyer_claim.FindLatestBuyerClaimService;
 import com.essenza.draco.modules.marketplace.application.service.buyer_claim.OpenBuyerClaimService;
@@ -84,13 +81,12 @@ class MarketplaceConsignmentDisputeWiringTest {
                 CalculateConsignmentUnitDaysService.class, SearchConsignmentStockService.class, GetConsignmentStatsService.class,
                 SearchConsignmentMovementsService.class, SearchConsignmentDocumentsService.class, GetConsignmentDocumentService.class,
                 ListConsignmentSellerOptionsService.class, ListConsignmentWarehouseOptionsService.class,
-                ConsignmentService.class,
+                com.essenza.draco.modules.marketplace.application.service.consignment.ConsignmentReturnsAdapter.class,
                 DisputeSupport.class,
                 OpenDisputeService.class, RespondDisputeService.class, ResolveDisputeService.class, CancelDisputeService.class,
                 GetDisputeService.class, SearchDisputesService.class, GetDisputeStatsService.class, FindOrderDisputeService.class,
-                DisputeService.class,
                 CheckBuyerClaimableService.class, FindLatestBuyerClaimService.class, OpenBuyerClaimService.class,
-                BuyerClaimService.class);
+                com.essenza.draco.modules.marketplace.application.service.buyer_claim.BuyerClaimsAdapter.class);
         context.refresh();
     }
 
@@ -121,9 +117,11 @@ class MarketplaceConsignmentDisputeWiringTest {
     }
 
     @Test
-    void sharedSpiContractsHaveASingleFacadeBean() {
-        // Los consumidores de otros módulos inyectan los SPI compartidos: solo las fachadas los implementan.
-        assertThat(context.getBean(ConsignmentReturns.class)).isInstanceOf(ConsignmentService.class);
-        assertThat(context.getBean(BuyerClaims.class)).isInstanceOf(BuyerClaimService.class);
+    void sharedSpiContractsHaveASingleAdapterBean() {
+        // Los consumidores de otros módulos inyectan los SPI compartidos: los adaptadores los implementan.
+        assertThat(context.getBean(ConsignmentReturns.class))
+                .isInstanceOf(com.essenza.draco.modules.marketplace.application.service.consignment.ConsignmentReturnsAdapter.class);
+        assertThat(context.getBean(BuyerClaims.class))
+                .isInstanceOf(com.essenza.draco.modules.marketplace.application.service.buyer_claim.BuyerClaimsAdapter.class);
     }
 }

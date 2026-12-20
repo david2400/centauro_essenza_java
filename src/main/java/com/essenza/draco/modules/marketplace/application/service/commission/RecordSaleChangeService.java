@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.commission;
 
+import com.essenza.draco.modules.marketplace.application.input.commission.RecordSaleChangeUseCase;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
@@ -15,7 +16,7 @@ import com.essenza.draco.shared.common.marketplace.SellerCommissions.SaleChange;
 /** Registra el efecto de cada cambio de estado de una venta de vendedor externo (dentro de la transacción de ventas). */
 @Service
 @Transactional
-public class RecordSaleChangeService {
+public class RecordSaleChangeService implements RecordSaleChangeUseCase {
 
     private final CommissionStore commissions;
     private final Clock clock;

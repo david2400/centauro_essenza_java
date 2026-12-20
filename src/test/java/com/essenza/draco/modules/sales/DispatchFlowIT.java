@@ -25,8 +25,12 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.DispatchRowDto;
+import com.essenza.draco.modules.sales.application.services.dispatch.BackfillDispatchPromisesService;
+import com.essenza.draco.modules.sales.application.services.dispatch.DispatchSupport;
+import com.essenza.draco.modules.sales.application.services.dispatch.GetDispatchPromiseService;
+import com.essenza.draco.modules.sales.application.services.dispatch.GetDispatchStatsService;
+import com.essenza.draco.modules.sales.application.services.dispatch.SearchDispatchesService;
 import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.DispatchStatsDto;
-import com.essenza.draco.modules.sales.application.services.dispatch.DispatchService;
 import com.essenza.draco.modules.sales.infrastructure.outbound.repositories.dispatch.DispatchJdbcAdapter;
 import com.essenza.draco.shared.common.web.PageableFactory;
 import com.essenza.draco.shared.exceptions.ForbiddenException;
@@ -46,7 +50,10 @@ class DispatchFlowIT {
     static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-09T15:00:00Z"), ZoneId.of("America/Bogota"));
     static RequestActor actor = new RequestActor(COMPANY, "u-1", "demo", MANAGE);
     static NamedParameterJdbcTemplate jdbc;
-    static DispatchService dispatch;
+    static GetDispatchPromiseService dispatchPromise;
+    static SearchDispatchesService searchDispatches;
+    static GetDispatchStatsService dispatchStats;
+    static BackfillDispatchPromisesService backfillDispatches;
     static long vendor;
     static long foreign;
     static long carrier;
@@ -63,7 +70,11 @@ class DispatchFlowIT {
                 "mp_seller_events", "mp_seller_documents", "mp_seller_contacts", "mp_sellers", "mp_plans")) {
             jdbc.update("DELETE FROM " + t, new MapSqlParameterSource());
         }
-        dispatch = new DispatchService(new DispatchJdbcAdapter(jdbc), () -> actor, 1, CLOCK);
+        DispatchSupport dispatchSupport = new DispatchSupport(new DispatchJdbcAdapter(jdbc), () -> actor, 1, CLOCK);
+        dispatchPromise = new GetDispatchPromiseService(dispatchSupport);
+        searchDispatches = new SearchDispatchesService(dispatchSupport);
+        dispatchStats = new GetDispatchStatsService(dispatchSupport);
+        backfillDispatches = new BackfillDispatchPromisesService(dispatchSupport, dispatchPromise);
         vendor = seller(COMPANY, "Moda Andina");
         foreign = seller(3, "Otra empresa");
         jdbc.update("INSERT INTO carriers (name) VALUES ('Envía IT')", new MapSqlParameterSource());
@@ -129,16 +140,16 @@ class DispatchFlowIT {
     }
 
     static List<DispatchRowDto> search(String view, String seller, String q) {
-        return dispatch.search(view, seller, q, PageableFactory.of(0, 50, null, Set.of("shipBy"), Sort.by(Sort.Order.asc("shipBy"))))
+        return searchDispatches.search(view, seller, q, PageableFactory.of(0, 50, null, Set.of("shipBy"), Sort.by(Sort.Order.asc("shipBy"))))
                 .getContent();
     }
 
     @Test @Order(1)
     void promiseUsesOfferHandlingDaysOrStoreDefault() {
-        assertThat(dispatch.promise(ownLate)).isEqualTo(LocalDate.of(2026, 11, 6)); // jueves + 1 día hábil
-        assertThat(dispatch.promise(vendorNew)).isEqualTo(LocalDate.of(2026, 11, 12)); // lunes + 3 (oferta)
+        assertThat(dispatchPromise.promise(ownLate)).isEqualTo(LocalDate.of(2026, 11, 6)); // jueves + 1 día hábil
+        assertThat(dispatchPromise.promise(vendorNew)).isEqualTo(LocalDate.of(2026, 11, 12)); // lunes + 3 (oferta)
         assertThat(shipBy(vendorNew)).isEqualTo(LocalDate.of(2026, 11, 12));
-        assertThat(dispatch.promise(pos)).isNull(); // caja: no se despacha
+        assertThat(dispatchPromise.promise(pos)).isNull(); // caja: no se despacha
         assertThat(shipBy(pos)).isNull();
     }
 
@@ -168,7 +179,7 @@ class DispatchFlowIT {
 
     @Test @Order(3)
     void statsAndOnTimeRate() {
-        DispatchStatsDto stats = dispatch.stats();
+        DispatchStatsDto stats = dispatchStats.stats();
         assertThat(stats.toShip()).isEqualTo(3);
         assertThat(stats.overdue()).isEqualTo(1);
         assertThat(stats.dueToday()).isZero();
@@ -186,9 +197,9 @@ class DispatchFlowIT {
 
     @Test @Order(4)
     void backfillFillsOpenOrdersOnlyOnce() {
-        assertThat(dispatch.backfill().updated()).isEqualTo(1);
+        assertThat(backfillDispatches.backfill().updated()).isEqualTo(1);
         assertThat(shipBy(legacy)).isEqualTo(LocalDate.of(2026, 11, 9)); // viernes + 1 día hábil = lunes
-        assertThat(dispatch.backfill().updated()).isZero();
+        assertThat(backfillDispatches.backfill().updated()).isZero();
         assertThat(shipBy(foreignOrder)).isEqualTo(LocalDate.of(2026, 11, 6)); // otra empresa: no se toca
         assertThat(search("DUE_TODAY", null, null)).extracting(DispatchRowDto::orderNumber).containsExactly("ORD-7");
     }
@@ -199,9 +210,9 @@ class DispatchFlowIT {
         try {
             actor = new RequestActor(COMPANY, "u-2", "lector", Set.of("VENTAS.VER"));
             assertThat(search(null, null, null)).hasSize(3);
-            assertThatThrownBy(() -> dispatch.backfill()).isInstanceOf(ForbiddenException.class);
+            assertThatThrownBy(() -> backfillDispatches.backfill()).isInstanceOf(ForbiddenException.class);
             actor = new RequestActor(COMPANY, "u-3", "sin permisos", Set.of());
-            assertThatThrownBy(() -> dispatch.stats()).isInstanceOf(ForbiddenException.class);
+            assertThatThrownBy(() -> dispatchStats.stats()).isInstanceOf(ForbiddenException.class);
             actor = new RequestActor(3, "u-9", "otra", MANAGE);
             assertThat(search(null, null, null)).extracting(DispatchRowDto::orderNumber).containsExactly("ORD-1", "ORD-6", "ORD-7"); // propias + su vendedor
         } finally {

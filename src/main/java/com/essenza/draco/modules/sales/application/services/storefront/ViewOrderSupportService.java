@@ -18,7 +18,7 @@ public class ViewOrderSupportService implements ViewOrderSupportUseCase {
     @Override
     @Transactional(readOnly = true)
     public OrderSupportDto view(String token, String clientKey) {
-        long company = support.store.storeCompany();
-        return support.view(company, support.support.subOrders(support.store.purchaseFor(token, clientKey)));
+        long company = support.company();
+        return support.view(company, support.support.subOrders(support.purchaseFor(token, clientKey)));
     }
 }

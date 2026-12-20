@@ -24,7 +24,13 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.CustomerDetailDto;
 import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.CustomerSummaryDto;
 import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.SaveCustomerRequest;
-import com.essenza.draco.modules.sales.application.services.customer.CustomerService;
+import com.essenza.draco.modules.sales.application.services.customer.CreateCustomerService;
+import com.essenza.draco.modules.sales.application.services.customer.CustomerSupport;
+import com.essenza.draco.modules.sales.application.services.customer.FindCustomerByDocumentService;
+import com.essenza.draco.modules.sales.application.services.customer.GetCustomerService;
+import com.essenza.draco.modules.sales.application.services.customer.ImportCustomersFromOrdersService;
+import com.essenza.draco.modules.sales.application.services.customer.SearchCustomersService;
+import com.essenza.draco.modules.sales.application.services.customer.UpdateCustomerService;
 import com.essenza.draco.modules.sales.application.services.customer.CustomerSync;
 import com.essenza.draco.modules.sales.domain.model.order.CustomerInfo;
 import com.essenza.draco.modules.sales.infrastructure.outbound.repositories.customer.CustomerJdbcAdapter;
@@ -45,7 +51,12 @@ class CustomerFlowIT {
     static final Set<String> MANAGE = Set.of("VENTAS.VER", "VENTAS.GESTIONAR");
     static RequestActor actor = new RequestActor(2, "u-1", "demo", MANAGE);
     static NamedParameterJdbcTemplate jdbc;
-    static CustomerService customers;
+    static SearchCustomersService searchCustomers;
+    static GetCustomerService getCustomer;
+    static FindCustomerByDocumentService findCustomerByDocument;
+    static CreateCustomerService createCustomer;
+    static UpdateCustomerService updateCustomer;
+    static ImportCustomersFromOrdersService importCustomers;
 
     @BeforeAll
     static void setUp() {
@@ -66,8 +77,14 @@ class CustomerFlowIT {
                 "mp_offer_reservations", "product_orders", "orders")) {
             jdbc.update("DELETE FROM " + t, new MapSqlParameterSource());
         }
-        customers = new CustomerService(new CustomerJdbcAdapter(jdbc), () -> actor,
+        CustomerSupport customerSupport = new CustomerSupport(new CustomerJdbcAdapter(jdbc), () -> actor,
                 Clock.fixed(Instant.parse("2026-11-07T15:00:00Z"), ZoneId.of("America/Bogota")));
+        searchCustomers = new SearchCustomersService(customerSupport);
+        getCustomer = new GetCustomerService(customerSupport);
+        findCustomerByDocument = new FindCustomerByDocumentService(customerSupport);
+        createCustomer = new CreateCustomerService(customerSupport);
+        updateCustomer = new UpdateCustomerService(customerSupport);
+        importCustomers = new ImportCustomersFromOrdersService(customerSupport);
         order("CC", "1020", "Ana Pérez", "ana@x.co", "DELIVERED", "100000", "20000", "2026-10-01T15:00:00Z", "ONLINE");
         order("CC", "1020", "Ana P.", "ana.nueva@x.co", "PAID", "50000", "0", "2026-11-02T15:00:00Z", "BACKOFFICE");
         order("CC", "1020", "Ana", null, "CANCELLED", "70000", "0", "2026-11-03T15:00:00Z", "ONLINE");
@@ -89,7 +106,7 @@ class CustomerFlowIT {
     }
 
     static List<CustomerSummaryDto> search(String q) {
-        return customers.search(q, PageableFactory.of(0, 50, null, Set.of(), Sort.by(Sort.Order.desc("lastOrderAt")))).getContent();
+        return searchCustomers.search(q, PageableFactory.of(0, 50, null, Set.of(), Sort.by(Sort.Order.desc("lastOrderAt")))).getContent();
     }
 
     static SaveCustomerRequest request(String doc, String name, Boolean consent, Integer lock) {
@@ -99,8 +116,8 @@ class CustomerFlowIT {
 
     @Test @Order(1)
     void importCreatesOneCustomerPerDocumentWithLatestData() {
-        assertThat(customers.importFromOrders().created()).isEqualTo(2);
-        assertThat(customers.importFromOrders().created()).isZero(); // idempotente
+        assertThat(importCustomers.importFromOrders().created()).isEqualTo(2);
+        assertThat(importCustomers.importFromOrders().created()).isZero(); // idempotente
         List<CustomerSummaryDto> list = search(null);
         assertThat(list).extracting(CustomerSummaryDto::docNumber).containsExactly("1020", "900123");
         CustomerSummaryDto ana = list.get(0);
@@ -113,7 +130,7 @@ class CustomerFlowIT {
     @Test @Order(2)
     void overviewSummarizesTheCustomer() {
         long id = search("1020").get(0).id();
-        CustomerDetailDto detail = customers.get(id);
+        CustomerDetailDto detail = getCustomer.get(id);
         var o = detail.overview();
         assertThat(o.orders()).isEqualTo(4);
         assertThat(o.activeOrders()).isEqualTo(3);
@@ -149,7 +166,7 @@ class CustomerFlowIT {
         RequestActor previous = actor;
         try {
             actor = new RequestActor(2, "u-5", "todo", Set.of("VENTAS.VER", "POSTVENTA.VER", "FACTURACION.VER"));
-            var after = customers.get(id).afterSales();
+            var after = getCustomer.get(id).afterSales();
             assertThat(after.returns().total()).isEqualTo(2);
             assertThat(after.returns().open()).isEqualTo(1);
             assertThat(after.returns().refunded()).isEqualByComparingTo("20000");
@@ -161,12 +178,12 @@ class CustomerFlowIT {
             assertThat(after.invoices().recent()).extracting(i -> i.number()).containsExactly("SETP-2", "NC-1", "SETP-1");
 
             actor = new RequestActor(2, "u-2", "solo ventas", Set.of("VENTAS.VER"));
-            var limited = customers.get(id).afterSales();
+            var limited = getCustomer.get(id).afterSales();
             assertThat(limited.returns()).isNull();
             assertThat(limited.invoices()).isNull();
             actor = new RequestActor(2, "u-4", "postventa", Set.of("VENTAS.VER", "POSTVENTA.VER"));
-            assertThat(customers.get(id).afterSales().returns()).isNotNull();
-            assertThat(customers.get(id).afterSales().invoices()).isNull();
+            assertThat(getCustomer.get(id).afterSales().returns()).isNotNull();
+            assertThat(getCustomer.get(id).afterSales().invoices()).isNull();
         } finally {
             actor = previous;
             // Otros IT borran órdenes sin conocer la posventa: se limpia aquí.
@@ -217,19 +234,19 @@ class CustomerFlowIT {
 
     @Test @Order(4)
     void createUpdateConsentAndConcurrency() {
-        CustomerDetailDto created = customers.create(request("55.123", "Luis Gómez", true, null));
+        CustomerDetailDto created = createCustomer.create(request("55.123", "Luis Gómez", true, null));
         assertThat(created.docNumber()).isEqualTo("55123");
         assertThat(created.source()).isEqualTo("PANEL");
         assertThat(created.consentAt()).isNotNull();
         assertThat(created.overview().orders()).isZero();
-        assertThatThrownBy(() -> customers.create(request("55123", "Otro", false, null))).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> createCustomer.create(request("55123", "Otro", false, null))).isInstanceOf(ConflictException.class);
 
-        CustomerDetailDto updated = customers.update(created.id(), request("55123", "Luis A. Gómez", true, created.lockVersion()));
+        CustomerDetailDto updated = updateCustomer.update(created.id(), request("55123", "Luis A. Gómez", true, created.lockVersion()));
         assertThat(updated.name()).isEqualTo("Luis A. Gómez");
         assertThat(updated.consentAt()).isEqualTo(created.consentAt());
-        assertThatThrownBy(() -> customers.update(created.id(), request("55123", "Viejo", true, created.lockVersion())))
+        assertThatThrownBy(() -> updateCustomer.update(created.id(), request("55123", "Viejo", true, created.lockVersion())))
                 .isInstanceOf(ConflictException.class);
-        CustomerDetailDto revoked = customers.update(created.id(), request("55123", "Luis A. Gómez", false, updated.lockVersion()));
+        CustomerDetailDto revoked = updateCustomer.update(created.id(), request("55123", "Luis A. Gómez", false, updated.lockVersion()));
         assertThat(revoked.marketingConsent()).isFalse();
         assertThat(revoked.consentAt()).isNull();
     }
@@ -241,17 +258,17 @@ class CustomerFlowIT {
         // Documento nuevo: crea el cliente con origen ORDERS.
         assertThat(sync.fromOrder(CustomerInfo.of(null, null, "CE", "77.001", "Carla Ruiz", null, "3109998877", null, null))).isTrue();
         CustomerSummaryDto carla = search("77001").get(0);
-        CustomerDetailDto created = customers.get(carla.id());
+        CustomerDetailDto created = getCustomer.get(carla.id());
         assertThat(created.source()).isEqualTo("ORDERS");
         assertThat(created.marketingConsent()).isFalse();
         assertThat(created.email()).isNull();
-        assertThat(customers.findByDocument("ce", "77 001").id()).isEqualTo(carla.id());
-        assertThat(customers.findByDocument("CC", "77001").id()).isNull();
+        assertThat(findCustomerByDocument.findByDocument("ce", "77 001").id()).isEqualTo(carla.id());
+        assertThat(findCustomerByDocument.findByDocument("CC", "77001").id()).isNull();
 
         // Orden posterior: completa lo vacío, no cambia nombre ni teléfono y sube la versión.
         assertThat(sync.fromOrder(CustomerInfo.of(null, null, "CE", "77001", "C. Ruiz", "carla@x.co", "3000000000",
                 "Cl 10 # 5-20", "Cali"))).isTrue();
-        CustomerDetailDto filled = customers.get(carla.id());
+        CustomerDetailDto filled = getCustomer.get(carla.id());
         assertThat(filled.name()).isEqualTo("Carla Ruiz");
         assertThat(filled.phone()).isEqualTo("3109998877");
         assertThat(filled.email()).isEqualTo("carla@x.co");
@@ -260,19 +277,19 @@ class CustomerFlowIT {
 
         // Sin nada que completar: no toca la fila (la edición abierta en el panel no entra en conflicto).
         sync.fromOrder(CustomerInfo.of(null, null, "CE", "77001", "Otra", "otra@x.co", null, null, null));
-        assertThat(customers.get(carla.id()).email()).isEqualTo("carla@x.co");
-        assertThat(customers.get(carla.id()).lockVersion()).isEqualTo(filled.lockVersion());
+        assertThat(getCustomer.get(carla.id()).email()).isEqualTo("carla@x.co");
+        assertThat(getCustomer.get(carla.id()).lockVersion()).isEqualTo(filled.lockVersion());
 
         // Sin documento o sin nombre: no se registra.
         assertThat(sync.fromOrder(CustomerInfo.of(null, null, null, null, "Anónimo", "a@x.co", null, null, null))).isFalse();
         assertThat(sync.fromOrder(CustomerInfo.of(null, null, "CC", "8080", null, "b@x.co", null, null, null))).isFalse();
 
         // El consentimiento dado en el panel se conserva aunque llegue otra orden.
-        CustomerDetailDto consented = customers.update(carla.id(), new SaveCustomerRequest(null, "CE", "77001", "Carla Ruiz",
+        CustomerDetailDto consented = updateCustomer.update(carla.id(), new SaveCustomerRequest(null, "CE", "77001", "Carla Ruiz",
                 "carla@x.co", "3109998877", "Cl 10 # 5-20", "Cali", null, true, null, filled.lockVersion()));
         sync.fromOrder(CustomerInfo.of(null, null, "CE", "77001", "Carla", null, null, null, null));
-        assertThat(customers.get(carla.id()).marketingConsent()).isTrue();
-        assertThat(customers.get(carla.id()).consentAt()).isEqualTo(consented.consentAt());
+        assertThat(getCustomer.get(carla.id()).marketingConsent()).isTrue();
+        assertThat(getCustomer.get(carla.id()).consentAt()).isEqualTo(consented.consentAt());
 
         // Otra empresa: el mismo documento es otro cliente.
         RequestActor previous = actor;
@@ -292,12 +309,12 @@ class CustomerFlowIT {
         RequestActor previous = actor;
         try {
             actor = new RequestActor(3, "u-9", "otra", MANAGE);
-            assertThatThrownBy(() -> customers.get(id)).isInstanceOf(NotFoundException.class);
+            assertThatThrownBy(() -> getCustomer.get(id)).isInstanceOf(NotFoundException.class);
             assertThat(search(null)).isEmpty();
             actor = new RequestActor(2, "u-2", "lector", Set.of("VENTAS.VER"));
-            assertThat(customers.get(id).name()).isEqualTo("Ana");
-            assertThatThrownBy(() -> customers.create(request("777", "X", false, null))).isInstanceOf(ForbiddenException.class);
-            assertThatThrownBy(() -> customers.importFromOrders()).isInstanceOf(ForbiddenException.class);
+            assertThat(getCustomer.get(id).name()).isEqualTo("Ana");
+            assertThatThrownBy(() -> createCustomer.create(request("777", "X", false, null))).isInstanceOf(ForbiddenException.class);
+            assertThatThrownBy(() -> importCustomers.importFromOrders()).isInstanceOf(ForbiddenException.class);
             actor = new RequestActor(2, "u-3", "sin permisos", Set.of());
             assertThatThrownBy(() -> search(null)).isInstanceOf(ForbiddenException.class);
         } finally {

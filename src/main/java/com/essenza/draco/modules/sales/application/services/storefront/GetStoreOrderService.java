@@ -22,6 +22,6 @@ public class GetStoreOrderService implements GetStoreOrderUseCase {
     public OrderViewDto order(String token, String clientKey) {
         long company = support.company();
         long purchaseId = support.purchaseOf(token, company, clientKey);
-        return ActorScope.runAs(StorefrontSupport.actor(company), () -> support.view(support.purchases.get(purchaseId)));
+        return ActorScope.runAs(StorefrontSupport.actor(company), () -> support.view(support.getPurchase.get(purchaseId)));
     }
 }

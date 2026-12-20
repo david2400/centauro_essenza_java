@@ -27,8 +27,12 @@ import com.essenza.draco.modules.sales.application.output.storefront.StorefrontS
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontSupportStore.MessageRow;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontSupportStore.SubOrderRef;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontSupportStore.ThreadRow;
-import com.essenza.draco.modules.sales.application.services.storefront.StorefrontService;
-import com.essenza.draco.modules.sales.application.services.storefront.StorefrontSupportService;
+import com.essenza.draco.modules.sales.application.services.storefront.OpenOrderClaimService;
+import com.essenza.draco.modules.sales.application.services.storefront.ReplySupportThreadService;
+import com.essenza.draco.modules.sales.application.services.storefront.SendOrderMessageService;
+import com.essenza.draco.modules.sales.application.services.storefront.StorefrontSupport;
+import com.essenza.draco.modules.sales.application.services.storefront.SupportMessageSupport;
+import com.essenza.draco.modules.sales.application.services.storefront.ViewOrderSupportService;
 import com.essenza.draco.modules.sales.domain.model.order.OrderRuleViolation;
 import com.essenza.draco.shared.common.marketplace.BuyerClaims;
 import com.essenza.draco.shared.exceptions.NotFoundException;
@@ -39,17 +43,18 @@ class StorefrontSupportServiceTest {
 
     static final long COMPANY = 7;
     static final Instant AT = Instant.parse("2026-11-27T15:00:00Z");
-    StorefrontService store = mock(StorefrontService.class);
+    StorefrontSupport storefront = mock(StorefrontSupport.class);
     StorefrontSupportStore support = mock(StorefrontSupportStore.class);
     BuyerClaims claims = mock(BuyerClaims.class);
     ClienteHooksUseCase hooks = mock(ClienteHooksUseCase.class);
     ActorProvider actors = mock(ActorProvider.class);
-    StorefrontSupportService service = new StorefrontSupportService(store, support, claims, hooks, actors);
+    SupportMessageSupport messageSupport = new SupportMessageSupport(storefront, support, claims, hooks, actors, java.time.Clock.systemUTC());
+    Threads service = new Threads(messageSupport);
 
     @BeforeEach
     void setUp() {
-        when(store.storeCompany()).thenReturn(COMPANY);
-        when(store.purchaseFor("tok", "1.1.1.1")).thenReturn(40L);
+        when(storefront.company()).thenReturn(COMPANY);
+        when(storefront.purchaseOf("tok", COMPANY, "1.1.1.1")).thenReturn(40L);
         when(support.subOrders(40)).thenReturn(List.of(new SubOrderRef(1, "ORD-1", "DELIVERED", false),
                 new SubOrderRef(2, "ORD-2", "SHIPPED", true)));
         when(claims.claimable("SHIPPED")).thenReturn(true);
@@ -100,5 +105,38 @@ class StorefrontSupportServiceTest {
         var thread = service.reply(2, "Ya va en camino");
         assertThat(thread.summary().awaitingReply()).isFalse();
         verify(hooks).orderMessage(2, 9);
+    }
+
+    /** Superficie de la ayuda con la compra sobre los servicios por operacion (antes la fachada StorefrontSupportService). */
+    static class Threads {
+        final ViewOrderSupportService viewService;
+        final SendOrderMessageService messageService;
+        final OpenOrderClaimService claimService;
+        final ReplySupportThreadService replyService;
+
+        Threads(SupportMessageSupport support) {
+            this.viewService = new ViewOrderSupportService(support);
+            this.messageService = new SendOrderMessageService(support);
+            this.claimService = new OpenOrderClaimService(support);
+            this.replyService = new ReplySupportThreadService(support);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderSupportDto view(String token, String clientKey) {
+            return viewService.view(token, clientKey);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderSupportDto message(
+                String token, com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderMessageRequest request, String clientKey) {
+            return messageService.message(token, request, clientKey);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderSupportDto claim(
+                String token, com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderClaimRequest request, String clientKey) {
+            return claimService.claim(token, request, clientKey);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.PanelThreadDto reply(long orderId, String text) {
+            return replyService.reply(orderId, text);
+        }
     }
 }

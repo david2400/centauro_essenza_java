@@ -23,8 +23,13 @@ import com.essenza.draco.modules.sales.application.output.storefront.StorefrontQ
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontQuestionStore.QuestionPage;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontQuestionStore.QuestionRow;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore;
-import com.essenza.draco.modules.sales.application.services.storefront.StorefrontQuestionService;
-import com.essenza.draco.modules.sales.application.services.storefront.StorefrontService;
+import com.essenza.draco.modules.sales.application.services.storefront.AnswerStorefrontQuestionService;
+import com.essenza.draco.modules.sales.application.services.storefront.AskStorefrontQuestionService;
+import com.essenza.draco.modules.sales.application.services.storefront.HideStorefrontQuestionService;
+import com.essenza.draco.modules.sales.application.services.storefront.ListAnsweredQuestionsService;
+import com.essenza.draco.modules.sales.application.services.storefront.QuestionSupport;
+import com.essenza.draco.modules.sales.application.services.storefront.SearchQuestionInboxService;
+import com.essenza.draco.modules.sales.application.services.storefront.StorefrontSupport;
 import com.essenza.draco.modules.sales.domain.model.order.OrderRuleViolation;
 import com.essenza.draco.shared.exceptions.ConflictException;
 import com.essenza.draco.shared.exceptions.NotFoundException;
@@ -34,16 +39,54 @@ import com.essenza.draco.shared.security.RequestActor;
 class StorefrontQuestionServiceTest {
 
     static final long COMPANY = 7;
-    StorefrontService store = mock(StorefrontService.class);
+    StorefrontSupport storefront = mock(StorefrontSupport.class);
     StorefrontReadStore read = mock(StorefrontReadStore.class);
     StorefrontQuestionStore questions = mock(StorefrontQuestionStore.class);
     ActorProvider actors = mock(ActorProvider.class);
-    StorefrontQuestionService service = new StorefrontQuestionService(store, read, questions, actors);
+    QuestionSupport support = new QuestionSupport(storefront, read, questions, actors, java.time.Clock.systemUTC());
+    Questions service = new Questions(support);
 
     @BeforeEach
     void setUp() {
-        when(store.storeCompany()).thenReturn(COMPANY);
+        when(storefront.company()).thenReturn(COMPANY);
         when(read.productBySlug("camisa-lino")).thenReturn(Optional.of(3L));
+    }
+
+    /** Superficie de las preguntas sobre los servicios por operacion (antes la fachada StorefrontQuestionService). */
+    static class Questions {
+        final ListAnsweredQuestionsService answeredService;
+        final AskStorefrontQuestionService askService;
+        final SearchQuestionInboxService inboxService;
+        final AnswerStorefrontQuestionService answerService;
+        final HideStorefrontQuestionService hideService;
+
+        Questions(QuestionSupport support) {
+            this.answeredService = new ListAnsweredQuestionsService(support);
+            this.askService = new AskStorefrontQuestionService(support);
+            this.inboxService = new SearchQuestionInboxService(support);
+            this.answerService = new AnswerStorefrontQuestionService(support);
+            this.hideService = new HideStorefrontQuestionService(support);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.QuestionDto> answered(String slugOrId, int page) {
+            return answeredService.answered(slugOrId, page);
+        }
+
+        void ask(String slugOrId, String text, String clientKey) {
+            askService.ask(slugOrId, text, clientKey);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PanelQuestionDto> inbox(String status, int page) {
+            return inboxService.inbox(status, page);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PanelQuestionDto answer(long id, String text) {
+            return answerService.answer(id, text);
+        }
+
+        void hide(long id) {
+            hideService.hide(id);
+        }
     }
 
     static QuestionRow row(long id, String status, String answer) {

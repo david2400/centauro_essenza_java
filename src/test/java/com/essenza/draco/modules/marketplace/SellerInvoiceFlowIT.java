@@ -26,7 +26,6 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import com.essenza.draco.modules.marketplace.application.dto.SellerInvoiceDtos.IssueRequest;
 import com.essenza.draco.modules.marketplace.application.dto.SellerInvoiceDtos.SellerPeriodDto;
 import com.essenza.draco.modules.marketplace.application.port.SellerLedgerStore;
-import com.essenza.draco.modules.marketplace.application.service.SellerInvoiceService;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.SellerInvoiceJdbcStore;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.SellerLedgerJdbcStore;
 import com.essenza.draco.shared.common.billing.ServiceInvoicing;
@@ -44,7 +43,7 @@ class SellerInvoiceFlowIT {
     static RequestActor actor = new RequestActor(COMPANY, "u-1", "Contabilidad", Set.of("COMISIONES.VER", "COMISIONES.GESTIONAR"));
     static NamedParameterJdbcTemplate jdbc;
     static SellerLedgerJdbcStore ledger;
-    static SellerInvoiceService service;
+    static MpTestServices.SellerInvoices service;
     static long vendor, noEmail;
     static final List<ServiceInvoicing.Request> SENT = new ArrayList<>();
 
@@ -87,7 +86,7 @@ class SellerInvoiceFlowIT {
                 System.getenv().getOrDefault("MARKETPLACE_IT_DB_PASSWORD", "")));
         clean();
         ledger = new SellerLedgerJdbcStore(jdbc);
-        service = new SellerInvoiceService(new SellerInvoiceJdbcStore(jdbc), FAKE, () -> actor,
+        service = MpTestServices.sellerInvoices(new SellerInvoiceJdbcStore(jdbc), FAKE, () -> actor,
                 Clock.fixed(Instant.parse("2026-11-09T15:00:00Z"), ZoneId.of("America/Bogota")), "");
         vendor = seller("Moda Andina SAS", "ventas@moda.co");
         noEmail = seller("Sin Correo SAS", null);
@@ -128,7 +127,7 @@ class SellerInvoiceFlowIT {
     }
 
     static SellerPeriodDto row(long seller) {
-        return service.preview("2026-10").sellers().stream().filter(s -> s.sellerId() == seller).findFirst().orElse(null);
+        return service.preview.preview("2026-10").sellers().stream().filter(s -> s.sellerId() == seller).findFirst().orElse(null);
     }
 
     @Test
@@ -142,8 +141,8 @@ class SellerInvoiceFlowIT {
         assertThat(preview.invoice()).isNull();
         assertThat(row(noEmail).missing()).contains("correo (para enviarle la factura)");
 
-        assertThatThrownBy(() -> service.issue(new IssueRequest("2026-11", null))).hasMessageContaining("meses cerrados");
-        var result = service.issue(new IssueRequest("2026-10", List.of(vendor, noEmail)));
+        assertThatThrownBy(() -> service.issue.issue(new IssueRequest("2026-11", null))).hasMessageContaining("meses cerrados");
+        var result = service.issue.issue(new IssueRequest("2026-10", List.of(vendor, noEmail)));
         assertThat(result.issued()).isEqualTo(1);
         assertThat(result.errors()).singleElement().asString().contains("Sin Correo SAS");
         assertThat(SENT).singleElement().satisfies(r -> {
@@ -154,7 +153,7 @@ class SellerInvoiceFlowIT {
         assertThat(row(vendor).invoice().status()).isEqualTo("ISSUED");
         assertThat(row(vendor).invoice().total()).isEqualByComparingTo("212000");
 
-        var again = service.issue(new IssueRequest("2026-10", List.of(vendor)));
+        var again = service.issue.issue(new IssueRequest("2026-10", List.of(vendor)));
         assertThat(again.issued()).isZero();
         assertThat(again.alreadyInvoiced()).isEqualTo(1);
         assertThat(SENT).hasSize(1);
@@ -162,13 +161,13 @@ class SellerInvoiceFlowIT {
         RequestActor previous = actor;
         try {
             actor = new RequestActor(COMPANY, "u-2", "Consulta", Set.of("COMISIONES.VER"));
-            assertThat(service.preview("2026-10").invoiced()).isEqualTo(1);
-            assertThatThrownBy(() -> service.issue(new IssueRequest("2026-10", null))).isInstanceOf(ForbiddenException.class);
+            assertThat(service.preview.preview("2026-10").invoiced()).isEqualTo(1);
+            assertThatThrownBy(() -> service.issue.issue(new IssueRequest("2026-10", null))).isInstanceOf(ForbiddenException.class);
             actor = new RequestActor(3, "u-9", "Otra", Set.of("COMISIONES.VER"));
-            assertThat(service.preview("2026-10").sellers()).isEmpty();
+            assertThat(service.preview.preview("2026-10").sellers()).isEmpty();
         } finally {
             actor = previous;
         }
-        assertThatThrownBy(() -> service.preview("octubre")).hasMessageContaining("AAAA-MM");
+        assertThatThrownBy(() -> service.preview.preview("octubre")).hasMessageContaining("AAAA-MM");
     }
 }

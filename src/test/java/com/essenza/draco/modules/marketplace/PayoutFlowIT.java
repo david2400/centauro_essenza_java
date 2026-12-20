@@ -31,7 +31,6 @@ import com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.PayeeDto
 import com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.ReasonRequest;
 import com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankAccountRequest;
 import com.essenza.draco.modules.marketplace.application.port.SellerLedgerStore;
-import com.essenza.draco.modules.marketplace.application.service.PayoutService;
 import com.essenza.draco.modules.marketplace.domain.MarketplaceRuleViolation;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.PayoutJdbcStore;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.SellerLedgerJdbcStore;
@@ -51,7 +50,7 @@ class PayoutFlowIT {
     static RequestActor actor = MANAGER;
     static NamedParameterJdbcTemplate jdbc;
     static SellerLedgerJdbcStore ledger;
-    static PayoutService payouts;
+    static MpTestServices.Payouts payouts;
     static long vendor, noBank, foreign, deliveredLine, pendingOrder, pendingLine, batchId;
 
     @BeforeAll
@@ -63,7 +62,7 @@ class PayoutFlowIT {
         clean();
         ledger = new SellerLedgerJdbcStore(jdbc);
         // Hoy 9-nov, retención de 7 días: se liberan las órdenes entregadas hasta el 1-nov.
-        payouts = new PayoutService(new PayoutJdbcStore(jdbc), ledger, () -> actor,
+        payouts = MpTestServices.payouts(new PayoutJdbcStore(jdbc), ledger, () -> actor,
                 Clock.fixed(Instant.parse("2026-11-09T15:00:00Z"), ZoneId.of("America/Bogota")), 7);
         vendor = seller(COMPANY, "Moda Andina");
         noBank = seller(COMPANY, "Sin Cuenta");
@@ -135,7 +134,7 @@ class PayoutFlowIT {
     }
 
     static PayeeDto payee(long seller) {
-        return payouts.preview().payees().stream().filter(p -> p.sellerId() == seller).findFirst().orElse(null);
+        return payouts.preview.preview().payees().stream().filter(p -> p.sellerId() == seller).findFirst().orElse(null);
     }
 
     static BigDecimal balance(long seller) {
@@ -151,39 +150,39 @@ class PayoutFlowIT {
         assertThat(p.bankAccount()).isNull();
         assertThat(payee(noBank).payable()).isEqualByComparingTo("30000");
         assertThat(payee(foreign)).isNull();
-        assertThat(payouts.preview().holdDays()).isEqualTo(7);
+        assertThat(payouts.preview.preview().holdDays()).isEqualTo(7);
     }
 
     @Test @Order(2)
     void bankAccountIsValidatedAndMaskedForViewers() {
         long bancolombia = bankId("BANCOLOMBIA");
-        assertThatThrownBy(() -> payouts.saveBankAccount(vendor, new SaveBankAccountRequest(bancolombia, "SAVINGS", "12", null, "Moda", "NIT",
+        assertThatThrownBy(() -> payouts.saveBankAccount.saveBankAccount(vendor, new SaveBankAccountRequest(bancolombia, "SAVINGS", "12", null, "Moda", "NIT",
                 "900123"))).isInstanceOf(MarketplaceRuleViolation.class).hasMessageContaining("dígitos");
-        assertThatThrownBy(() -> payouts.saveBankAccount(vendor, new SaveBankAccountRequest(bankId("NEQUI"), "SAVINGS", "1234567", null,
+        assertThatThrownBy(() -> payouts.saveBankAccount.saveBankAccount(vendor, new SaveBankAccountRequest(bankId("NEQUI"), "SAVINGS", "1234567", null,
                 "Moda", "NIT", "900123"))).hasMessageContaining("no admite");
-        assertThatThrownBy(() -> payouts.saveBankAccount(vendor, new SaveBankAccountRequest(999999L, "SAVINGS", "1234567", null,
+        assertThatThrownBy(() -> payouts.saveBankAccount.saveBankAccount(vendor, new SaveBankAccountRequest(999999L, "SAVINGS", "1234567", null,
                 "Moda", "NIT", "900123"))).isInstanceOf(NotFoundException.class);
         // Llave Bre-B sin entidad: sirve para cualquier banco o billetera participante.
-        var key = payouts.saveBankAccount(vendor, new SaveBankAccountRequest(null, "BRE_B_KEY", "@modaandina", "ALPHANUMERIC", "Moda",
+        var key = payouts.saveBankAccount.saveBankAccount(vendor, new SaveBankAccountRequest(null, "BRE_B_KEY", "@modaandina", "ALPHANUMERIC", "Moda",
                 "NIT", "900123456"));
         assertThat(key.bankName()).isEqualTo("Bre-B");
         assertThat(key.keyType()).isEqualTo("ALPHANUMERIC");
-        var saved = payouts.saveBankAccount(vendor, new SaveBankAccountRequest(bancolombia, "savings", "123-456-78901", null,
+        var saved = payouts.saveBankAccount.saveBankAccount(vendor, new SaveBankAccountRequest(bancolombia, "savings", "123-456-78901", null,
                 "=Moda Andina SAS", "NIT", "900123456"));
         assertThat(saved.accountNumber()).isEqualTo("12345678901");
         assertThat(saved.bankId()).isEqualTo(bancolombia);
         assertThat(saved.keyType()).isNull();
-        assertThatThrownBy(() -> payouts.saveBankAccount(foreign, new SaveBankAccountRequest(bancolombia, "SAVINGS", "1234567", null, "X",
+        assertThatThrownBy(() -> payouts.saveBankAccount.saveBankAccount(foreign, new SaveBankAccountRequest(bancolombia, "SAVINGS", "1234567", null, "X",
                 "CC", "1234"))).isInstanceOf(NotFoundException.class);
         RequestActor previous = actor;
         try {
             actor = new RequestActor(COMPANY, "u-2", "Consulta", Set.of("COMISIONES.VER"));
-            assertThat(payouts.bankAccount(vendor).accountNumber()).isEqualTo("••••8901");
-            assertThat(payouts.bankAccount(vendor).masked()).isTrue();
-            assertThatThrownBy(() -> payouts.saveBankAccount(vendor, new SaveBankAccountRequest(null, "BRE_B_KEY", "3001234567", "PHONE",
+            assertThat(payouts.bankAccount.bankAccount(vendor).accountNumber()).isEqualTo("••••8901");
+            assertThat(payouts.bankAccount.bankAccount(vendor).masked()).isTrue();
+            assertThatThrownBy(() -> payouts.saveBankAccount.saveBankAccount(vendor, new SaveBankAccountRequest(null, "BRE_B_KEY", "3001234567", "PHONE",
                     "X", "CC", "1234"))).isInstanceOf(ForbiddenException.class);
-            assertThat(payouts.banks(true)).allMatch(b -> b.active()); // sin GESTIONAR no ve las inactivas
-            assertThatThrownBy(() -> payouts.createBank(new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
+            assertThat(payouts.banks.banks(true)).allMatch(b -> b.active()); // sin GESTIONAR no ve las inactivas
+            assertThatThrownBy(() -> payouts.createBank.createBank(new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
                     null, "Banco X", "BANK", null, null, null, null))).isInstanceOf(ForbiddenException.class);
         } finally {
             actor = previous;
@@ -192,11 +191,11 @@ class PayoutFlowIT {
 
     @Test @Order(3)
     void createBatchAndPay() {
-        assertThatThrownBy(() -> payouts.create(new CreateBatchRequest(List.of(new CreateItem(noBank, null)), null)))
+        assertThatThrownBy(() -> payouts.create.create(new CreateBatchRequest(List.of(new CreateItem(noBank, null)), null)))
                 .hasMessageContaining("cuenta bancaria");
-        assertThatThrownBy(() -> payouts.create(new CreateBatchRequest(List.of(new CreateItem(vendor, new BigDecimal("90001"))), null)))
+        assertThatThrownBy(() -> payouts.create.create(new CreateBatchRequest(List.of(new CreateItem(vendor, new BigDecimal("90001"))), null)))
                 .hasMessageContaining("máximo");
-        BatchDetailDto batch = payouts.create(new CreateBatchRequest(List.of(new CreateItem(vendor, null)), "Corte semanal"));
+        BatchDetailDto batch = payouts.create.create(new CreateBatchRequest(List.of(new CreateItem(vendor, null)), "Corte semanal"));
         batchId = batch.summary().id();
         assertThat(batch.summary().number()).startsWith("LIQ-");
         assertThat(batch.summary().status()).isEqualTo("OPEN");
@@ -205,7 +204,7 @@ class PayoutFlowIT {
             assertThat(i.accountNumber()).isEqualTo("12345678901");
         });
         assertThat(batch.actions()).containsExactly("PAY", "REJECT", "CANCEL", "EXPORT");
-        assertThatThrownBy(() -> payouts.create(new CreateBatchRequest(List.of(new CreateItem(vendor, null)), null)))
+        assertThatThrownBy(() -> payouts.create.create(new CreateBatchRequest(List.of(new CreateItem(vendor, null)), null)))
                 .isInstanceOf(ConflictException.class).hasMessageContaining("pendiente");
         assertThat(payee(vendor).pendingBatchNumber()).isEqualTo(batch.summary().number());
 
@@ -217,33 +216,33 @@ class PayoutFlowIT {
                 List.of(col("HOLDER_DOC_TYPE", 1, "LEFT", " ", null), col("ACCOUNT_TYPE", 2, "LEFT", " ", null),
                         col("ACCOUNT_NUMBER", 15, "RIGHT", "0", null), col("AMOUNT", 12, "RIGHT", "0", null), col("HOLDER_NAME", 20, "LEFT", " ", null)),
                 List.of());
-        assertThat(payouts.previewFormat(fixed).content()).contains("1250000").startsWith("1");
-        var format = payouts.saveFormat(null, new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveFormatRequest(
+        assertThat(payouts.previewFormat.previewFormat(fixed).content()).contains("1250000").startsWith("1");
+        var format = payouts.saveFormat.saveFormat(null, new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveFormatRequest(
                 "Banco pagador IT", "txt", "ISO-8859-1", null, fixed));
-        assertThat(payouts.formats(false)).extracting(f -> f.name()).containsExactly("Genérico (CSV)", "Banco pagador IT");
-        assertThatThrownBy(() -> payouts.saveFormat(null, new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveFormatRequest(
+        assertThat(payouts.formats.formats(false)).extracting(f -> f.name()).containsExactly("Genérico (CSV)", "Banco pagador IT");
+        assertThatThrownBy(() -> payouts.saveFormat.saveFormat(null, new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveFormatRequest(
                 "banco pagador it", "txt", "UTF-8", null, fixed))).isInstanceOf(ConflictException.class);
-        assertThatThrownBy(() -> payouts.saveFormat(0L, new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveFormatRequest(
+        assertThatThrownBy(() -> payouts.saveFormat.saveFormat(0L, new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveFormatRequest(
                 "X", "txt", "UTF-8", null, fixed))).hasMessageContaining("genérico");
-        var file = payouts.export(batchId, format.id(), java.time.LocalDate.of(2026, 11, 10));
+        var file = payouts.exportFile.export(batchId, format.id(), java.time.LocalDate.of(2026, 11, 10));
         assertThat(file.fileName()).isEqualTo(batch.summary().number() + "-banco_pagador_it.txt");
         String text = new String(file.content(), java.nio.charset.StandardCharsets.ISO_8859_1);
         assertThat(text.split("\r\n")).containsExactly("120261110001000009000000",
                 "337000012345678901000009000000=Moda Andina SAS    ");
         jdbc.update("DELETE FROM mp_payout_formats WHERE name = 'Banco pagador IT'", new MapSqlParameterSource());
 
-        String csv = payouts.exportCsv(batchId);
+        String csv = payouts.exportCsv.exportCsv(batchId);
         assertThat(csv).contains("codigo_banco").contains("Bancolombia").contains("12345678901").contains(batch.summary().number()).contains("'=Moda Andina SAS").contains("90000.00");
 
         long item = batch.items().get(0).id();
-        assertThatThrownBy(() -> payouts.pay(batchId, item, new PayRequest(" ", null, null))).hasMessageContaining("referencia");
-        BatchDetailDto paid = payouts.pay(batchId, item, new PayRequest("TRF-778", null, null));
+        assertThatThrownBy(() -> payouts.pay.pay(batchId, item, new PayRequest(" ", null, null))).hasMessageContaining("referencia");
+        BatchDetailDto paid = payouts.pay.pay(batchId, item, new PayRequest("TRF-778", null, null));
         assertThat(paid.summary().status()).isEqualTo("CLOSED");
         assertThat(paid.items().get(0).status()).isEqualTo("PAID");
         assertThat(paid.actions()).containsExactly("EXPORT");
         assertThat(balance(vendor)).isEqualByComparingTo("-50000");
         assertThat(payee(vendor).payable()).isEqualByComparingTo("0");
-        assertThatThrownBy(() -> payouts.pay(batchId, item, new PayRequest("TRF-778", null, null))).hasMessageContaining("cerrado");
+        assertThatThrownBy(() -> payouts.pay.pay(batchId, item, new PayRequest("TRF-778", null, null))).hasMessageContaining("cerrado");
     }
 
     @Test @Order(4)
@@ -252,45 +251,45 @@ class PayoutFlowIT {
         jdbc.update("UPDATE orders SET state = 'DELIVERED', delivered_at = '2026-10-25 09:00:00' WHERE id_order = :o",
                 new MapSqlParameterSource("o", pendingOrder));
         assertThat(payee(vendor).payable()).isEqualByComparingTo("50000");
-        BatchDetailDto batch = payouts.create(new CreateBatchRequest(List.of(new CreateItem(vendor, null)), null));
-        assertThatThrownBy(() -> payouts.cancel(batch.summary().id(), new ReasonRequest("no"))).hasMessageContaining("motivo");
-        BatchDetailDto cancelled = payouts.cancel(batch.summary().id(), new ReasonRequest("Se pagará con el próximo corte"));
+        BatchDetailDto batch = payouts.create.create(new CreateBatchRequest(List.of(new CreateItem(vendor, null)), null));
+        assertThatThrownBy(() -> payouts.cancel.cancel(batch.summary().id(), new ReasonRequest("no"))).hasMessageContaining("motivo");
+        BatchDetailDto cancelled = payouts.cancel.cancel(batch.summary().id(), new ReasonRequest("Se pagará con el próximo corte"));
         assertThat(cancelled.summary().status()).isEqualTo("CANCELLED");
         assertThat(cancelled.items()).extracting(i -> i.status()).containsOnly("REJECTED");
 
-        BatchDetailDto again = payouts.create(new CreateBatchRequest(List.of(new CreateItem(vendor, null)), null));
+        BatchDetailDto again = payouts.create.create(new CreateBatchRequest(List.of(new CreateItem(vendor, null)), null));
         post(vendor, "MARKETPLACE_REVERSAL", "30000", "MP-CANCEL:" + pendingLine); // cancelación después de armar el lote
         long item = again.items().get(0).id();
-        assertThatThrownBy(() -> payouts.payAll(again.summary().id(), new PayRequest("TRF-1", null, null)))
+        assertThatThrownBy(() -> payouts.payAll.payAll(again.summary().id(), new PayRequest("TRF-1", null, null)))
                 .isInstanceOf(ConflictException.class).hasMessageContaining("hoy se le deben 20000");
-        BatchDetailDto rejected = payouts.reject(again.summary().id(), item, new ReasonRequest("Saldo cambió por cancelación"));
+        BatchDetailDto rejected = payouts.reject.reject(again.summary().id(), item, new ReasonRequest("Saldo cambió por cancelación"));
         assertThat(rejected.summary().status()).isEqualTo("CANCELLED");
         assertThat(balance(vendor)).isEqualByComparingTo("-20000");
-        assertThat(payouts.search("CLOSED", PageableFactory.of(0, 10, null, Set.of("createdAt"), Sort.by(Sort.Order.desc("createdAt"))))
+        assertThat(payouts.search.search("CLOSED", PageableFactory.of(0, 10, null, Set.of("createdAt"), Sort.by(Sort.Order.desc("createdAt"))))
                 .getContent()).extracting(b -> b.id()).containsExactly(batchId);
     }
 
     @Test @Order(6)
     void bankCatalogCanGrowAndBeDisabled() {
-        var banks = payouts.banks(false);
+        var banks = payouts.banks.banks(false);
         assertThat(banks).extracting(b -> b.code()).contains("BANCOLOMBIA", "NU", "LULO", "NEQUI", "DAVIPLATA", "MOVII");
         assertThat(banks.stream().filter(b -> b.code().equals("NEQUI")).findFirst().orElseThrow().accountTypes())
                 .containsExactly("BRE_B_KEY", "DIGITAL_WALLET");
-        var created = payouts.createBank(new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
+        var created = payouts.createBank.createBank(new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
                 null, "Cooperativa Pruebas Ñandú", "COOPERATIVE", "9999", null, 200, null));
         assertThat(created.code()).isEqualTo("COOPERATIVA_PRUEBAS_NANDU");
-        assertThatThrownBy(() -> payouts.createBank(new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
+        assertThatThrownBy(() -> payouts.createBank.createBank(new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
                 null, "Cooperativa Pruebas Ñandú", "COOPERATIVE", null, null, null, null))).isInstanceOf(ConflictException.class);
-        var disabled = payouts.updateBank(created.id(), new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
+        var disabled = payouts.updateBank.updateBank(created.id(), new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
                 null, null, null, "", false, null, "wompi-uuid-1"));
         assertThat(disabled.active()).isFalse();
         assertThat(disabled.achCode()).isNull();
         assertThat(disabled.wompiBankId()).isEqualTo("wompi-uuid-1");
-        assertThatThrownBy(() -> payouts.updateBank(created.id(), new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
+        assertThatThrownBy(() -> payouts.updateBank.updateBank(created.id(), new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
                 null, null, null, null, null, null, "x y"))).hasMessageContaining("id de la entidad");
-        assertThat(payouts.banks(false)).extracting(b -> b.id()).doesNotContain(created.id());
-        assertThat(payouts.banks(true)).extracting(b -> b.id()).contains(created.id());
-        assertThatThrownBy(() -> payouts.saveBankAccount(vendor, new SaveBankAccountRequest(created.id(), "SAVINGS", "1234567", null, "Moda",
+        assertThat(payouts.banks.banks(false)).extracting(b -> b.id()).doesNotContain(created.id());
+        assertThat(payouts.banks.banks(true)).extracting(b -> b.id()).contains(created.id());
+        assertThatThrownBy(() -> payouts.saveBankAccount.saveBankAccount(vendor, new SaveBankAccountRequest(created.id(), "SAVINGS", "1234567", null, "Moda",
                 "NIT", "900123456"))).hasMessageContaining("no está activo");
         jdbc.update("DELETE FROM mp_banks WHERE id = :id", new MapSqlParameterSource("id", created.id()));
     }
@@ -300,16 +299,16 @@ class PayoutFlowIT {
         RequestActor previous = actor;
         try {
             actor = new RequestActor(COMPANY, "u-2", "Consulta", Set.of("COMISIONES.VER"));
-            BatchDetailDto view = payouts.get(batchId);
+            BatchDetailDto view = payouts.get.get(batchId);
             assertThat(view.items().get(0).accountNumber()).isEqualTo("••••8901");
             assertThat(view.actions()).isEmpty();
-            assertThatThrownBy(() -> payouts.exportCsv(batchId)).isInstanceOf(ForbiddenException.class);
-            assertThatThrownBy(() -> payouts.create(new CreateBatchRequest(List.of(new CreateItem(vendor, null)), null)))
+            assertThatThrownBy(() -> payouts.exportCsv.exportCsv(batchId)).isInstanceOf(ForbiddenException.class);
+            assertThatThrownBy(() -> payouts.create.create(new CreateBatchRequest(List.of(new CreateItem(vendor, null)), null)))
                     .isInstanceOf(ForbiddenException.class);
             actor = new RequestActor(3, "u-9", "Otra", MANAGER.permissions());
-            assertThatThrownBy(() -> payouts.get(batchId)).isInstanceOf(NotFoundException.class);
+            assertThatThrownBy(() -> payouts.get.get(batchId)).isInstanceOf(NotFoundException.class);
             actor = new RequestActor(COMPANY, "u-3", "Nadie", Set.of());
-            assertThatThrownBy(() -> payouts.preview()).isInstanceOf(ForbiddenException.class);
+            assertThatThrownBy(() -> payouts.preview.preview()).isInstanceOf(ForbiddenException.class);
         } finally {
             actor = previous;
         }

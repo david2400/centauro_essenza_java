@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.seller_proceeds;
 
+import com.essenza.draco.modules.marketplace.application.input.seller_proceeds.RefundSellerProceedsUseCase;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
@@ -13,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
-public class RefundProceedsService {
+public class RefundProceedsService implements RefundSellerProceedsUseCase {
 
     private final ProceedsSupport support;
 

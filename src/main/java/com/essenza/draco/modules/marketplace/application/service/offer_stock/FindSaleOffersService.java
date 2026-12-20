@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.offer_stock;
 
+import com.essenza.draco.modules.marketplace.application.input.offer_stock.FindSaleOffersUseCase;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -11,7 +12,7 @@ import com.essenza.draco.shared.common.marketplace.OfferStock.OfferQuote;
 /** Ofertas activas de un SKU para que ventas elija la mejor. */
 @Service
 @Transactional
-public class FindSaleOffersService {
+public class FindSaleOffersService implements FindSaleOffersUseCase {
 
     private final OfferSaleStore store;
 

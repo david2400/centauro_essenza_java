@@ -26,7 +26,6 @@ import com.essenza.draco.modules.marketplace.application.port.OfferSaleStore;
 import com.essenza.draco.modules.marketplace.application.port.OfferStore;
 import com.essenza.draco.modules.marketplace.application.port.PlanStore;
 import com.essenza.draco.modules.marketplace.application.port.SellerStore;
-import com.essenza.draco.modules.marketplace.application.service.OfferStockService;
 import com.essenza.draco.modules.marketplace.application.service.assignment.AssignPlanService;
 import com.essenza.draco.modules.marketplace.application.service.assignment.AssignmentSupport;
 import com.essenza.draco.modules.marketplace.application.service.assignment.CancelPlanAssignmentService;
@@ -75,7 +74,7 @@ class MarketplaceOfferWiringTest {
                 LockOfferForSaleService.class, FindSaleOffersService.class, FindOwnSellerService.class,
                 ReserveOfferLineService.class, CommitOfferOrderService.class, ReleaseOfferOrderService.class,
                 RestockOfferOrderService.class, FindOfferReservationsService.class,
-                OfferStockService.class);
+                com.essenza.draco.modules.marketplace.application.service.offer_stock.OfferStockAdapter.class);
         context.refresh();
     }
 
@@ -98,6 +97,6 @@ class MarketplaceOfferWiringTest {
     @Test
     void elSpiDeStockTieneUnaSolaImplementacionSinAmbiguedad() {
         assertThat(context.getBeansOfType(OfferStock.class)).hasSize(1);
-        assertThat(context.getBean(OfferStock.class)).isInstanceOf(OfferStockService.class);
+        assertThat(context.getBean(OfferStock.class)).isInstanceOf(com.essenza.draco.modules.marketplace.application.service.offer_stock.OfferStockAdapter.class);
     }
 }

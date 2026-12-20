@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.offer_stock;
 
+import com.essenza.draco.modules.marketplace.application.input.offer_stock.LockOfferForSaleUseCase;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,7 +13,7 @@ import com.essenza.draco.shared.exceptions.NotFoundException;
 /** Bloquea la oferta para venderla: externa, de vendedor aprobado y activa. */
 @Service
 @Transactional
-public class LockOfferForSaleService {
+public class LockOfferForSaleService implements LockOfferForSaleUseCase {
 
     private final OfferSaleStore store;
 

@@ -21,7 +21,7 @@ public class HideStorefrontQuestionService implements HideStorefrontQuestionUseC
     @Override
     public void hide(long id) {
         RequestActor actor = support.actors.current().require(QuestionSupport.SALES_MANAGE);
-        long company = support.store.storeCompany();
+        long company = support.company();
         QuestionRow row = support.questions.find(company, id).orElseThrow(() -> new NotFoundException("Pregunta no encontrada."));
         if ("HIDDEN".equals(row.status())) {
             return;

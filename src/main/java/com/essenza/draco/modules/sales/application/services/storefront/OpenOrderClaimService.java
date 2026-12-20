@@ -24,8 +24,8 @@ public class OpenOrderClaimService implements OpenOrderClaimUseCase {
     @Override
     @Transactional
     public OrderSupportDto claim(String token, OrderClaimRequest request, String clientKey) {
-        long company = support.store.storeCompany();
-        List<SubOrderRef> orders = support.support.subOrders(support.store.purchaseFor(token, clientKey));
+        long company = support.company();
+        List<SubOrderRef> orders = support.support.subOrders(support.purchaseFor(token, clientKey));
         SubOrderRef order = SupportMessageSupport.pick(orders, request == null ? null : request.orderNumber());
         if (!order.external()) {
             throw new OrderRuleViolation("Lo que vendió la tienda se atiende con una devolución o una PQRS.");

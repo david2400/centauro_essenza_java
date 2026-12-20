@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.offer_stock;
 
+import com.essenza.draco.modules.marketplace.application.input.offer_stock.FindOwnSellerUseCase;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -11,7 +12,7 @@ import com.essenza.draco.shared.common.marketplace.OfferStock.SellerRef;
 /** El vendedor propio de la empresa (para distinguir ventas propias de las de terceros). */
 @Service
 @Transactional
-public class FindOwnSellerService {
+public class FindOwnSellerService implements FindOwnSellerUseCase {
 
     private final OfferSaleStore store;
 

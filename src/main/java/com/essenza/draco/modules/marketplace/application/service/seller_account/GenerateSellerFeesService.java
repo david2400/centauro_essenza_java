@@ -21,7 +21,7 @@ import com.essenza.draco.modules.marketplace.application.port.SellerLedgerStore;
 import com.essenza.draco.modules.marketplace.application.port.SellerLedgerStore.NewEntry;
 import com.essenza.draco.modules.marketplace.application.service.AgreedTerms;
 import com.essenza.draco.modules.marketplace.application.service.AgreedTerms.InForce;
-import com.essenza.draco.modules.marketplace.application.service.ConsignmentService;
+import com.essenza.draco.modules.marketplace.application.input.consignment.CalculateConsignmentUnitDaysUseCase;
 import com.essenza.draco.modules.marketplace.domain.MarketplaceRuleViolation;
 import com.essenza.draco.modules.marketplace.domain.billing.FeeCycle;
 import com.essenza.draco.shared.security.ActorProvider;
@@ -39,10 +39,10 @@ public class GenerateSellerFeesService implements GenerateSellerFeesUseCase {
     private final AssignmentStore assignments;
     private final ActorProvider actors;
     private final Clock clock;
-    private final ConsignmentService consignment;
+    private final CalculateConsignmentUnitDaysUseCase consignment;
 
     public GenerateSellerFeesService(SellerLedgerStore ledger, AssignmentStore assignments, ActorProvider actors,
-                                     Clock marketplaceClock, @Nullable ConsignmentService consignment) {
+                                     Clock marketplaceClock, @Nullable CalculateConsignmentUnitDaysUseCase consignment) {
         this.ledger = ledger;
         this.assignments = assignments;
         this.actors = actors;

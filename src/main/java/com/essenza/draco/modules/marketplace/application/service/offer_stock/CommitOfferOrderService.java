@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.offer_stock;
 
+import com.essenza.draco.modules.marketplace.application.input.offer_stock.CommitOfferOrderUseCase;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -8,7 +9,7 @@ import com.essenza.draco.modules.marketplace.domain.offer.OfferReservation.Opera
 /** Confirma las reservas del pedido al pagar: descuenta la consignación o abona lo cobrado. */
 @Service
 @Transactional
-public class CommitOfferOrderService {
+public class CommitOfferOrderService implements CommitOfferOrderUseCase {
 
     private final OfferStockSupport support;
 

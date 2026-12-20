@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.consignment;
 
+import com.essenza.draco.modules.marketplace.application.input.consignment.ReceiveConsignmentReturnUseCase;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.HashSet;
@@ -20,7 +21,7 @@ import com.essenza.draco.shared.exceptions.ConflictException;
 /** Devolución de cliente: la mercancía vendida desde consignación vuelve al stock del vendedor. */
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
-public class ReceiveConsignmentReturnService {
+public class ReceiveConsignmentReturnService implements ReceiveConsignmentReturnUseCase {
 
     private final ConsignmentSupport support;
     private final Clock clock;

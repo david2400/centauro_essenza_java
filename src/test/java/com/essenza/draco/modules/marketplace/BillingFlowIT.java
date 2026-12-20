@@ -31,10 +31,6 @@ import com.essenza.draco.modules.marketplace.application.dto.PlanDtos.AssignPlan
 import com.essenza.draco.modules.marketplace.application.dto.PlanDtos.PlanDto;
 import com.essenza.draco.modules.marketplace.application.dto.PlanDtos.SavePlanRequest;
 import com.essenza.draco.modules.marketplace.application.port.CommissionStore.CommissionFilter;
-import com.essenza.draco.modules.marketplace.application.service.AssignmentService;
-import com.essenza.draco.modules.marketplace.application.service.CommissionService;
-import com.essenza.draco.modules.marketplace.application.service.PlanService;
-import com.essenza.draco.modules.marketplace.application.service.SellerAccountService;
 import com.essenza.draco.modules.marketplace.domain.MarketplaceRuleViolation;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.AssignmentJdbcStore;
 import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.CommissionJdbcStore;
@@ -62,12 +58,12 @@ class BillingFlowIT {
     static final LocalDate TODAY = LocalDate.of(2026, 11, 7);
     static RequestActor actor = new RequestActor(2, "u-1", "demo", ALL);
     static NamedParameterJdbcTemplate jdbc;
-    static CommissionService commissions;
-    static CommissionService commissionsLater;
-    static SellerAccountService accounts;
-    static SellerAccountService accountsDec;
+    static MpTestServices.Commissions commissions;
+    static MpTestServices.Commissions commissionsLater;
+    static MpTestServices.SellerAccounts accounts;
+    static MpTestServices.SellerAccounts accountsDec;
     static long delivered, windowed, mixed, noPlan, pDelivered;
-    static AssignmentService assignments;
+    static MpTestServices.Assignments assignments;
 
     @BeforeAll
     static void setUp() {
@@ -88,14 +84,14 @@ class BillingFlowIT {
         var assignStore = new AssignmentJdbcStore(jdbc);
         var commissionStore = new CommissionJdbcStore(jdbc);
         var ledgerStore = new SellerLedgerJdbcStore(jdbc);
-        commissions = new CommissionService(commissionStore, ledgerStore, assignStore, () -> actor, clock);
-        commissionsLater = new CommissionService(commissionStore, ledgerStore, assignStore, () -> actor,
+        commissions = MpTestServices.commissions(commissionStore, ledgerStore, assignStore, () -> actor, clock);
+        commissionsLater = MpTestServices.commissions(commissionStore, ledgerStore, assignStore, () -> actor,
                 Clock.fixed(NOW.plusSeconds(5 * 86400), ZoneId.of("America/Bogota")));
-        accounts = new SellerAccountService(sellerStore, ledgerStore, commissionStore, assignStore, () -> actor, clock);
-        accountsDec = new SellerAccountService(sellerStore, ledgerStore, commissionStore, assignStore, () -> actor,
+        accounts = MpTestServices.sellerAccounts(sellerStore, ledgerStore, commissionStore, assignStore, () -> actor, clock);
+        accountsDec = MpTestServices.sellerAccounts(sellerStore, ledgerStore, commissionStore, assignStore, () -> actor,
                 Clock.fixed(Instant.parse("2026-12-02T15:00:00Z"), ZoneId.of("America/Bogota")));
-        PlanService plans = new PlanService(planStore, assignStore, () -> actor, clock);
-        assignments = new AssignmentService(sellerStore, planStore, assignStore, () -> actor, clock);
+        MpTestServices.Plans plans = MpTestServices.plans(planStore, assignStore, () -> actor, clock);
+        assignments = MpTestServices.assignments(sellerStore, planStore, assignStore, () -> actor, clock);
 
         pDelivered = publish(plans, plan("ENTREGA", "COMMISSION", null, "10", "500", "ORDER_DELIVERED", null, null));
         long pWindow = publish(plans, plan("VENTANA", "COMMISSION", null, "8", null, "RETURN_WINDOW_CLOSED", 3, null));
@@ -104,9 +100,9 @@ class BillingFlowIT {
         windowed = seller(2, "Ropa Sur");
         mixed = seller(2, "Casa Bonita");
         noPlan = seller(2, "Sin Plan");
-        assignments.assign(delivered, new AssignPlanRequest(pDelivered, null, null, null, null, null));
-        assignments.assign(windowed, new AssignPlanRequest(pWindow, null, null, null, null, null));
-        assignments.assign(mixed, new AssignPlanRequest(pMixed, null, null, null, null, null));
+        assignments.assign.assign(delivered, new AssignPlanRequest(pDelivered, null, null, null, null, null));
+        assignments.assign.assign(windowed, new AssignPlanRequest(pWindow, null, null, null, null, null));
+        assignments.assign.assign(mixed, new AssignPlanRequest(pMixed, null, null, null, null, null));
     }
 
     static SavePlanRequest plan(String code, String modality, String fee, String pct, String fixed, String accrual,
@@ -116,9 +112,9 @@ class BillingFlowIT {
                 accrual, window, "REVERSE_PROPORTIONAL", billing, 5, new BigDecimal("2"), null, null, null, null);
     }
 
-    static long publish(PlanService plans, SavePlanRequest request) {
-        PlanDto draft = plans.create(request);
-        return plans.publish(draft.id(), draft.lockVersion()).id();
+    static long publish(MpTestServices.Plans plans, SavePlanRequest request) {
+        PlanDto draft = plans.create.create(request);
+        return plans.publish.publish(draft.id(), draft.lockVersion()).id();
     }
 
     static long seller(long company, String name) {
@@ -137,83 +133,83 @@ class BillingFlowIT {
     }
 
     static CommissionDto commissionOf(long orderId) {
-        return commissions.search(new CommissionFilter("ORD-" + orderId, null, null), PageableFactory.of(0, 5, null, Set.of(),
+        return commissions.searcher.search(new CommissionFilter("ORD-" + orderId, null, null), PageableFactory.of(0, 5, null, Set.of(),
                 Sort.by(Sort.Order.desc("createdAt")))).getContent().stream().filter(c -> c.orderId() == orderId).findFirst()
                 .orElseThrow();
     }
 
     @Test @Order(1)
     void commissionAccruesOnDeliveryAndRefundsReverseIt() {
-        commissions.orderChanged(sale(9001, delivered, "PAID", "PENDING"));
-        commissions.orderChanged(sale(9001, delivered, "PAID", "PENDING")); // repetido: no duplica
+        commissions.saleChanges.orderChanged(sale(9001, delivered, "PAID", "PENDING"));
+        commissions.saleChanges.orderChanged(sale(9001, delivered, "PAID", "PENDING")); // repetido: no duplica
         CommissionDto c = commissionOf(9001);
         assertThat(c.status()).isEqualTo("PENDING");
         assertThat(c.base()).isEqualByComparingTo("100000");
         assertThat(c.amount()).isEqualByComparingTo("10500"); // 10 % + 500 fijo
         assertThat(c.accrueOn()).isNull();
-        assertThat(accounts.statement(delivered, null).balance()).isZero();
-        assertThat(accounts.statement(delivered, null).pendingCommissions()).isEqualByComparingTo("10500");
+        assertThat(accounts.statement.statement(delivered, null).balance()).isZero();
+        assertThat(accounts.statement.statement(delivered, null).pendingCommissions()).isEqualByComparingTo("10500");
 
-        commissions.orderChanged(sale(9001, delivered, "SHIPPED", "PAID"));
-        commissions.orderChanged(sale(9001, delivered, "DELIVERED", "SHIPPED"));
+        commissions.saleChanges.orderChanged(sale(9001, delivered, "SHIPPED", "PAID"));
+        commissions.saleChanges.orderChanged(sale(9001, delivered, "DELIVERED", "SHIPPED"));
         c = commissionOf(9001);
         assertThat(c.status()).isEqualTo("ACCRUED");
         assertThat(c.accrueOn()).isEqualTo(TODAY);
-        SellerAccountDto account = accounts.statement(delivered, null);
+        SellerAccountDto account = accounts.statement.statement(delivered, null);
         assertThat(account.balance()).isEqualByComparingTo("10500");
         assertThat(account.entries()).extracting(e -> e.type()).containsExactly("COMMISSION");
         assertThat(account.entries().get(0).dueOn()).isEqualTo(TODAY.plusDays(5));
 
         // Devolución de la mitad (59.500 con IVA): se reversa la mitad de la comisión, incluido el fijo.
-        commissions.refunded(77L, 9001L, new BigDecimal("59500"));
-        commissions.refunded(77L, 9001L, new BigDecimal("59500")); // misma devolución: no repite
+        commissions.refunds.refunded(77L, 9001L, new BigDecimal("59500"));
+        commissions.refunds.refunded(77L, 9001L, new BigDecimal("59500")); // misma devolución: no repite
         c = commissionOf(9001);
         assertThat(c.reversedAmount()).isEqualByComparingTo("5250");
-        account = accounts.statement(delivered, null);
+        account = accounts.statement.statement(delivered, null);
         assertThat(account.balance()).isEqualByComparingTo("5250");
         assertThat(account.entries()).extracting(e -> e.type()).containsExactly("COMMISSION_REVERSAL", "COMMISSION");
 
         // Cancelar después de exigible: reverso total, nunca más de lo cobrado.
-        commissions.orderChanged(sale(9001, delivered, "CANCELLED", "DELIVERED"));
+        commissions.saleChanges.orderChanged(sale(9001, delivered, "CANCELLED", "DELIVERED"));
         assertThat(commissionOf(9001).reversedAmount()).isEqualByComparingTo("10500");
-        assertThat(accounts.statement(delivered, null).balance()).isZero();
+        assertThat(accounts.statement.statement(delivered, null).balance()).isZero();
     }
 
     @Test @Order(2)
     void cancelledBeforeAccrualIsVoidedAndWindowWaits() {
-        commissions.orderChanged(sale(9002, delivered, "PAID", "PENDING"));
-        commissions.orderChanged(sale(9002, delivered, "CANCELLED", "PAID"));
+        commissions.saleChanges.orderChanged(sale(9002, delivered, "PAID", "PENDING"));
+        commissions.saleChanges.orderChanged(sale(9002, delivered, "CANCELLED", "PAID"));
         assertThat(commissionOf(9002).status()).isEqualTo("VOIDED");
-        assertThat(accounts.statement(delivered, null).balance()).isZero();
+        assertThat(accounts.statement.statement(delivered, null).balance()).isZero();
 
-        commissions.orderChanged(sale(9003, windowed, "PAID", "PENDING"));
-        commissions.orderChanged(sale(9003, windowed, "DELIVERED", "SHIPPED"));
+        commissions.saleChanges.orderChanged(sale(9003, windowed, "PAID", "PENDING"));
+        commissions.saleChanges.orderChanged(sale(9003, windowed, "DELIVERED", "SHIPPED"));
         CommissionDto c = commissionOf(9003);
         assertThat(c.status()).isEqualTo("PENDING");
         assertThat(c.accrueOn()).isEqualTo(TODAY.plusDays(3));
-        assertThat(commissions.dueIds()).doesNotContain(c.id());
+        assertThat(commissions.dueCommissions.dueIds()).doesNotContain(c.id());
         // Una devolución antes de exigible reduce la comisión que se asentará.
-        commissions.refunded(78L, 9003L, new BigDecimal("119000"));
+        commissions.refunds.refunded(78L, 9003L, new BigDecimal("119000"));
         assertThat(commissionOf(9003).reversedAmount()).isEqualByComparingTo("8000");
 
-        commissions.orderChanged(sale(9004, windowed, "PAID", "PENDING"));
-        commissions.orderChanged(sale(9004, windowed, "DELIVERED", "SHIPPED"));
+        commissions.saleChanges.orderChanged(sale(9004, windowed, "PAID", "PENDING"));
+        commissions.saleChanges.orderChanged(sale(9004, windowed, "DELIVERED", "SHIPPED"));
         // Cinco días después el trabajo diario devenga ambas; la devuelta completa no asienta nada.
-        assertThat(commissionsLater.dueIds()).hasSize(2);
-        commissionsLater.dueIds().forEach(commissionsLater::accrueOne);
+        assertThat(commissionsLater.dueCommissions.dueIds()).hasSize(2);
+        commissionsLater.dueCommissions.dueIds().forEach(commissionsLater.accrual::accrueOne);
         assertThat(commissionOf(9003).status()).isEqualTo("ACCRUED");
         assertThat(commissionOf(9004).status()).isEqualTo("ACCRUED");
-        assertThat(accounts.statement(windowed, TODAY.plusDays(5)).balance()).isEqualByComparingTo("8000");
+        assertThat(accounts.statement.statement(windowed, TODAY.plusDays(5)).balance()).isEqualByComparingTo("8000");
     }
 
     @Test @Order(3)
     void withoutPlanGoesToReviewAndPaymentConfirmedAccruesAtOnce() {
-        commissions.orderChanged(sale(9005, noPlan, "PAID", "PENDING"));
+        commissions.saleChanges.orderChanged(sale(9005, noPlan, "PAID", "PENDING"));
         CommissionDto review = commissionOf(9005);
         assertThat(review.status()).isEqualTo("REVIEW");
         assertThat(review.reviewReason()).contains("plan vigente");
 
-        commissions.orderChanged(sale(9006, mixed, "PAID", "PENDING"));
+        commissions.saleChanges.orderChanged(sale(9006, mixed, "PAID", "PENDING"));
         assertThat(commissionOf(9006).status()).isEqualTo("ACCRUED");
         assertThat(commissionOf(9006).amount()).isEqualByComparingTo("5000");
     }
@@ -221,37 +217,37 @@ class BillingFlowIT {
     @Test @Order(4)
     void monthlyFeesPaymentsAndOverdue() {
         // Sin prorrateo: cobra el ciclo la vigencia en curso el día de cobro. Empezó el 7: noviembre no se cobra.
-        assertThat(accounts.generateFees("2026-11").created()).isZero();
-        FeeRunDto run = accountsDec.generateFees("2026-12");
+        assertThat(accounts.fees.generateFees("2026-11").created()).isZero();
+        FeeRunDto run = accountsDec.fees.generateFees("2026-12");
         assertThat(run.created()).isEqualTo(1);
         assertThat(run.total()).isEqualByComparingTo("200000");
-        assertThat(accountsDec.generateFees("2026-12").alreadyCharged()).isEqualTo(1);
-        assertThatThrownBy(() -> accountsDec.generateFees("2027-01")).isInstanceOf(MarketplaceRuleViolation.class);
+        assertThat(accountsDec.fees.generateFees("2026-12").alreadyCharged()).isEqualTo(1);
+        assertThatThrownBy(() -> accountsDec.fees.generateFees("2027-01")).isInstanceOf(MarketplaceRuleViolation.class);
 
-        SellerAccountDto account = accountsDec.statement(mixed, null);
+        SellerAccountDto account = accountsDec.statement.statement(mixed, null);
         assertThat(account.balance()).isEqualByComparingTo("205000");
         // La comisión venció el 12 de noviembre; la mensualidad vence el 6 de diciembre.
         assertThat(account.overdue()).isEqualByComparingTo("5000");
-        account = accountsDec.registerPayment(mixed, new SellerPaymentRequest(new BigDecimal("150000"), null, "TRF-1", null,
+        account = accountsDec.payments.registerPayment(mixed, new SellerPaymentRequest(new BigDecimal("150000"), null, "TRF-1", null,
                 "pago-0001-abcd"));
         assertThat(account.balance()).isEqualByComparingTo("55000");
         assertThat(account.overdue()).isZero();
-        assertThatThrownBy(() -> accountsDec.registerPayment(mixed, new SellerPaymentRequest(new BigDecimal("150000"), null,
+        assertThatThrownBy(() -> accountsDec.payments.registerPayment(mixed, new SellerPaymentRequest(new BigDecimal("150000"), null,
                 "TRF-1", null, "pago-0001-abcd"))).isInstanceOf(ConflictException.class);
-        assertThatThrownBy(() -> accountsDec.registerPayment(mixed, new SellerPaymentRequest(BigDecimal.TEN,
+        assertThatThrownBy(() -> accountsDec.payments.registerPayment(mixed, new SellerPaymentRequest(BigDecimal.TEN,
                 LocalDate.of(2026, 12, 3), "X", null, null))).hasMessageContaining("futura");
 
         // A fin de diciembre lo que queda de la mensualidad está vencido y genera interés estimado.
-        SellerAccountDto later = accountsDec.statement(mixed, LocalDate.of(2026, 12, 31));
+        SellerAccountDto later = accountsDec.statement.statement(mixed, LocalDate.of(2026, 12, 31));
         assertThat(later.overdue()).isEqualByComparingTo("55000");
         assertThat(later.lateInterestEstimate()).isPositive();
 
-        account = accountsDec.adjust(mixed, new AdjustmentRequest(new BigDecimal("-5000"), null, "Descuento comercial acordado",
+        account = accountsDec.adjustments.adjust(mixed, new AdjustmentRequest(new BigDecimal("-5000"), null, "Descuento comercial acordado",
                 "ajuste-0001-abcd"));
         assertThat(account.balance()).isEqualByComparingTo("50000");
-        assertThatThrownBy(() -> accountsDec.adjust(mixed, new AdjustmentRequest(BigDecimal.ONE, null, "x", null)))
+        assertThatThrownBy(() -> accountsDec.adjustments.adjust(mixed, new AdjustmentRequest(BigDecimal.ONE, null, "x", null)))
                 .hasMessageContaining("motivo");
-        assertThat(commissions.summary().receivable()).isEqualByComparingTo("58000");
+        assertThat(commissions.summarizer.summary().receivable()).isEqualByComparingTo("58000");
     }
 
     @Test @Order(5)
@@ -259,14 +255,14 @@ class BillingFlowIT {
         RequestActor previous = actor;
         try {
             actor = new RequestActor(3, "u-9", "otra", ALL);
-            assertThatThrownBy(() -> accounts.statement(mixed, null)).isInstanceOf(NotFoundException.class);
-            assertThat(commissions.summary().receivable()).isZero();
+            assertThatThrownBy(() -> accounts.statement.statement(mixed, null)).isInstanceOf(NotFoundException.class);
+            assertThat(commissions.summarizer.summary().receivable()).isZero();
             actor = new RequestActor(2, "u-2", "lector", Set.of("COMISIONES.VER"));
-            assertThat(accounts.statement(mixed, LocalDate.of(2026, 12, 31)).balance()).isEqualByComparingTo("50000");
-            assertThatThrownBy(() -> accounts.registerPayment(mixed, new SellerPaymentRequest(BigDecimal.TEN, TODAY, "R", null,
+            assertThat(accounts.statement.statement(mixed, LocalDate.of(2026, 12, 31)).balance()).isEqualByComparingTo("50000");
+            assertThatThrownBy(() -> accounts.payments.registerPayment(mixed, new SellerPaymentRequest(BigDecimal.TEN, TODAY, "R", null,
                     null))).isInstanceOf(ForbiddenException.class);
-            assertThatThrownBy(() -> accounts.generateFees("2026-11")).isInstanceOf(ForbiddenException.class);
-            assertThatThrownBy(() -> accounts.adjust(mixed, new AdjustmentRequest(BigDecimal.ONE, TODAY, "motivo largo", null)))
+            assertThatThrownBy(() -> accounts.fees.generateFees("2026-11")).isInstanceOf(ForbiddenException.class);
+            assertThatThrownBy(() -> accounts.adjustments.adjust(mixed, new AdjustmentRequest(BigDecimal.ONE, TODAY, "motivo largo", null)))
                     .isInstanceOf(ForbiddenException.class);
         } finally {
             actor = previous;
@@ -276,15 +272,15 @@ class BillingFlowIT {
     @Test @Order(6)
     void reviewIsRecalculatedOnceThePlanExists() {
         // La venta sin plan quedó en revisión; se entrega y luego se asigna el plan que faltaba.
-        commissions.orderChanged(sale(9005, noPlan, "DELIVERED", "SHIPPED"));
+        commissions.saleChanges.orderChanged(sale(9005, noPlan, "DELIVERED", "SHIPPED"));
         CommissionDto review = commissionOf(9005);
-        assertThat(commissions.recalculate(review.id()).status()).isEqualTo("REVIEW");
-        assignments.assign(noPlan, new AssignPlanRequest(pDelivered, null, null, null, null, null));
-        CommissionDto fixed = commissions.recalculate(review.id());
+        assertThat(commissions.recalculator.recalculate(review.id()).status()).isEqualTo("REVIEW");
+        assignments.assign.assign(noPlan, new AssignPlanRequest(pDelivered, null, null, null, null, null));
+        CommissionDto fixed = commissions.recalculator.recalculate(review.id());
         assertThat(fixed.status()).isEqualTo("ACCRUED");
         assertThat(fixed.amount()).isEqualByComparingTo("10500");
         assertThat(fixed.deliveredOn()).isEqualTo(TODAY);
-        assertThat(accounts.statement(noPlan, null).balance()).isEqualByComparingTo("10500");
-        assertThatThrownBy(() -> commissions.recalculate(review.id())).hasMessageContaining("revisión");
+        assertThat(accounts.statement.statement(noPlan, null).balance()).isEqualByComparingTo("10500");
+        assertThatThrownBy(() -> commissions.recalculator.recalculate(review.id())).hasMessageContaining("revisión");
     }
 }

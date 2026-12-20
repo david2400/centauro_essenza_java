@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.seller_proceeds;
 
+import com.essenza.draco.modules.marketplace.application.input.seller_proceeds.ReverseProceedsSaleUseCase;
 import java.math.BigDecimal;
 
 import org.springframework.stereotype.Service;
@@ -9,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** Línea pagada que se cancela: reversa lo abonado, si se abonó (nunca más de lo que le queda abonado por la orden). */
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
-public class ReverseProceedsSaleService {
+public class ReverseProceedsSaleService implements ReverseProceedsSaleUseCase {
 
     private final ProceedsSupport support;
 

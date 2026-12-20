@@ -27,20 +27,28 @@ public class QuestionSupport {
     static final int PANEL_PAGE = 20;
     static final java.util.Set<String> STATUSES = java.util.Set.of("PENDING", "ANSWERED", "HIDDEN");
 
-    final StorefrontService store;
+    final StorefrontSupport storefront;
     final StorefrontReadStore read;
     final StorefrontQuestionStore questions;
     final ActorProvider actors;
     final Clock clock;
     final RateLimiter askLimiter = new RateLimiter(5, Duration.ofHours(1), 10_000);
 
-    public QuestionSupport(StorefrontService store, StorefrontReadStore read, StorefrontQuestionStore questions,
+    public QuestionSupport(StorefrontSupport storefront, StorefrontReadStore read, StorefrontQuestionStore questions,
                            ActorProvider actors, Clock clock) {
-        this.store = store;
+        this.storefront = storefront;
         this.read = read;
         this.questions = questions;
         this.actors = actors;
         this.clock = clock;
+    }
+
+    long company() {
+        return storefront.company();
+    }
+
+    long purchaseFor(String token, String clientKey) {
+        return storefront.purchaseOf(token, storefront.company(), clientKey);
     }
 
     long product(String slugOrId) {

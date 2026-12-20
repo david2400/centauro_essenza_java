@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.offer_stock;
 
+import com.essenza.draco.modules.marketplace.application.input.offer_stock.FindOfferReservationsUseCase;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -11,7 +12,7 @@ import com.essenza.draco.shared.common.marketplace.OfferStock.Reservation;
 /** Reservas vigentes de un pedido. */
 @Service
 @Transactional
-public class FindOfferReservationsService {
+public class FindOfferReservationsService implements FindOfferReservationsUseCase {
 
     private final OfferSaleStore store;
 

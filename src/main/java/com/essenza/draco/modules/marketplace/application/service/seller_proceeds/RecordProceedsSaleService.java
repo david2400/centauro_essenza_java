@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.seller_proceeds;
 
+import com.essenza.draco.modules.marketplace.application.input.seller_proceeds.RecordProceedsSaleUseCase;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -7,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** Línea pagada: la tienda le debe al vendedor lo que pagó el comprador (dentro de la transacción del pago). */
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
-public class RecordProceedsSaleService {
+public class RecordProceedsSaleService implements RecordProceedsSaleUseCase {
 
     private final ProceedsSupport support;
 

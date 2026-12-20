@@ -26,7 +26,9 @@ import com.essenza.draco.modules.sales.application.output.storefront.ClienteHook
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.PaymentOption;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.ProductPage;
-import com.essenza.draco.modules.sales.application.services.storefront.StorefrontSetupService;
+import com.essenza.draco.modules.sales.application.services.storefront.GetStorefrontSetupService;
+import com.essenza.draco.modules.sales.application.services.storefront.StorefrontSetupSupport;
+import com.essenza.draco.modules.sales.application.services.storefront.TestStorefrontGatewayService;
 import com.essenza.draco.modules.sales.domain.model.payment.GatewayProvider;
 import com.essenza.draco.shared.exceptions.ForbiddenException;
 import com.essenza.draco.shared.security.ActorProvider;
@@ -65,8 +67,29 @@ class StorefrontSetupServiceTest {
         when(hooks.enabled()).thenReturn(true);
     }
 
-    StorefrontSetupService service(boolean enabled, String company, String returnUrl) {
-        return new StorefrontSetupService(actors, read, gateways, hooks, enabled, company, "Essenza", "COP", returnUrl);
+    /** Arma la revision de configuracion como en produccion: soporte + un servicio por operacion. */
+    Setup service(boolean enabled, String company, String returnUrl) {
+        StorefrontSetupSupport support = new StorefrontSetupSupport(actors, read, gateways, hooks, enabled, company, "Essenza", "COP", returnUrl);
+        return new Setup(support);
+    }
+
+    /** Superficie de la configuracion sobre los servicios por operacion (antes la fachada StorefrontSetupService). */
+    static class Setup {
+        final GetStorefrontSetupService setupService;
+        final TestStorefrontGatewayService testService;
+
+        Setup(StorefrontSetupSupport support) {
+            this.setupService = new GetStorefrontSetupService(support);
+            this.testService = new TestStorefrontGatewayService(support);
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSetupDtos.SetupDto setup() {
+            return setupService.setup();
+        }
+
+        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSetupDtos.ConnectionTestDto testGateway(String provider) {
+            return testService.testGateway(provider);
+        }
     }
 
     static Optional<CheckDto> check(SetupDto dto, String code) {
@@ -161,8 +184,8 @@ class StorefrontSetupServiceTest {
 
     @Test
     void detectaDireccionesLocales() {
-        assertThat(StorefrontSetupService.isLocal("http://127.0.0.1:8082/x")).isTrue();
-        assertThat(StorefrontSetupService.isLocal("http://192.168.1.4/x")).isTrue();
-        assertThat(StorefrontSetupService.isLocal("https://api.tienda.co/x")).isFalse();
+        assertThat(StorefrontSetupSupport.isLocal("http://127.0.0.1:8082/x")).isTrue();
+        assertThat(StorefrontSetupSupport.isLocal("http://192.168.1.4/x")).isTrue();
+        assertThat(StorefrontSetupSupport.isLocal("https://api.tienda.co/x")).isFalse();
     }
 }

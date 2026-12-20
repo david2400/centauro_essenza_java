@@ -38,9 +38,15 @@ import com.essenza.draco.modules.sales.application.output.repository.OrderLedger
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger.OrderLine;
 import com.essenza.draco.modules.sales.application.output.repository.OrderRepository;
 import com.essenza.draco.modules.sales.application.output.repository.ProductOrderRepository;
-import com.essenza.draco.modules.sales.application.services.OrderServiceImpl;
-import com.essenza.draco.modules.sales.application.services.ProductOrderServiceImpl;
 import com.essenza.draco.modules.sales.application.services.order.OrderSoporte;
+import com.essenza.draco.modules.sales.application.services.order.ChangeOrderStatusService;
+import com.essenza.draco.modules.sales.application.services.order.CreateOrderService;
+import com.essenza.draco.modules.sales.application.services.order.DeleteOrderService;
+import com.essenza.draco.modules.sales.application.services.order.ExpireOrderReservationsService;
+import com.essenza.draco.modules.sales.application.services.order.OrderCrudSupport;
+import com.essenza.draco.modules.sales.application.services.product_order.CreateProductOrderService;
+import com.essenza.draco.modules.sales.application.services.product_order.ProductOrderSupport;
+import com.essenza.draco.modules.sales.application.services.product_order.UpdateProductOrderService;
 import com.essenza.draco.modules.sales.application.services.order.OrderTransitions;
 import com.essenza.draco.modules.sales.domain.model.order.CustomerInfo;
 import com.essenza.draco.modules.sales.domain.model.order.DeliveryInfo;
@@ -68,8 +74,12 @@ class OrderFlowServicesTest {
     @Mock OrderReferences references;
     @Mock Coupons coupons;
 
-    OrderServiceImpl orders;
-    ProductOrderServiceImpl lines;
+    CreateOrderService createOrder;
+    ChangeOrderStatusService changeOrderStatus;
+    DeleteOrderService deleteOrder;
+    ExpireOrderReservationsService expireOrders;
+    CreateProductOrderService createLine;
+    UpdateProductOrderService updateLine;
     static final Instant CREATED = Instant.parse("2026-10-05T10:00:00Z");
     static final Duration TTL = Duration.ofHours(24);
 
@@ -77,8 +87,14 @@ class OrderFlowServicesTest {
     void setUp() {
         OrderSoporte soporte = new OrderSoporte(ledger, orderRepository, insights, events, references, coupons);
         OrderTransitions transitions = new OrderTransitions(ledger, orderRepository, reservations, event -> { }, soporte, OfferStock.NONE, SellerCommissions.NONE);
-        orders = new OrderServiceImpl(orderRepository, ledger, reservations, TTL, transitions, soporte, OfferStock.NONE);
-        lines = new ProductOrderServiceImpl(productOrderRepository, ledger, skuPricing, reservations, TTL, soporte);
+        OrderCrudSupport crudSupport = new OrderCrudSupport(ledger, soporte);
+        createOrder = new CreateOrderService(crudSupport, ledger);
+        changeOrderStatus = new ChangeOrderStatusService(crudSupport, transitions);
+        deleteOrder = new DeleteOrderService(crudSupport, orderRepository, reservations);
+        expireOrders = new ExpireOrderReservationsService(crudSupport, ledger, reservations, OfferStock.NONE, TTL);
+        ProductOrderSupport lineSupport = new ProductOrderSupport(ledger, reservations, TTL, soporte);
+        createLine = new CreateProductOrderService(lineSupport, skuPricing);
+        updateLine = new UpdateProductOrderService(lineSupport, skuPricing);
         when(insights.enrich(any())).thenAnswer(inv -> inv.getArgument(0));
         when(ledger.details(anyLong())).thenAnswer(inv -> Optional.of(new OrderDetails(inv.getArgument(0), "PENDING", "ORD-7",
                 "BACKOFFICE", null, null, CustomerInfo.EMPTY, DeliveryInfo.NONE, null, null, null, OrderPriority.NORMAL,
@@ -116,16 +132,16 @@ class OrderFlowServicesTest {
         when(ledger.createOrder("web-1")).thenReturn(7L);
         CreateOrderDto dto = new CreateOrderDto();
         dto.setComplementaryOrder("web-1");
-        assertThat(orders.create(dto).getNextStates()).containsExactlyInAnyOrder("PAID", "CANCELLED");
+        assertThat(createOrder.create(dto).getNextStates()).containsExactlyInAnyOrder("PAID", "CANCELLED");
 
         dto.setState("PAID");
-        assertThatThrownBy(() -> orders.create(dto)).hasMessageContaining("pendientes");
+        assertThatThrownBy(() -> createOrder.create(dto)).hasMessageContaining("pendientes");
     }
 
     @Test
     void laLineaCongelaElPrecioYReservaElStock() {
         order("PENDING", true);
-        var dto = lines.create(line(10L, 3, "5000"));
+        var dto = createLine.create(line(10L, 3, "5000"));
 
         assertThat(dto.getUnitPrice()).isEqualByComparingTo("35000");
         assertThat(dto.getSubtotal()).isEqualByComparingTo("105000");
@@ -143,20 +159,20 @@ class OrderFlowServicesTest {
         UpdateProductOrderDto dto = new UpdateProductOrderDto();
         dto.setId(70L);
         dto.setQuantity(2);
-        assertThat(lines.update(70L, dto).getTotal()).isEqualByComparingTo("60000");
+        assertThat(updateLine.update(70L, dto).getTotal()).isEqualByComparingTo("60000");
 
         dto.setSkuId(11L);
-        assertThat(lines.update(70L, dto).getUnitPrice()).isEqualByComparingTo("59000");
+        assertThat(updateLine.update(70L, dto).getUnitPrice()).isEqualByComparingTo("59000");
         verify(reservations).reserveLine(7L, 70L, 5L, 11L, 2, CREATED.plus(TTL), null);
     }
 
     @Test
     void soloSeModificanLineasDeOrdenesPendientesYDeSkusALaVenta() {
         order("PAID", true);
-        assertThatThrownBy(() -> lines.create(line(10L, 1, null))).isInstanceOf(ConflictException.class)
+        assertThatThrownBy(() -> createLine.create(line(10L, 1, null))).isInstanceOf(ConflictException.class)
                 .hasMessageContaining("pendiente");
         order("PENDING", true);
-        assertThatThrownBy(() -> lines.create(line(12L, 1, null))).isInstanceOf(ConflictException.class)
+        assertThatThrownBy(() -> createLine.create(line(12L, 1, null))).isInstanceOf(ConflictException.class)
                 .hasMessageContaining("no está a la venta");
         verify(reservations, never()).reserveLine(anyLong(), anyLong(), anyLong(), anyLong(), org.mockito.ArgumentMatchers.anyInt(), any(), any());
     }
@@ -164,7 +180,7 @@ class OrderFlowServicesTest {
     @Test
     void lasOrdenesHeredadasNoReservan() {
         order("PENDING", false);
-        lines.create(line(10L, 1, null));
+        createLine.create(line(10L, 1, null));
         verify(reservations, never()).reserveLine(anyLong(), anyLong(), anyLong(), anyLong(), org.mockito.ArgumentMatchers.anyInt(), any(), any());
     }
 
@@ -172,12 +188,12 @@ class OrderFlowServicesTest {
     void pagarDescuentaYExigeLineas() {
         order("PENDING", true);
         when(ledger.lines(7L)).thenReturn(List.of());
-        assertThatThrownBy(() -> orders.changeStatus(7L, new ChangeOrderStatusDto("PAID", null)))
+        assertThatThrownBy(() -> changeOrderStatus.changeStatus(7L, new ChangeOrderStatusDto("PAID", null)))
                 .hasMessageContaining("no tiene líneas");
 
         when(ledger.lines(7L)).thenReturn(List.of(new OrderLine(70L, 7L, 5L, 10L, "c", "n", BigDecimal.ONE, 1,
                 BigDecimal.ZERO, BigDecimal.ONE, BigDecimal.ONE)));
-        orders.changeStatus(7L, new ChangeOrderStatusDto("PAID", null));
+        changeOrderStatus.changeStatus(7L, new ChangeOrderStatusDto("PAID", null));
         verify(reservations).commitOrder(7L);
         verify(ledger).setState(7L, "PAID", null);
     }
@@ -185,43 +201,43 @@ class OrderFlowServicesTest {
     @Test
     void cancelarLiberaODevuelveSegunElEstado() {
         order("PENDING", true);
-        orders.changeStatus(7L, new ChangeOrderStatusDto("CANCELLED", "Cliente desistió"));
+        changeOrderStatus.changeStatus(7L, new ChangeOrderStatusDto("CANCELLED", "Cliente desistió"));
         verify(reservations).releaseOrder(7L, false);
         verify(ledger).setState(7L, "CANCELLED", "Cliente desistió");
 
         order("PROCESSING", true);
-        orders.changeStatus(7L, new ChangeOrderStatusDto("CANCELLED", null));
+        changeOrderStatus.changeStatus(7L, new ChangeOrderStatusDto("CANCELLED", null));
         verify(reservations).restockOrder(7L);
     }
 
     @Test
     void transicionNoPermitidaEs409() {
         order("SHIPPED", true);
-        assertThatThrownBy(() -> orders.changeStatus(7L, new ChangeOrderStatusDto("CANCELLED", null)))
+        assertThatThrownBy(() -> changeOrderStatus.changeStatus(7L, new ChangeOrderStatusDto("CANCELLED", null)))
                 .isInstanceOf(ConflictException.class).hasMessageContaining("SHIPPED a CANCELLED");
     }
 
     @Test
     void noSeBorraUnaOrdenPagada() {
         order("PAID", true);
-        assertThatThrownBy(() -> orders.deleteById(7L)).isInstanceOf(ConflictException.class)
+        assertThatThrownBy(() -> deleteOrder.deleteById(7L)).isInstanceOf(ConflictException.class)
                 .hasMessageContaining("pendientes o canceladas");
         order("PENDING", true);
         when(orderRepository.deleteById(7L)).thenReturn(true);
-        assertThat(orders.deleteById(7L)).isTrue();
+        assertThat(deleteOrder.deleteById(7L)).isTrue();
         verify(reservations).releaseOrder(7L, false);
     }
 
     @Test
     void vencerCancelaSoloSiSigueSiendoPendiente() {
         order("PENDING", true);
-        assertThat(orders.cancelExpired(7L)).isTrue();
+        assertThat(expireOrders.cancelExpired(7L)).isTrue();
         verify(reservations).releaseOrder(7L, true);
         ArgumentCaptor<String> reason = ArgumentCaptor.forClass(String.class);
         verify(ledger).setState(eq(7L), eq("CANCELLED"), reason.capture());
         assertThat(reason.getValue()).contains("vencida");
 
         order("PAID", true);
-        assertThat(orders.cancelExpired(7L)).isFalse();
+        assertThat(expireOrders.cancelExpired(7L)).isFalse();
     }
 }

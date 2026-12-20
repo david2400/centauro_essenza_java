@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.offer_stock;
 
+import com.essenza.draco.modules.marketplace.application.input.offer_stock.ReserveOfferLineUseCase;
 import java.time.Clock;
 
 import org.springframework.stereotype.Service;
@@ -12,7 +13,7 @@ import com.essenza.draco.shared.exceptions.ConflictException;
 /** Reserva unidades de la oferta para una línea del pedido, dentro de su transacción. */
 @Service
 @Transactional
-public class ReserveOfferLineService {
+public class ReserveOfferLineService implements ReserveOfferLineUseCase {
 
     private final OfferSaleStore store;
     private final Clock clock;

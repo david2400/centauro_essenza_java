@@ -19,7 +19,7 @@ public class ListAnsweredQuestionsService implements ListAnsweredQuestionsUseCas
     /** Preguntas respondidas del producto, la respuesta más reciente primero. */
     @Override
     public PageDto<QuestionDto> answered(String slugOrId, int page) {
-        long company = support.store.storeCompany();
+        long company = support.company();
         long product = support.product(slugOrId);
         int p = Math.max(0, Math.min(page, 200));
         QuestionPage found = support.questions.answered(company, product, p * QuestionSupport.PUBLIC_PAGE, QuestionSupport.PUBLIC_PAGE);

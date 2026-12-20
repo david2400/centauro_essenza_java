@@ -1,5 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.service.consignment;
 
+import com.essenza.draco.modules.marketplace.application.input.consignment.FindConsignmentAvailableUseCase;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,7 +10,7 @@ import com.essenza.draco.modules.marketplace.domain.consignment.ConsignmentRules
 /** Disponible para vender del vendedor y SKU: saldo de todas las bodegas menos lo reservado. */
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
-public class FindConsignmentAvailableService {
+public class FindConsignmentAvailableService implements FindConsignmentAvailableUseCase {
 
     private final ConsignmentSupport support;
 

@@ -59,7 +59,7 @@ public class StorefrontSetupSupport {
         return gateways.find(provider);
     }
 
-    static boolean isLocal(String url) {
+    public static boolean isLocal(String url) {
         if (url == null) {
             return true;
         }

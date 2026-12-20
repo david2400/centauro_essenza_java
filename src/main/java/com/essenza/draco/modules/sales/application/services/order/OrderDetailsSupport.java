@@ -14,8 +14,8 @@ import com.essenza.draco.modules.sales.application.output.repository.OrderLedger
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger.OrderDetails;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger.OrderHeader;
 import com.essenza.draco.modules.sales.application.output.repository.OrderReferences;
-import com.essenza.draco.modules.sales.application.services.ProductOrderServiceImpl;
 import com.essenza.draco.modules.sales.application.services.customer.CustomerSync;
+import com.essenza.draco.modules.sales.application.services.product_order.CreateProductOrderService;
 import com.essenza.draco.modules.sales.domain.model.order.CustomerInfo;
 import com.essenza.draco.modules.sales.domain.model.order.DeliveryInfo;
 import com.essenza.draco.modules.sales.domain.model.order.DiscountType;
@@ -41,12 +41,12 @@ public class OrderDetailsSupport {
     final OrderReferences references;
     final OrderSoporte soporte;
     final StockReservations reservations;
-    final ProductOrderServiceImpl lines;
+    final CreateProductOrderService lines;
     final Duration reservationTtl;
     final CustomerSync customerSync;
 
     public OrderDetailsSupport(OrderLedger ledger, OrderReferences references, OrderSoporte soporte,
-                               StockReservations reservations, ProductOrderServiceImpl lines,
+                               StockReservations reservations, CreateProductOrderService lines,
                                @Value("${essenza.orders.reservation-ttl:PT24H}") Duration reservationTtl,
                                CustomerSync customerSync) {
         this.ledger = ledger;

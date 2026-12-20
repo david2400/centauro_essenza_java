@@ -40,7 +40,7 @@ public class SupportMessageSupport {
     static final String SALES_VIEW = "VENTAS.VER";
     static final int PANEL_PAGE = 20;
 
-    final StorefrontService store;
+    final StorefrontSupport storefront;
     final StorefrontSupportStore support;
     final BuyerClaims claims;
     final ClienteHooksUseCase hooks;
@@ -49,14 +49,22 @@ public class SupportMessageSupport {
     final RateLimiter messageLimiter = new RateLimiter(20, Duration.ofHours(1), 10_000);
     final RateLimiter claimLimiter = new RateLimiter(5, Duration.ofHours(1), 10_000);
 
-    public SupportMessageSupport(StorefrontService store, StorefrontSupportStore support, BuyerClaims claims,
+    public SupportMessageSupport(StorefrontSupport storefront, StorefrontSupportStore support, BuyerClaims claims,
                                  ClienteHooksUseCase hooks, ActorProvider actors, Clock clock) {
-        this.store = store;
+        this.storefront = storefront;
         this.support = support;
         this.claims = claims;
         this.hooks = hooks;
         this.actors = actors;
         this.clock = clock;
+    }
+
+    long company() {
+        return storefront.company();
+    }
+
+    long purchaseFor(String token, String clientKey) {
+        return storefront.purchaseOf(token, storefront.company(), clientKey);
     }
 
     OrderSupportDto view(long company, List<SubOrderRef> orders) {

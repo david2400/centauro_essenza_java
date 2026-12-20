@@ -18,7 +18,7 @@ public class AskStorefrontQuestionService implements AskStorefrontQuestionUseCas
     /** Deja una pregunta pendiente de respuesta. */
     @Override
     public void ask(String slugOrId, String text, String clientKey) {
-        long company = support.store.storeCompany();
+        long company = support.company();
         long product = support.product(slugOrId);
         String question = QuestionRules.question(text);
         if (!support.askLimiter.tryAcquire(clientKey == null ? "?" : clientKey, support.clock.instant())) {
