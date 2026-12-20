@@ -3,6 +3,7 @@ package com.essenza.draco.modules.promotions.application.services.loyalty_vouche
 import java.security.SecureRandom;
 import java.time.Clock;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.essenza.draco.modules.promotions.domain.dto.coupon.CouponDto;
@@ -21,6 +22,7 @@ public class LoyaltyVoucherSupport {
     final SecureRandom random = new SecureRandom();
     final Clock clock;
 
+    @Autowired
     public LoyaltyVoucherSupport(CouponRepository coupons) {
         this(coupons, Clock.systemDefaultZone());
     }

@@ -10,7 +10,7 @@ import java.util.*;
 import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.*;
 import com.essenza.draco.modules.inventory.application.output.repository.PurchaseOrderStore;
 import com.essenza.draco.modules.inventory.application.output.repository.PurchaseOrderStore.*;
-import com.essenza.draco.modules.inventory.application.output.repository.PurchaseStockEntry;
+import com.essenza.draco.modules.inventory.application.input.purchase.PurchaseStockEntry;
 import com.essenza.draco.modules.inventory.application.services.purchase.*;
 import com.essenza.draco.modules.inventory.domain.model.purchase.PurchaseOrderRules;
 import com.essenza.draco.modules.inventory.domain.model.purchase.PurchaseOrderRules.Status;

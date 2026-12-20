@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.essenza.draco.modules.sales.domain.dto.dispatch.DispatchDtos.DispatchRowDto;
@@ -30,7 +31,8 @@ public class DispatchSupport {
     final int ownHandlingDays;
     final Clock clock;
 
-    public DispatchSupport(DispatchBoard board, ActorProvider actors, int ownHandlingDays, Clock clock) {
+    public DispatchSupport(DispatchBoard board, ActorProvider actors,
+                           @Value("${essenza.orders.handling-days:1}") int ownHandlingDays, Clock clock) {
         this.board = board;
         this.actors = actors;
         this.ownHandlingDays = ownHandlingDays;

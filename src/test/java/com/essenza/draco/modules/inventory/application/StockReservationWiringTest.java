@@ -15,7 +15,7 @@ import com.essenza.draco.modules.inventory.application.services.reservation.Find
 import com.essenza.draco.modules.inventory.application.services.reservation.ReleaseOrderReservationsService;
 import com.essenza.draco.modules.inventory.application.services.reservation.ReserveLineService;
 import com.essenza.draco.modules.inventory.application.services.reservation.RestockOrderReservationsService;
-import com.essenza.draco.modules.inventory.application.services.reservation.StockReservationServiceImpl;
+import com.essenza.draco.modules.inventory.application.services.reservation.StockReservationService;
 import com.essenza.draco.modules.inventory.application.services.reservation.StockReservationSupport;
 import com.essenza.draco.shared.common.inventory.StockReservations;
 import java.util.List;
@@ -51,7 +51,7 @@ class StockReservationWiringTest {
         context.register(Config.class, StockReservationSupport.class, ReserveLineService.class,
                 CommitOrderReservationsService.class, ReleaseOrderReservationsService.class,
                 RestockOrderReservationsService.class, FindOrderReservationsService.class,
-                StockReservationServiceImpl.class);
+                StockReservationService.class);
         context.refresh();
     }
 
@@ -63,7 +63,7 @@ class StockReservationWiringTest {
     @Test
     void elContratoCompartidoTieneUnaSolaImplementacion() {
         assertThat(context.getBeansOfType(StockReservations.class)).hasSize(1);
-        assertThat(context.getBean(StockReservations.class)).isInstanceOf(StockReservationServiceImpl.class);
+        assertThat(context.getBean(StockReservations.class)).isInstanceOf(StockReservationService.class);
     }
 
     @Test

@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.essenza.draco.modules.inventory.application.output.repository.InventoryMovementRepository;
 import com.essenza.draco.modules.inventory.application.output.repository.LegacyStockProjectionPort;
-import com.essenza.draco.modules.inventory.application.output.repository.PurchaseStockEntry;
+import com.essenza.draco.modules.inventory.application.input.purchase.PurchaseStockEntry;
 import com.essenza.draco.modules.inventory.application.output.repository.SkuCostStore;
 import com.essenza.draco.modules.inventory.application.output.repository.StockItemRepository;
 import com.essenza.draco.modules.inventory.domain.dto.InventoryMovementDto;

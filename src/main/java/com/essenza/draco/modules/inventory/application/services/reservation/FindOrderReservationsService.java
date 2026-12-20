@@ -9,7 +9,7 @@ import com.essenza.draco.modules.inventory.application.output.repository.StockRe
 import com.essenza.draco.shared.common.inventory.StockReservations.ReservationLine;
 
 /** Reservas de una orden (todas, con su estado). */
-@Service
+@Service("inventoryOrderReservationsService")
 @Transactional(readOnly = true)
 public class FindOrderReservationsService {
 

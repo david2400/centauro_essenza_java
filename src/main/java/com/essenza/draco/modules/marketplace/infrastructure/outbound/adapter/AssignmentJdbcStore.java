@@ -46,7 +46,7 @@ public class AssignmentJdbcStore implements AssignmentStore {
             return Map.of();
         }
         Map<Long, List<AssignmentRow>> result = new LinkedHashMap<>();
-        jdbc.query(SELECT + """
+        jdbc.query(SELECT + " " + """
                  WHERE a.company_id = :company AND a.seller_id IN (:sellers) AND a.cancelled_at IS NULL
                    AND (a.ends_on IS NULL OR a.ends_on >= :today)
                 ORDER BY a.starts_on""",

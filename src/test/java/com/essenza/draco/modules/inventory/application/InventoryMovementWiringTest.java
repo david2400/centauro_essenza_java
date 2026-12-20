@@ -21,7 +21,7 @@ import com.essenza.draco.modules.inventory.application.output.repository.LegacyS
 import com.essenza.draco.modules.inventory.application.output.repository.MainWarehousePort;
 import com.essenza.draco.modules.inventory.application.output.repository.SkuCatalogPort;
 import com.essenza.draco.modules.inventory.application.output.repository.StockItemRepository;
-import com.essenza.draco.modules.inventory.application.services.movement.InventoryMovementServiceImpl;
+import com.essenza.draco.modules.inventory.application.services.movement.InventoryMovementService;
 import com.essenza.draco.modules.inventory.application.services.movement.AlignStockService;
 import com.essenza.draco.modules.inventory.application.services.movement.FindInventoryMovementsService;
 import com.essenza.draco.modules.inventory.application.services.movement.InventoryMovementSupport;
@@ -65,7 +65,7 @@ class InventoryMovementWiringTest {
         context.register(Config.class, InventoryMovementSupport.class, RegisterEntryService.class,
                 RegisterExitService.class, RegisterTransferService.class, AlignStockService.class,
                 ReceiveInitialStockService.class, FindStockService.class, FindInventoryMovementsService.class,
-                InventoryMovementServiceImpl.class, InventoryMovementController.class);
+                InventoryMovementService.class, InventoryMovementController.class);
         context.refresh();
     }
 
@@ -80,7 +80,7 @@ class InventoryMovementWiringTest {
                 AlignStockUseCase.class, ReceiveInitialStockUseCase.class, FindStockUseCase.class,
                 FindInventoryMovementsUseCase.class)) {
             assertThat(context.getBeansOfType(port)).hasSize(1);
-            assertThat(port.isInstance(context.getBean(InventoryMovementServiceImpl.class))).isFalse();
+            assertThat(port.isInstance(context.getBean(InventoryMovementService.class))).isFalse();
         }
         for (var field : InventoryMovementController.class.getDeclaredFields()) {
             assertThat(field.getType().isInterface()).isTrue();

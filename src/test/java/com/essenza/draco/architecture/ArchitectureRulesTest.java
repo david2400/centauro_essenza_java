@@ -42,9 +42,6 @@ class ArchitectureRulesTest {
      * "origen -> paquete importado".
      */
     private static final Set<String> ALLOWED_CROSS_MODULE = Set.of(
-            // Lectura analítica sobre las tablas de ventas (adaptador de salida de analytics).
-            // Pendiente: exponer un puerto de consulta en sales.
-            "analytics -> com.essenza.draco.modules.sales.infrastructure.outbound"
     );
 
     private static List<SourceFile> sources;
@@ -116,7 +113,8 @@ class ArchitectureRulesTest {
                 f -> f.inLayer("domain"),
                 (f, imp) -> imp.startsWith("org.springframework")
                         || imp.startsWith("jakarta.persistence")
-                        || imp.startsWith("jakarta.validation")
+                        // Los DTOs viven en domain/dto y llevan constraints de bean validation.
+                        || (imp.startsWith("jakarta.validation") && !f.pkg().contains(".domain.dto"))
                         || imp.startsWith("org.hibernate")
                         || imp.contains(".application.")
                         || imp.contains(".infrastructure."));

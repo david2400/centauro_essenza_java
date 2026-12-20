@@ -11,8 +11,7 @@ import org.springframework.stereotype.Service;
 
 import com.essenza.draco.modules.sales.application.input.payment.HandleGatewayWebhookUseCase;
 import com.essenza.draco.modules.sales.application.input.payment.SimulateSandboxPaymentUseCase;
-import com.essenza.draco.modules.sales.infrastructure.outbound.adapter.PaymentsSettings;
-import com.essenza.draco.modules.sales.infrastructure.outbound.adapter.SandboxGateway;
+import com.essenza.draco.modules.sales.application.output.gateway.SandboxCheckout;
 
 /**
  * Página de pago del simulador: muestra el monto y deja aprobar o rechazar. La decisión entra por
@@ -23,23 +22,21 @@ public class SimulateSandboxPaymentService implements SimulateSandboxPaymentUseC
 
     private static final String REFERENCE = "^[A-Z0-9-]{4,60}$";
 
-    private final SandboxGateway sandbox;
-    private final PaymentsSettings settings;
+    private final SandboxCheckout sandbox;
     private final HandleGatewayWebhookUseCase handleWebhook;
 
-    public SimulateSandboxPaymentService(SandboxGateway sandbox, PaymentsSettings settings,
+    public SimulateSandboxPaymentService(SandboxCheckout sandbox,
                                          HandleGatewayWebhookUseCase handleWebhook) {
         this.sandbox = sandbox;
-        this.settings = settings;
         this.handleWebhook = handleWebhook;
     }
 
     @Override
     public Optional<String> checkoutPage(String reference, BigDecimal amount, Long orderId, String returnUrl) {
-        if (!settings.isSandboxEnabled() || !reference.matches(REFERENCE)) {
+        if (!sandbox.isEnabled() || !reference.matches(REFERENCE)) {
             return Optional.empty();
         }
-        String action = settings.getPublicBaseUrl() + "/api/shop/sales/payments/sandbox/" + reference;
+        String action = sandbox.publicBaseUrl() + "/api/shop/sales/payments/sandbox/" + reference;
         String hiddenAmount = amount == null ? "" : "<input type='hidden' name='amount' value='" + amount.toPlainString() + "'>";
         String hiddenReturn = safeUrl(returnUrl) == null ? ""
                 : "<input type='hidden' name='return' value='" + escape(returnUrl) + "'>";
@@ -71,7 +68,7 @@ public class SimulateSandboxPaymentService implements SimulateSandboxPaymentUseC
 
     @Override
     public Optional<Decision> decide(String reference, String decision, BigDecimal amount, String returnUrl) {
-        if (!settings.isSandboxEnabled() || !reference.matches(REFERENCE)) {
+        if (!sandbox.isEnabled() || !reference.matches(REFERENCE)) {
             return Optional.empty();
         }
         String status = "APPROVED".equals(decision) ? "APPROVED" : "DECLINED";

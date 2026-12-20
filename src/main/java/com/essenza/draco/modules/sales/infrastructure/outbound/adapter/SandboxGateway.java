@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateway;
+import com.essenza.draco.modules.sales.application.output.gateway.SandboxCheckout;
 import com.essenza.draco.modules.sales.domain.model.payment.GatewayProvider;
 import com.essenza.draco.modules.sales.domain.model.payment.PaymentStatus;
 
@@ -21,7 +22,7 @@ import com.essenza.draco.modules.sales.domain.model.payment.PaymentStatus;
  * {@code essenza.payments.sandbox.enabled=false}.
  */
 @Component
-public class SandboxGateway implements PaymentGateway {
+public class SandboxGateway implements PaymentGateway, SandboxCheckout {
 
     static final String SIGNATURE_HEADER = "x-sandbox-signature";
 
@@ -91,7 +92,18 @@ public class SandboxGateway implements PaymentGateway {
         }
     }
 
+    @Override
+    public boolean isEnabled() {
+        return settings.isSandboxEnabled();
+    }
+
+    @Override
+    public String publicBaseUrl() {
+        return settings.getPublicBaseUrl();
+    }
+
     /** Firma un evento del simulador (la usa la página de pago de pruebas). */
+    @Override
     public String sign(String body) {
         return Signatures.hmacSha256Hex(settings.getSandboxSecret(), body == null ? "" : body);
     }

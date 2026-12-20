@@ -119,7 +119,7 @@ public class BookingJdbcStore implements BookingStore {
 
     @Override
     public List<BookingRow> dueReminders(Instant from, Instant to, int limit) {
-        return jdbc.query(ROW + """
+        return jdbc.query(ROW + " " + """
                  WHERE b.status = 'CONFIRMED' AND b.reminded_at IS NULL AND b.starts_at > :from AND b.starts_at <= :to
                    AND o.state <> 'CANCELLED' ORDER BY b.starts_at LIMIT :limit""",
                 new MapSqlParameterSource("from", utc(from)).addValue("to", utc(to)).addValue("limit", limit), (rs, i) -> row(rs));
