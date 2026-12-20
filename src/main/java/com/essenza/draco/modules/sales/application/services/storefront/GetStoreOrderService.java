@@ -3,7 +3,7 @@ package com.essenza.draco.modules.sales.application.services.storefront;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.OrderViewDto;
 import com.essenza.draco.modules.sales.application.input.storefront.GetStoreOrderUseCase;
 import com.essenza.draco.shared.security.ActorScope;
 

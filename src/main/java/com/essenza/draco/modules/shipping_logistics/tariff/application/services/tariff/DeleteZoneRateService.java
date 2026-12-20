@@ -3,7 +3,7 @@ package com.essenza.draco.modules.shipping_logistics.tariff.application.services
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.RateCardDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.RateCardDto;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.input.DeleteZoneRateUseCase;
 import com.essenza.draco.modules.shipping_logistics.tariff.domain.Tariff;
 import com.essenza.draco.shared.exceptions.NotFoundException;

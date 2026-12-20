@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.essenza.draco.modules.bookings.application.input.lifecycle.ConfirmOrderBookingsUseCase;
-import com.essenza.draco.modules.bookings.application.output.BookingStore;
+import com.essenza.draco.modules.bookings.application.output.repository.BookingStore;
 
 /** La orden se pagó: sus citas quedan confirmadas (dentro de la transacción del pago). */
 @Service

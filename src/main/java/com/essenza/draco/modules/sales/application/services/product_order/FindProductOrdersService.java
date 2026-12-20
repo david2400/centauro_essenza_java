@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.product_order.ProductOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.product_order.ProductOrderDto;
 import com.essenza.draco.modules.sales.application.input.product_order.FindProductOrdersUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.ProductOrderRepository;
 

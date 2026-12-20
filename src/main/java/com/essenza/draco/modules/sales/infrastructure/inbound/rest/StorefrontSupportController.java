@@ -11,9 +11,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderClaimRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderMessageRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderSupportDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderClaimRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderMessageRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderSupportDto;
 import com.essenza.draco.modules.sales.application.input.storefront.OpenOrderClaimUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.SendOrderMessageUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.ViewOrderSupportUseCase;

@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.essenza.draco.modules.sales.application.dto.payment.PaymentActionDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.PaymentActionDto;
 import com.essenza.draco.modules.sales.application.input.order.FindOrderByIdUseCase;
 import com.essenza.draco.modules.sales.application.input.payment.RefundPaymentUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger;

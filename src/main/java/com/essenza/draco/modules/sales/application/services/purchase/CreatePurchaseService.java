@@ -10,11 +10,11 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.order.CreateFullOrderDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderDto;
-import com.essenza.draco.modules.sales.application.dto.order.SaveOrderDetailsDto;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.CreatePurchaseRequest;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.PurchaseDetailDto;
+import com.essenza.draco.modules.sales.domain.dto.order.CreateFullOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.SaveOrderDetailsDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.CreatePurchaseRequest;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.PurchaseDetailDto;
 import com.essenza.draco.modules.sales.application.input.purchase.CreatePurchaseUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.PurchaseLedger.NewPurchase;
 import com.essenza.draco.modules.sales.application.output.repository.PurchaseLedger.PurchaseRow;

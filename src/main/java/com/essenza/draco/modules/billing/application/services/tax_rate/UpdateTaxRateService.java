@@ -3,8 +3,8 @@ package com.essenza.draco.modules.billing.application.services.tax_rate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.billing.application.dto.tax_rate.SaveTaxRateDto;
-import com.essenza.draco.modules.billing.application.dto.tax_rate.TaxRateDto;
+import com.essenza.draco.modules.billing.domain.dto.tax_rate.SaveTaxRateDto;
+import com.essenza.draco.modules.billing.domain.dto.tax_rate.TaxRateDto;
 import com.essenza.draco.modules.billing.application.input.tax_rate.UpdateTaxRateUseCase;
 import com.essenza.draco.modules.billing.domain.model.TaxRate;
 import com.essenza.draco.shared.exceptions.ConflictException;

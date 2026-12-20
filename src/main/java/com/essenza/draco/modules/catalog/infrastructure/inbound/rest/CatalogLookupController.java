@@ -7,9 +7,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.catalog.application.dto.lookup.ProductLookupDto;
-import com.essenza.draco.modules.catalog.application.dto.lookup.ProductStatsDto;
-import com.essenza.draco.modules.catalog.application.dto.lookup.SkuLookupDto;
+import com.essenza.draco.modules.catalog.domain.dto.lookup.ProductLookupDto;
+import com.essenza.draco.modules.catalog.domain.dto.lookup.ProductStatsDto;
+import com.essenza.draco.modules.catalog.domain.dto.lookup.SkuLookupDto;
 import com.essenza.draco.modules.catalog.application.input.lookup.LookupBrandsUseCase;
 import com.essenza.draco.modules.catalog.application.input.lookup.LookupCategoriesUseCase;
 import com.essenza.draco.modules.catalog.application.input.lookup.LookupProductsUseCase;

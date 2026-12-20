@@ -7,8 +7,8 @@ import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.product_order.ProductOrderDto;
-import com.essenza.draco.modules.sales.application.dto.product_order.UpdateProductOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.product_order.ProductOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.product_order.UpdateProductOrderDto;
 import com.essenza.draco.modules.sales.application.input.product_order.UpdateProductOrderUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger.OrderHeader;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger.OrderLine;

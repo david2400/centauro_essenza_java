@@ -23,17 +23,17 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-import com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.BatchDetailDto;
-import com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.CreateBatchRequest;
-import com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.CreateItem;
-import com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.PayRequest;
-import com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.PayeeDto;
-import com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.ReasonRequest;
-import com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankAccountRequest;
-import com.essenza.draco.modules.marketplace.application.port.SellerLedgerStore;
+import com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.BatchDetailDto;
+import com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.CreateBatchRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.CreateItem;
+import com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.PayRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.PayeeDto;
+import com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.ReasonRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.SaveBankAccountRequest;
+import com.essenza.draco.modules.marketplace.application.output.repository.SellerLedgerStore;
 import com.essenza.draco.modules.marketplace.domain.MarketplaceRuleViolation;
-import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.PayoutJdbcStore;
-import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.SellerLedgerJdbcStore;
+import com.essenza.draco.modules.marketplace.infrastructure.outbound.adapter.PayoutJdbcStore;
+import com.essenza.draco.modules.marketplace.infrastructure.outbound.adapter.SellerLedgerJdbcStore;
 import com.essenza.draco.shared.common.web.PageableFactory;
 import com.essenza.draco.shared.exceptions.ConflictException;
 import com.essenza.draco.shared.exceptions.ForbiddenException;
@@ -128,9 +128,9 @@ class PayoutFlowIT {
         return jdbc.queryForObject("SELECT id FROM mp_banks WHERE code = :c", new MapSqlParameterSource("c", code), Long.class);
     }
 
-    static com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.ColumnDto col(String field, int width, String align, String pad,
+    static com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.ColumnDto col(String field, int width, String align, String pad,
                                                                                          String value) {
-        return new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.ColumnDto(field, null, width, align, pad, value);
+        return new com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.ColumnDto(field, null, width, align, pad, value);
     }
 
     static PayeeDto payee(long seller) {
@@ -182,7 +182,7 @@ class PayoutFlowIT {
             assertThatThrownBy(() -> payouts.saveBankAccount.saveBankAccount(vendor, new SaveBankAccountRequest(null, "BRE_B_KEY", "3001234567", "PHONE",
                     "X", "CC", "1234"))).isInstanceOf(ForbiddenException.class);
             assertThat(payouts.banks.banks(true)).allMatch(b -> b.active()); // sin GESTIONAR no ve las inactivas
-            assertThatThrownBy(() -> payouts.createBank.createBank(new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
+            assertThatThrownBy(() -> payouts.createBank.createBank(new com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.SaveBankRequest(
                     null, "Banco X", "BANK", null, null, null, null))).isInstanceOf(ForbiddenException.class);
         } finally {
             actor = previous;
@@ -209,7 +209,7 @@ class PayoutFlowIT {
         assertThat(payee(vendor).pendingBatchNumber()).isEqualTo(batch.summary().number());
 
         // Formato del banco pagador: ancho fijo, ISO-8859-1, encabezado con totales y códigos propios.
-        var fixed = new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.LayoutDto("FIXED", null, false, "CRLF", 2, "",
+        var fixed = new com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.LayoutDto("FIXED", null, false, "CRLF", 2, "",
                 "yyyyMMdd", true, java.util.Map.of("SAVINGS", "37"), java.util.Map.of(), java.util.Map.of("NIT", "3"),
                 List.of(col("CONSTANT", 1, "LEFT", " ", "1"), col("PAYMENT_DATE", 8, "LEFT", " ", null), col("COUNT", 3, "RIGHT", "0", null),
                         col("TOTAL_AMOUNT", 12, "RIGHT", "0", null)),
@@ -217,12 +217,12 @@ class PayoutFlowIT {
                         col("ACCOUNT_NUMBER", 15, "RIGHT", "0", null), col("AMOUNT", 12, "RIGHT", "0", null), col("HOLDER_NAME", 20, "LEFT", " ", null)),
                 List.of());
         assertThat(payouts.previewFormat.previewFormat(fixed).content()).contains("1250000").startsWith("1");
-        var format = payouts.saveFormat.saveFormat(null, new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveFormatRequest(
+        var format = payouts.saveFormat.saveFormat(null, new com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.SaveFormatRequest(
                 "Banco pagador IT", "txt", "ISO-8859-1", null, fixed));
         assertThat(payouts.formats.formats(false)).extracting(f -> f.name()).containsExactly("Genérico (CSV)", "Banco pagador IT");
-        assertThatThrownBy(() -> payouts.saveFormat.saveFormat(null, new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveFormatRequest(
+        assertThatThrownBy(() -> payouts.saveFormat.saveFormat(null, new com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.SaveFormatRequest(
                 "banco pagador it", "txt", "UTF-8", null, fixed))).isInstanceOf(ConflictException.class);
-        assertThatThrownBy(() -> payouts.saveFormat.saveFormat(0L, new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveFormatRequest(
+        assertThatThrownBy(() -> payouts.saveFormat.saveFormat(0L, new com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.SaveFormatRequest(
                 "X", "txt", "UTF-8", null, fixed))).hasMessageContaining("genérico");
         var file = payouts.exportFile.export(batchId, format.id(), java.time.LocalDate.of(2026, 11, 10));
         assertThat(file.fileName()).isEqualTo(batch.summary().number() + "-banco_pagador_it.txt");
@@ -275,17 +275,17 @@ class PayoutFlowIT {
         assertThat(banks).extracting(b -> b.code()).contains("BANCOLOMBIA", "NU", "LULO", "NEQUI", "DAVIPLATA", "MOVII");
         assertThat(banks.stream().filter(b -> b.code().equals("NEQUI")).findFirst().orElseThrow().accountTypes())
                 .containsExactly("BRE_B_KEY", "DIGITAL_WALLET");
-        var created = payouts.createBank.createBank(new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
+        var created = payouts.createBank.createBank(new com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.SaveBankRequest(
                 null, "Cooperativa Pruebas Ñandú", "COOPERATIVE", "9999", null, 200, null));
         assertThat(created.code()).isEqualTo("COOPERATIVA_PRUEBAS_NANDU");
-        assertThatThrownBy(() -> payouts.createBank.createBank(new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
+        assertThatThrownBy(() -> payouts.createBank.createBank(new com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.SaveBankRequest(
                 null, "Cooperativa Pruebas Ñandú", "COOPERATIVE", null, null, null, null))).isInstanceOf(ConflictException.class);
-        var disabled = payouts.updateBank.updateBank(created.id(), new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
+        var disabled = payouts.updateBank.updateBank(created.id(), new com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.SaveBankRequest(
                 null, null, null, "", false, null, "wompi-uuid-1"));
         assertThat(disabled.active()).isFalse();
         assertThat(disabled.achCode()).isNull();
         assertThat(disabled.wompiBankId()).isEqualTo("wompi-uuid-1");
-        assertThatThrownBy(() -> payouts.updateBank.updateBank(created.id(), new com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.SaveBankRequest(
+        assertThatThrownBy(() -> payouts.updateBank.updateBank(created.id(), new com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.SaveBankRequest(
                 null, null, null, null, null, null, "x y"))).hasMessageContaining("id de la entidad");
         assertThat(payouts.banks.banks(false)).extracting(b -> b.id()).doesNotContain(created.id());
         assertThat(payouts.banks.banks(true)).extracting(b -> b.id()).contains(created.id());

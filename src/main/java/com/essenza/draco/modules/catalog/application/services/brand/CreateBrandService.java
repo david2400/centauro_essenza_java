@@ -5,8 +5,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.catalog.application.dto.brand.BrandDto;
-import com.essenza.draco.modules.catalog.application.dto.brand.CreateBrandDto;
+import com.essenza.draco.modules.catalog.domain.dto.brand.BrandDto;
+import com.essenza.draco.modules.catalog.domain.dto.brand.CreateBrandDto;
 import com.essenza.draco.modules.catalog.application.input.brand.CreateBrandUseCase;
 import com.essenza.draco.modules.catalog.application.output.repository.BrandRepository;
 

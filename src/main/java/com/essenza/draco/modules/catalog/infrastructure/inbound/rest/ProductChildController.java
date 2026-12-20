@@ -17,9 +17,9 @@ import com.essenza.draco.modules.catalog.application.input.product_child.UpdateP
 import com.essenza.draco.modules.catalog.application.input.product_child.DeleteProductChildUseCase;
 import com.essenza.draco.modules.catalog.application.input.product_child.FindProductChildByIdUseCase;
 import com.essenza.draco.modules.catalog.application.input.product_child.FindProductChildrenUseCase;
-import com.essenza.draco.modules.catalog.application.dto.product_child.ProductChildDto;
-import com.essenza.draco.modules.catalog.application.dto.product_child.CreateProductChildDto;
-import com.essenza.draco.modules.catalog.application.dto.product_child.UpdateProductChildDto;
+import com.essenza.draco.modules.catalog.domain.dto.product_child.ProductChildDto;
+import com.essenza.draco.modules.catalog.domain.dto.product_child.CreateProductChildDto;
+import com.essenza.draco.modules.catalog.domain.dto.product_child.UpdateProductChildDto;
 
 import com.essenza.draco.shared.common.domain.dto.BulkIdsRequest;
 import com.essenza.draco.shared.common.domain.dto.BulkOperationResult;

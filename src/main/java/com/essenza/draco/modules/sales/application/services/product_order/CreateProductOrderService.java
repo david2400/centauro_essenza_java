@@ -5,8 +5,8 @@ import static com.essenza.draco.modules.sales.domain.model.order.OrderEventType.
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.product_order.CreateProductOrderDto;
-import com.essenza.draco.modules.sales.application.dto.product_order.ProductOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.product_order.CreateProductOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.product_order.ProductOrderDto;
 import com.essenza.draco.modules.sales.application.input.product_order.CreateProductOrderUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger.OrderHeader;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger.OrderLine;

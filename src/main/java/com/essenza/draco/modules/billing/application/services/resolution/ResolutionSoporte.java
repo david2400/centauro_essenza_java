@@ -9,8 +9,8 @@ import java.util.Locale;
 
 import org.springframework.stereotype.Component;
 
-import com.essenza.draco.modules.billing.application.dto.resolution.ResolutionDto;
-import com.essenza.draco.modules.billing.application.dto.resolution.SaveResolutionDto;
+import com.essenza.draco.modules.billing.domain.dto.resolution.ResolutionDto;
+import com.essenza.draco.modules.billing.domain.dto.resolution.SaveResolutionDto;
 import com.essenza.draco.modules.billing.application.output.repository.ResolutionRepository;
 import com.essenza.draco.modules.billing.domain.model.BillingEnvironment;
 import com.essenza.draco.modules.billing.domain.model.BillingRuleViolation;

@@ -6,9 +6,10 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.product_details.application.dto.unit.SaveUnitDto;
-import com.essenza.draco.modules.product_details.application.dto.unit.UnitDto;
+import com.essenza.draco.modules.product_details.domain.dto.unit.SaveUnitDto;
+import com.essenza.draco.modules.product_details.domain.dto.unit.UnitDto;
 import com.essenza.draco.modules.product_details.application.input.unit.CreateUnitUseCase;
+import com.essenza.draco.modules.product_details.application.input.unit.GetUnitUseCase;
 import com.essenza.draco.modules.product_details.domain.model.unit.UnitDimension;
 import com.essenza.draco.modules.product_details.domain.model.unit.UnitOfMeasure;
 
@@ -18,9 +19,9 @@ import com.essenza.draco.modules.product_details.domain.model.unit.UnitOfMeasure
 public class CreateUnitService implements CreateUnitUseCase {
 
     private final UnitSupport support;
-    private final GetUnitService getUnit;
+    private final GetUnitUseCase getUnit;
 
-    public CreateUnitService(UnitSupport support, GetUnitService getUnit) {
+    public CreateUnitService(UnitSupport support, GetUnitUseCase getUnit) {
         this.support = support;
         this.getUnit = getUnit;
     }

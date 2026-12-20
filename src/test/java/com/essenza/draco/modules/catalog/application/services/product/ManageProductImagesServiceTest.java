@@ -15,8 +15,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-import com.essenza.draco.modules.catalog.application.dto.product.ProductImageInputDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ReplaceProductImagesDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductImageInputDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ReplaceProductImagesDto;
 import com.essenza.draco.modules.catalog.application.output.repository.ProductGalleryRepository;
 import com.essenza.draco.shared.exceptions.NotFoundException;
 

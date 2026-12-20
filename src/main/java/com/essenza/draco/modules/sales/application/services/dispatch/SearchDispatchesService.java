@@ -8,7 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.DispatchRowDto;
+import com.essenza.draco.modules.sales.domain.dto.dispatch.DispatchDtos.DispatchRowDto;
 import com.essenza.draco.modules.sales.application.input.dispatch.SearchDispatchesUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.DispatchBoard.Filter;
 import com.essenza.draco.shared.security.RequestActor;

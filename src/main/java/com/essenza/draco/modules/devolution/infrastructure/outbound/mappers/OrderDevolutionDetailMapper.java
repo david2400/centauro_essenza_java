@@ -1,9 +1,9 @@
 package com.essenza.draco.modules.devolution.infrastructure.outbound.mappers;
 
-import com.essenza.draco.modules.devolution.application.dto.order_devolution_detail.CreateOrderDevolutionDetailDto;
-import com.essenza.draco.modules.devolution.application.dto.order_devolution_detail.OrderDevolutionDetailDto;
-import com.essenza.draco.modules.devolution.application.dto.order_devolution_detail.UpdateOrderDevolutionDetailDto;
-import com.essenza.draco.modules.devolution.infrastructure.outbound.persistence.mysql.shop.OrderDevolutionDetailEntity;
+import com.essenza.draco.modules.devolution.domain.dto.order_devolution_detail.CreateOrderDevolutionDetailDto;
+import com.essenza.draco.modules.devolution.domain.dto.order_devolution_detail.OrderDevolutionDetailDto;
+import com.essenza.draco.modules.devolution.domain.dto.order_devolution_detail.UpdateOrderDevolutionDetailDto;
+import com.essenza.draco.modules.devolution.infrastructure.outbound.persistence.mysql.entity.OrderDevolutionDetailEntity;
 import org.mapstruct.*;
 
 import java.util.List;

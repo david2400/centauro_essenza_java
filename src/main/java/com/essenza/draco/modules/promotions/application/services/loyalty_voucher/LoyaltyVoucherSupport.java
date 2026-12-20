@@ -5,8 +5,8 @@ import java.time.Clock;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.promotions.application.dto.coupon.CouponDto;
-import com.essenza.draco.modules.promotions.application.dto.coupon.VoucherState;
+import com.essenza.draco.modules.promotions.domain.dto.coupon.CouponDto;
+import com.essenza.draco.modules.promotions.domain.dto.coupon.VoucherState;
 import com.essenza.draco.modules.promotions.application.output.repository.CouponRepository;
 import com.essenza.draco.modules.promotions.domain.model.LoyaltyVoucher;
 

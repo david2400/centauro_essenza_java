@@ -5,7 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.PurchaseSummaryDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.PurchaseSummaryDto;
 import com.essenza.draco.modules.sales.application.input.purchase.SearchPurchasesUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.PurchaseLedger.PurchaseFilter;
 import com.essenza.draco.shared.security.RequestActor;

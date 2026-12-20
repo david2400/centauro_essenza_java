@@ -1,8 +1,8 @@
 package com.essenza.draco.modules.sales.application.output.repository;
 
-import com.essenza.draco.modules.sales.application.dto.product_order.CreateProductOrderDto;
-import com.essenza.draco.modules.sales.application.dto.product_order.ProductOrderDto;
-import com.essenza.draco.modules.sales.application.dto.product_order.UpdateProductOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.product_order.CreateProductOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.product_order.ProductOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.product_order.UpdateProductOrderDto;
 
 import java.util.List;
 import java.util.Optional;

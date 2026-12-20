@@ -1,8 +1,8 @@
 package com.essenza.draco.modules.devolution.application.services.evidence;
 
 import com.essenza.draco.modules.devolution.application.input.evidence.UpdateEvidenceUseCase;
-import com.essenza.draco.modules.devolution.application.dto.evidence.EvidenceDto;
-import com.essenza.draco.modules.devolution.application.dto.evidence.UpdateEvidenceDto;
+import com.essenza.draco.modules.devolution.domain.dto.evidence.EvidenceDto;
+import com.essenza.draco.modules.devolution.domain.dto.evidence.UpdateEvidenceDto;
 import com.essenza.draco.modules.devolution.application.output.repository.EvidenceRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

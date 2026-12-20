@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.essenza.draco.modules.catalog.application.services.ProductCommandAssembler;
 import com.essenza.draco.modules.catalog.domain.command.ProductCommand;
-import com.essenza.draco.modules.catalog.application.dto.product.UpdateProductDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.UpdateProductDto;
 import com.essenza.draco.modules.catalog.domain.model.BundleItem;
 import com.essenza.draco.modules.catalog.domain.model.Product;
 import com.essenza.draco.modules.catalog.domain.model.ProductId;

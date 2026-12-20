@@ -6,7 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.catalog.application.dto.category.CategoryDto;
+import com.essenza.draco.modules.catalog.domain.dto.category.CategoryDto;
 import com.essenza.draco.modules.catalog.application.input.category.SearchCategoriesUseCase;
 import com.essenza.draco.modules.catalog.application.output.repository.CategoryRepository;
 import com.essenza.draco.shared.common.domain.dto.PageResponse;

@@ -4,8 +4,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.order.OrderDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderFilter;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderFilter;
 import com.essenza.draco.modules.sales.application.input.order.SearchOrdersByFilterUseCase;
 import com.essenza.draco.modules.sales.application.input.order.SearchOrdersUseCase;
 import com.essenza.draco.shared.common.domain.dto.PageResponse;

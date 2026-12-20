@@ -15,7 +15,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore;
 import com.essenza.draco.modules.sales.domain.model.storefront.StorefrontRules;
-import com.essenza.draco.modules.sales.infrastructure.outbound.repositories.storefront.StorefrontJdbcAdapter;
+import com.essenza.draco.modules.sales.infrastructure.outbound.adapter.StorefrontJdbcAdapter;
 
 /**
  * Lecturas de la tienda pública contra MySQL/MariaDB. Crea sus propias tablas mínimas: SOLO en una base dedicada
@@ -318,7 +318,7 @@ class StorefrontReadIT {
 
     @Test
     void questionsArePublishedOnlyOnceAnsweredAndPerCompany() {
-        var questions = new com.essenza.draco.modules.sales.infrastructure.outbound.repositories.storefront.StorefrontQuestionJdbcStore(jdbc);
+        var questions = new com.essenza.draco.modules.sales.infrastructure.outbound.adapter.StorefrontQuestionJdbcStore(jdbc);
         long first = questions.insert(COMPANY, 10, "¿Viene en talla L?", Instant.parse("2026-11-01T10:00:00Z"));
         long second = questions.insert(COMPANY, 10, "¿Es de lino puro?", Instant.parse("2026-11-01T11:00:00Z"));
         questions.insert(6, 10, "¿Otra empresa?", Instant.parse("2026-11-01T12:00:00Z"));

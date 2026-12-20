@@ -14,8 +14,8 @@ import com.essenza.draco.modules.bookings.application.input.storefront.BookAppoi
 import com.essenza.draco.modules.bookings.application.input.storefront.CheckServiceAvailabilityUseCase;
 import com.essenza.draco.modules.bookings.application.input.storefront.FindOrderBookingsUseCase;
 import com.essenza.draco.modules.bookings.application.input.storefront.ViewServiceBookingUseCase;
-import com.essenza.draco.modules.bookings.application.output.BookingStore;
-import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore;
+import com.essenza.draco.modules.bookings.application.output.repository.BookingStore;
+import com.essenza.draco.modules.bookings.application.output.repository.ServiceCatalogStore;
 import com.essenza.draco.modules.bookings.application.services.lifecycle.ConfirmOrderBookingsService;
 import com.essenza.draco.modules.bookings.application.services.lifecycle.RemindDueBookingsService;
 import com.essenza.draco.modules.bookings.application.services.panel.BookingPanelSupport;

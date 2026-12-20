@@ -6,9 +6,9 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.RateCardDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.RateCardDto;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.input.ListRateCardsUseCase;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.output.TariffStore.Audit;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.output.repository.TariffStore.Audit;
 import com.essenza.draco.shared.security.RequestActor;
 
 @Service

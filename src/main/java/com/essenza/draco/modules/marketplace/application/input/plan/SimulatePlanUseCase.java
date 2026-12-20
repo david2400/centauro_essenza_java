@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.marketplace.application.input.plan;
 
-import com.essenza.draco.modules.marketplace.application.dto.PlanDtos.SimulationDto;
-import com.essenza.draco.modules.marketplace.application.dto.PlanDtos.SimulationRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.PlanDtos.SimulationDto;
+import com.essenza.draco.modules.marketplace.domain.dto.PlanDtos.SimulationRequest;
 
 /** Simulación con las mismas reglas del cálculo real. No escribe nada. */
 public interface SimulatePlanUseCase {

@@ -5,9 +5,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingOptionDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingQuoteDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ShippingOptionDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ShippingQuoteDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ShippingRequest;
 import com.essenza.draco.modules.sales.application.input.storefront.QuoteStoreShippingUseCase;
 import com.essenza.draco.modules.sales.domain.model.order.OrderRuleViolation;
 import com.essenza.draco.modules.sales.domain.model.storefront.StorefrontRules;

@@ -13,8 +13,8 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.AttributeOptionDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.SaveAttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeOptionDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.SaveAttributeDto;
 import com.essenza.draco.shared.exceptions.ConflictException;
 
 class ManageAttributesServiceTest extends AttributeServicesTestSupport {

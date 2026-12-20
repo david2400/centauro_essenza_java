@@ -2,7 +2,7 @@ package com.essenza.draco.modules.sales.application.services.order;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.order.OrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderDto;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger.OrderHeader;
 import com.essenza.draco.shared.exceptions.NotFoundException;

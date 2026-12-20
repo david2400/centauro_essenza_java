@@ -8,9 +8,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.essenza.draco.modules.bookings.application.input.panel.RescheduleBookingUseCase;
-import com.essenza.draco.modules.bookings.application.output.BookingStore;
-import com.essenza.draco.modules.bookings.application.output.BookingStore.BookingRow;
-import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore;
+import com.essenza.draco.modules.bookings.application.output.repository.BookingStore;
+import com.essenza.draco.modules.bookings.application.output.repository.BookingStore.BookingRow;
+import com.essenza.draco.modules.bookings.application.output.repository.ServiceCatalogStore;
 import com.essenza.draco.modules.bookings.domain.model.BookingRuleViolation;
 import com.essenza.draco.modules.bookings.domain.model.BookingStatus;
 import com.essenza.draco.modules.bookings.domain.model.ServiceSetup;

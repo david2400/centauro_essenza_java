@@ -24,14 +24,14 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.DispatchRowDto;
+import com.essenza.draco.modules.sales.domain.dto.dispatch.DispatchDtos.DispatchRowDto;
 import com.essenza.draco.modules.sales.application.services.dispatch.BackfillDispatchPromisesService;
 import com.essenza.draco.modules.sales.application.services.dispatch.DispatchSupport;
 import com.essenza.draco.modules.sales.application.services.dispatch.GetDispatchPromiseService;
 import com.essenza.draco.modules.sales.application.services.dispatch.GetDispatchStatsService;
 import com.essenza.draco.modules.sales.application.services.dispatch.SearchDispatchesService;
-import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.DispatchStatsDto;
-import com.essenza.draco.modules.sales.infrastructure.outbound.repositories.dispatch.DispatchJdbcAdapter;
+import com.essenza.draco.modules.sales.domain.dto.dispatch.DispatchDtos.DispatchStatsDto;
+import com.essenza.draco.modules.sales.infrastructure.outbound.adapter.DispatchJdbcAdapter;
 import com.essenza.draco.shared.common.web.PageableFactory;
 import com.essenza.draco.shared.exceptions.ForbiddenException;
 import com.essenza.draco.shared.security.RequestActor;

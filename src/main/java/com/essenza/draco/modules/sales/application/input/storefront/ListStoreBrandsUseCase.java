@@ -2,7 +2,7 @@ package com.essenza.draco.modules.sales.application.input.storefront;
 
 import java.util.List;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BrandDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.BrandDto;
 
 /** Marcas con productos a la venta en la tienda. */
 public interface ListStoreBrandsUseCase {

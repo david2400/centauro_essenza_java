@@ -17,7 +17,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
-import com.essenza.draco.modules.catalog.application.dto.product.ProductDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductDto;
 
 class FindProductsServiceTest extends ProductServiceTestSupport {
 

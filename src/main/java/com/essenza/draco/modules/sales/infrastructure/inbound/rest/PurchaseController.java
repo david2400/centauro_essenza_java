@@ -13,15 +13,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.sales.application.dto.payment.PurchaseCheckoutDto;
-import com.essenza.draco.modules.sales.application.dto.payment.StartPurchaseCheckoutDto;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.CreatePurchaseRequest;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.OrderPurchaseDto;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.PurchaseDetailDto;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.PurchaseSummaryDto;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.SkuOptionsDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.PurchaseCheckoutDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.StartPurchaseCheckoutDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.CreatePurchaseRequest;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.OrderPurchaseDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.PurchaseDetailDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.PurchaseSummaryDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.SkuOptionsDto;
 import com.essenza.draco.modules.sales.application.output.repository.PurchaseLedger.PurchaseFilter;
-import com.essenza.draco.modules.sales.application.services.payment.StartPurchaseCheckoutService;
+import com.essenza.draco.modules.sales.application.input.payment.StartPurchaseCheckoutUseCase;
 import com.essenza.draco.modules.sales.application.input.purchase.CreatePurchaseUseCase;
 import com.essenza.draco.modules.sales.application.input.purchase.GetOrderPurchaseUseCase;
 import com.essenza.draco.modules.sales.application.input.purchase.GetPurchaseUseCase;
@@ -48,11 +48,11 @@ public class PurchaseController {
     private final CreatePurchaseUseCase createPurchase;
     private final GetSkuPurchaseOptionsUseCase skuOptions;
     private final GetOrderPurchaseUseCase orderPurchase;
-    private final StartPurchaseCheckoutService checkout;
+    private final StartPurchaseCheckoutUseCase checkout;
 
     public PurchaseController(SearchPurchasesUseCase searchPurchases, GetPurchaseUseCase getPurchase,
                               CreatePurchaseUseCase createPurchase, GetSkuPurchaseOptionsUseCase skuOptions,
-                              GetOrderPurchaseUseCase orderPurchase, StartPurchaseCheckoutService checkout) {
+                              GetOrderPurchaseUseCase orderPurchase, StartPurchaseCheckoutUseCase checkout) {
         this.searchPurchases = searchPurchases;
         this.getPurchase = getPurchase;
         this.createPurchase = createPurchase;

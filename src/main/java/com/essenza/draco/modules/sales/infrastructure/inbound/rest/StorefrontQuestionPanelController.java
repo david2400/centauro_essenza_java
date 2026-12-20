@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.AnswerRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PanelQuestionDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.AnswerRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PageDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PanelQuestionDto;
 import com.essenza.draco.modules.sales.application.input.storefront.AnswerStorefrontQuestionUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.HideStorefrontQuestionUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.SearchQuestionInboxUseCase;

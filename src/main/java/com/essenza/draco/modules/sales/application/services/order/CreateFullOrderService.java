@@ -3,10 +3,10 @@ package com.essenza.draco.modules.sales.application.services.order;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.order.CreateFullOrderDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderDto;
-import com.essenza.draco.modules.sales.application.dto.order.SaveOrderDetailsDto;
-import com.essenza.draco.modules.sales.application.dto.product_order.CreateProductOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.CreateFullOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.SaveOrderDetailsDto;
+import com.essenza.draco.modules.sales.domain.dto.product_order.CreateProductOrderDto;
 import com.essenza.draco.modules.sales.application.input.order.CreateFullOrderUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger.OrderDetails;
 import com.essenza.draco.modules.sales.domain.model.OrderStatus;

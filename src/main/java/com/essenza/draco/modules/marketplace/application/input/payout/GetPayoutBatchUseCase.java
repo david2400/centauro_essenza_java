@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.input.payout;
 
-import com.essenza.draco.modules.marketplace.application.dto.PayoutDtos.BatchDetailDto;
+import com.essenza.draco.modules.marketplace.domain.dto.PayoutDtos.BatchDetailDto;
 
 /** Detalle de un lote con sus pagos y acciones disponibles. */
 public interface GetPayoutBatchUseCase {

@@ -9,7 +9,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import com.essenza.draco.modules.billing.application.dto.invoice.InvoiceDto;
+import com.essenza.draco.modules.billing.domain.dto.invoice.InvoiceDto;
 import com.essenza.draco.modules.billing.application.input.invoice.CreateReturnCreditNoteUseCase;
 import com.essenza.draco.modules.billing.application.output.repository.InvoiceRepository;
 import com.essenza.draco.modules.billing.application.output.repository.ResolutionRepository;

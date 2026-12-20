@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.billing.application.dto.resolution.ResolutionDto;
+import com.essenza.draco.modules.billing.domain.dto.resolution.ResolutionDto;
 import com.essenza.draco.modules.billing.application.input.resolution.FindResolutionsUseCase;
 import com.essenza.draco.modules.billing.application.output.repository.ResolutionRepository;
 

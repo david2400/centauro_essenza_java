@@ -4,8 +4,8 @@ import java.util.Locale;
 
 import org.springframework.stereotype.Component;
 
-import com.essenza.draco.modules.billing.application.dto.tax_rate.SaveTaxRateDto;
-import com.essenza.draco.modules.billing.application.dto.tax_rate.TaxRateDto;
+import com.essenza.draco.modules.billing.domain.dto.tax_rate.SaveTaxRateDto;
+import com.essenza.draco.modules.billing.domain.dto.tax_rate.TaxRateDto;
 import com.essenza.draco.modules.billing.application.output.repository.TaxRateRepository;
 import com.essenza.draco.modules.billing.domain.model.TaxKind;
 import com.essenza.draco.modules.billing.domain.model.TaxRate;

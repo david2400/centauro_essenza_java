@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.ProductTemplateDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.SaveProductTemplateDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.ProductTemplateDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.SaveProductTemplateDto;
 import com.essenza.draco.modules.catalog.application.input.attribute.CreateProductTemplateUseCase;
 import com.essenza.draco.modules.catalog.application.input.attribute.DeleteProductTemplateUseCase;
 import com.essenza.draco.modules.catalog.application.input.attribute.FindProductTemplateByIdUseCase;

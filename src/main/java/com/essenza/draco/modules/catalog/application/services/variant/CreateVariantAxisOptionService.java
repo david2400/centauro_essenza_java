@@ -3,8 +3,8 @@ package com.essenza.draco.modules.catalog.application.services.variant;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.catalog.application.dto.variant.CreateAxisOptionDto;
-import com.essenza.draco.modules.catalog.application.dto.variant.VariantMatrixDto;
+import com.essenza.draco.modules.catalog.domain.dto.variant.CreateAxisOptionDto;
+import com.essenza.draco.modules.catalog.domain.dto.variant.VariantMatrixDto;
 import com.essenza.draco.modules.catalog.application.input.variant.CreateVariantAxisOptionUseCase;
 import com.essenza.draco.modules.catalog.domain.model.attribute.Attribute;
 import com.essenza.draco.modules.catalog.domain.model.attribute.AttributeOption;

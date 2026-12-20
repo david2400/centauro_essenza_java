@@ -68,7 +68,7 @@ class StorefrontQuestionServiceTest {
             this.hideService = new HideStorefrontQuestionService(support);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.QuestionDto> answered(String slugOrId, int page) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.QuestionDto> answered(String slugOrId, int page) {
             return answeredService.answered(slugOrId, page);
         }
 
@@ -76,11 +76,11 @@ class StorefrontQuestionServiceTest {
             askService.ask(slugOrId, text, clientKey);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PanelQuestionDto> inbox(String status, int page) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PanelQuestionDto> inbox(String status, int page) {
             return inboxService.inbox(status, page);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PanelQuestionDto answer(long id, String text) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PanelQuestionDto answer(long id, String text) {
             return answerService.answer(id, text);
         }
 

@@ -6,9 +6,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CartQuoteDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.LineDiscountDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CartQuoteDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CouponRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.LineDiscountDto;
 import com.essenza.draco.modules.sales.application.input.storefront.QuoteStoreCartUseCase;
 import com.essenza.draco.modules.sales.domain.model.order.OrderRuleViolation;
 import com.essenza.draco.modules.sales.domain.model.storefront.StorefrontRules;

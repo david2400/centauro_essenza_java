@@ -7,10 +7,10 @@ import java.util.Locale;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.order.SaveOrderDetailsDto;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.PurchaseDetailDto;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.PurchaseSummaryDto;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.SubOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.SaveOrderDetailsDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.PurchaseDetailDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.PurchaseSummaryDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.SubOrderDto;
 import com.essenza.draco.modules.sales.application.input.order.CreateFullOrderUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger.OrderLine;

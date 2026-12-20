@@ -6,9 +6,9 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import com.essenza.draco.modules.sales.application.output.gateway.PersonDirectory;
+import com.essenza.draco.modules.sales.application.output.directory.PersonDirectory;
 import com.essenza.draco.modules.sales.application.services.order.OrderInsightsServiceProbe;
-import com.essenza.draco.modules.sales.infrastructure.outbound.directory.AccessControlPersonDirectoryProbe;
+import com.essenza.draco.modules.sales.infrastructure.outbound.adapter.AccessControlPersonDirectoryProbe;
 
 class PersonDirectoryMappingTest {
 

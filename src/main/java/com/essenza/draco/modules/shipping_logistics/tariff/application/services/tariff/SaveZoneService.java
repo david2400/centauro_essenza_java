@@ -6,11 +6,11 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.SaveZoneRequest;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.ZoneDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.SaveZoneRequest;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.ZoneDto;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.input.SaveZoneUseCase;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.output.TariffStore.LabeledPlace;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.output.TariffStore.ZoneView;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.output.repository.TariffStore.LabeledPlace;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.output.repository.TariffStore.ZoneView;
 import com.essenza.draco.modules.shipping_logistics.tariff.domain.Tariff;
 import com.essenza.draco.modules.shipping_logistics.tariff.domain.TariffRuleViolation;
 import com.essenza.draco.shared.exceptions.ConflictException;

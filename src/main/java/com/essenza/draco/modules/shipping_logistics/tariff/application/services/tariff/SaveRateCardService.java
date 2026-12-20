@@ -5,8 +5,8 @@ import java.time.Instant;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.RateCardDto;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.SaveRateCardRequest;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.RateCardDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.SaveRateCardRequest;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.input.SaveRateCardUseCase;
 import com.essenza.draco.modules.shipping_logistics.tariff.domain.Tariff;
 import com.essenza.draco.modules.shipping_logistics.tariff.domain.Tariff.RateCard;

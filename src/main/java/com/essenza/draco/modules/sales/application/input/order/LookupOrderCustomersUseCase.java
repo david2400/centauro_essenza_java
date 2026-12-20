@@ -2,7 +2,7 @@ package com.essenza.draco.modules.sales.application.input.order;
 
 import java.util.List;
 
-import com.essenza.draco.modules.sales.application.dto.order.CustomerLookupDto;
+import com.essenza.draco.modules.sales.domain.dto.order.CustomerLookupDto;
 
 /** Clientes de órdenes anteriores para autocompletar. */
 public interface LookupOrderCustomersUseCase {

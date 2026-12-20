@@ -1,9 +1,9 @@
 package com.essenza.draco.modules.catalog.infrastructure.inbound.rest;
 
-import com.essenza.draco.modules.catalog.application.dto.variant.CreateAxisOptionDto;
-import com.essenza.draco.modules.catalog.application.dto.variant.SaveVariantMatrixDto;
-import com.essenza.draco.modules.catalog.application.dto.variant.SaveVariantMatrixResultDto;
-import com.essenza.draco.modules.catalog.application.dto.variant.VariantMatrixDto;
+import com.essenza.draco.modules.catalog.domain.dto.variant.CreateAxisOptionDto;
+import com.essenza.draco.modules.catalog.domain.dto.variant.SaveVariantMatrixDto;
+import com.essenza.draco.modules.catalog.domain.dto.variant.SaveVariantMatrixResultDto;
+import com.essenza.draco.modules.catalog.domain.dto.variant.VariantMatrixDto;
 import com.essenza.draco.modules.catalog.application.input.variant.CreateVariantAxisOptionUseCase;
 import com.essenza.draco.modules.catalog.application.input.variant.GetVariantMatrixUseCase;
 import com.essenza.draco.modules.catalog.application.input.variant.SaveVariantMatrixUseCase;

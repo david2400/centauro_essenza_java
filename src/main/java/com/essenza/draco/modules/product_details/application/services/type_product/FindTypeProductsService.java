@@ -4,7 +4,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.product_details.application.dto.type_product.TypeProductDto;
+import com.essenza.draco.modules.product_details.domain.dto.type_product.TypeProductDto;
 import com.essenza.draco.modules.product_details.application.input.type_product.FindTypeProductsUseCase;
 import com.essenza.draco.modules.product_details.application.output.repository.TypeProductRepository;
 

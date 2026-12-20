@@ -3,7 +3,7 @@ package com.essenza.draco.modules.sales.application.services.storefront;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BrandProfileDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.BrandProfileDto;
 import com.essenza.draco.modules.sales.application.input.storefront.GetStoreBrandUseCase;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore;
 import com.essenza.draco.shared.exceptions.NotFoundException;

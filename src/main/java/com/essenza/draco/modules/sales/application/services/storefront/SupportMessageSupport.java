@@ -9,13 +9,13 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.ClaimDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderMessageDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderSupportDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.PanelMessageDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.PanelThreadDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.SubOrderSupportDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.SupportThreadDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.ClaimDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderMessageDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderSupportDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.PanelMessageDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.PanelThreadDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.SubOrderSupportDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.SupportThreadDto;
 import com.essenza.draco.modules.sales.application.input.storefront.ClienteHooksUseCase;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontSupportStore;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontSupportStore.MessageRow;

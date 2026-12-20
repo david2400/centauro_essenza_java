@@ -15,9 +15,9 @@ import org.springframework.stereotype.Component;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import com.essenza.draco.modules.sales.application.dto.order.ChangeOrderStatusDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderDto;
-import com.essenza.draco.modules.sales.application.dto.payment.PaymentDto;
+import com.essenza.draco.modules.sales.domain.dto.order.ChangeOrderStatusDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.PaymentDto;
 import com.essenza.draco.modules.sales.application.input.order.ChangeOrderStatusUseCase;
 import com.essenza.draco.modules.sales.application.input.order.FindOrderByIdUseCase;
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateway;

@@ -19,9 +19,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.sales.application.dto.payment_method.GatewayProviderDto;
-import com.essenza.draco.modules.sales.application.dto.payment_method.PaymentMethodDto;
-import com.essenza.draco.modules.sales.application.dto.payment_method.SavePaymentMethodDto;
+import com.essenza.draco.modules.sales.domain.dto.payment_method.GatewayProviderDto;
+import com.essenza.draco.modules.sales.domain.dto.payment_method.PaymentMethodDto;
+import com.essenza.draco.modules.sales.domain.dto.payment_method.SavePaymentMethodDto;
 import com.essenza.draco.modules.sales.application.input.payment_method.CreatePaymentMethodUseCase;
 import com.essenza.draco.modules.sales.application.input.payment_method.DeletePaymentMethodUseCase;
 import com.essenza.draco.modules.sales.application.input.payment_method.FindGatewayProvidersUseCase;

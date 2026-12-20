@@ -5,7 +5,7 @@ import java.time.Duration;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PanelQuestionDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PanelQuestionDto;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontQuestionStore;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontQuestionStore.QuestionRow;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore;

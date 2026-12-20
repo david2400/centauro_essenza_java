@@ -9,9 +9,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.promotions.application.dto.promotion.PromotionDtos.PackItemInput;
-import com.essenza.draco.modules.promotions.application.dto.promotion.PromotionDtos.PromotionDto;
-import com.essenza.draco.modules.promotions.application.dto.promotion.PromotionDtos.PromotionInput;
+import com.essenza.draco.modules.promotions.domain.dto.promotion.PromotionDtos.PackItemInput;
+import com.essenza.draco.modules.promotions.domain.dto.promotion.PromotionDtos.PromotionDto;
+import com.essenza.draco.modules.promotions.domain.dto.promotion.PromotionDtos.PromotionInput;
 import com.essenza.draco.modules.promotions.application.output.repository.PromotionStore;
 import com.essenza.draco.modules.promotions.domain.model.Promotion;
 import com.essenza.draco.shared.exceptions.NotFoundException;

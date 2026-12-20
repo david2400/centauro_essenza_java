@@ -8,8 +8,8 @@ import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.sales.application.dto.payment_method.PaymentMethodDto;
-import com.essenza.draco.modules.sales.application.dto.payment_method.SavePaymentMethodDto;
+import com.essenza.draco.modules.sales.domain.dto.payment_method.PaymentMethodDto;
+import com.essenza.draco.modules.sales.domain.dto.payment_method.SavePaymentMethodDto;
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateways;
 import com.essenza.draco.modules.sales.application.output.repository.PaymentMethodRepository;
 import com.essenza.draco.modules.sales.domain.model.payment.GatewayProvider;

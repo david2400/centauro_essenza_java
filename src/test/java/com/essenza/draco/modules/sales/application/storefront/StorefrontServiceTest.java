@@ -23,17 +23,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-import com.essenza.draco.modules.sales.application.dto.payment.PurchaseCheckoutDto;
-import com.essenza.draco.modules.sales.application.dto.payment.StartPurchaseCheckoutDto;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.CreatePurchaseRequest;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.PurchaseDetailDto;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.SubOrderDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.AddressInput;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BuyerInput;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.LineInput;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingRequest;
+import com.essenza.draco.modules.sales.domain.dto.payment.PurchaseCheckoutDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.StartPurchaseCheckoutDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.CreatePurchaseRequest;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.PurchaseDetailDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.SubOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.AddressInput;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.BuyerInput;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CheckoutRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CouponRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.LineInput;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ShippingRequest;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontAccessStore;
 import com.essenza.draco.shared.common.logistics.ShippingQuotes;
 import com.essenza.draco.shared.common.promotions.Coupons;
@@ -143,18 +143,18 @@ class StorefrontServiceTest {
     void marketplaceFiltersAreNormalizedAndValidated() {
         when(read.search(anyLong(), any(), any(StorefrontReadStore.SearchFilter.class), any(), org.mockito.ArgumentMatchers.anyInt(),
                 org.mockito.ArgumentMatchers.anyInt())).thenReturn(new StorefrontReadStore.ProductPage(List.of(), 0));
-        store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, null, null, null, null, null, true, " used ", 4), "discount", 0, 24);
+        store.search(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery(null, null, null, null, null, null, true, " used ", 4), "discount", 0, 24);
         ArgumentCaptor<StorefrontReadStore.SearchFilter> filter = ArgumentCaptor.forClass(StorefrontReadStore.SearchFilter.class);
         verify(read).search(eq(7L), eq("COP"), filter.capture(), eq("DISCOUNT"), eq(0), eq(24));
         assertThat(filter.getValue().deals()).isTrue();
         assertThat(filter.getValue().condition()).isEqualTo("USED");
         assertThat(filter.getValue().minRating()).isEqualTo(4);
 
-        assertThatThrownBy(() -> store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, null, null, null, null, null, false, "ROTO", null),
+        assertThatThrownBy(() -> store.search(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery(null, null, null, null, null, null, false, "ROTO", null),
                 null, 0, 24)).isInstanceOf(OrderRuleViolation.class).hasMessageContaining("Condición");
-        assertThatThrownBy(() -> store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, null, null, null, null, null, false, null, 6),
+        assertThatThrownBy(() -> store.search(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery(null, null, null, null, null, null, false, null, 6),
                 null, 0, 24)).isInstanceOf(OrderRuleViolation.class).hasMessageContaining("calificación");
-        assertThatThrownBy(() -> store.facets(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, null, null, new BigDecimal("9"), new BigDecimal("1"),
+        assertThatThrownBy(() -> store.facets(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery(null, null, null, new BigDecimal("9"), new BigDecimal("1"),
                 null, false, null, null))).hasMessageContaining("mínimo");
     }
 
@@ -167,7 +167,7 @@ class StorefrontServiceTest {
         when(read.facets(eq(7L), eq("COP"), any(StorefrontReadStore.SearchFilter.class))).thenReturn(new StorefrontReadStore.Facets(
                 List.of(new StorefrontReadStore.FacetCount(2, "Hogar", 3)), List.of(new StorefrontReadStore.FacetCount(1, "Andes", 5)), 2,
                 conditions, 0, 2));
-        var facets = store.facets(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery("lino", null, null, null, null, null, false, null, null));
+        var facets = store.facets(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery("lino", null, null, null, null, null, false, null, null));
         assertThat(facets.categories()).extracting(o -> o.value() + ":" + o.label() + ":" + o.products()).containsExactly("2:Hogar:3");
         assertThat(facets.brands()).extracting(o -> o.value() + ":" + o.products()).containsExactly("1:5");
         assertThat(facets.deals()).isEqualTo(2);
@@ -200,8 +200,8 @@ class StorefrontServiceTest {
     void withTextAndNoSortOrdersByRelevanceAndPassesTheRawText() {
         when(read.search(anyLong(), any(), any(StorefrontReadStore.SearchFilter.class), any(), org.mockito.ArgumentMatchers.anyInt(),
                 org.mockito.ArgumentMatchers.anyInt())).thenReturn(new StorefrontReadStore.ProductPage(List.of(), 0));
-        store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery("camisa lino", null, null, null, null, null, false, null, null), null, 0, 24);
-        store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, null, null, null, null, null, false, null, null), " ", 0, 24);
+        store.search(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery("camisa lino", null, null, null, null, null, false, null, null), null, 0, 24);
+        store.search(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery(null, null, null, null, null, null, false, null, null), " ", 0, 24);
 
         ArgumentCaptor<StorefrontReadStore.SearchFilter> filter = ArgumentCaptor.forClass(StorefrontReadStore.SearchFilter.class);
         ArgumentCaptor<String> sort = ArgumentCaptor.forClass(String.class);
@@ -439,7 +439,7 @@ class StorefrontServiceTest {
                 "ana@x.co");
         when(reviewStore.buyer(44L)).thenReturn(Optional.of(buyer));
         when(reviewStore.purchasedProducts(44L)).thenReturn(Map.of(3L, "Crema"));
-        var ok = new com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewRequest(3L, 5, "Top",
+        var ok = new com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ReviewRequest(3L, 5, "Top",
                 "Me encantó la textura");
 
         when(getPurchase.get(44L)).thenReturn(purchaseWithStatus("PENDING"));
@@ -451,11 +451,11 @@ class StorefrontServiceTest {
         assertThat(store.reviewable(token, "7.7.7.8")).isEmpty();
 
         when(getPurchase.get(44L)).thenReturn(purchaseWithStatus("DELIVERED"));
-        assertThatThrownBy(() -> store.review(token, new com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
+        assertThatThrownBy(() -> store.review(token, new com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos
                 .ReviewRequest(9L, 5, null, "Me encantó la textura"), "7.7.7.2")).isInstanceOf(NotFoundException.class);
-        assertThatThrownBy(() -> store.review(token, new com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
+        assertThatThrownBy(() -> store.review(token, new com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos
                 .ReviewRequest(3L, 6, null, "Me encantó la textura"), "7.7.7.3")).hasMessageContaining("1 a 5");
-        assertThatThrownBy(() -> store.review(token, new com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos
+        assertThatThrownBy(() -> store.review(token, new com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos
                 .ReviewRequest(3L, 4, null, "corto"), "7.7.7.4")).hasMessageContaining("10 caracteres");
 
         store.review(token, ok, "7.7.7.5");
@@ -615,7 +615,7 @@ class StorefrontServiceTest {
         attributeOf.put(5L, 1L);
         when(read.optionAttributes(any())).thenReturn(attributeOf);
 
-        store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, 3L, null, null, null, null, false, null, null, null,
+        store.search(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery(null, 3L, null, null, null, null, false, null, null, null,
                 List.of(4L, 9L, 5L, 4L, 77L)), null, 0, 24);
 
         ArgumentCaptor<StorefrontReadStore.SearchFilter> filter = ArgumentCaptor.forClass(StorefrontReadStore.SearchFilter.class);
@@ -630,11 +630,11 @@ class StorefrontServiceTest {
     void withoutAttributeOptionsTheReadStoreIsNotAskedAndTooManyAreRejected() {
         when(read.search(anyLong(), any(), any(StorefrontReadStore.SearchFilter.class), any(), org.mockito.ArgumentMatchers.anyInt(),
                 org.mockito.ArgumentMatchers.anyInt())).thenReturn(new StorefrontReadStore.ProductPage(List.of(), 0));
-        store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, 3L, null, null, null, null, false, null, null), null, 0, 24);
+        store.search(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery(null, 3L, null, null, null, null, false, null, null), null, 0, 24);
         verify(read, never()).optionAttributes(any());
 
         List<Long> many = java.util.stream.LongStream.rangeClosed(1, 31).boxed().toList();
-        assertThatThrownBy(() -> store.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, 3L, null, null, null, null, false, null, null,
+        assertThatThrownBy(() -> store.search(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery(null, 3L, null, null, null, null, false, null, null,
                 null, many), null, 0, 24)).isInstanceOf(OrderRuleViolation.class).hasMessageContaining("opciones");
     }
 
@@ -645,7 +645,7 @@ class StorefrontServiceTest {
         when(read.facets(eq(7L), eq("COP"), any(StorefrontReadStore.SearchFilter.class))).thenReturn(new StorefrontReadStore.Facets(
                 List.of(), List.of(), 0, Map.of(), 0, 0, List.of(), List.of(color)));
 
-        var facets = store.facets(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(null, 3L, null, null, null, null, false, null, null));
+        var facets = store.facets(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery(null, 3L, null, null, null, null, false, null, null));
 
         assertThat(facets.attributes()).singleElement().satisfies(a -> {
             assertThat(a.id()).isEqualTo(1);
@@ -793,107 +793,107 @@ class StorefrontServiceTest {
             support.setPromotions(promotions);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.StoreInfoDto info() {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.StoreInfoDto info() {
             return infoService.info();
         }
 
-        java.util.List<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CategoryDto> categories() {
+        java.util.List<com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CategoryDto> categories() {
             return categoriesService.categories();
         }
 
-        java.util.List<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BrandDto> brands() {
+        java.util.List<com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.BrandDto> brands() {
             return brandsService.brands();
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BrandProfileDto brand(String slugOrId) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.BrandProfileDto brand(String slugOrId) {
             return brandService.brand(slugOrId);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SellerProfileDto seller(Long sellerId) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.SellerProfileDto seller(Long sellerId) {
             return sellerService.seller(sellerId);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto> search(
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ProductCardDto> search(
                 String q, Long categoryId, Long brandId, java.math.BigDecimal minPrice, java.math.BigDecimal maxPrice,
                 String sort, Integer page, Integer size) {
             return search(q, categoryId, brandId, minPrice, maxPrice, null, sort, page, size);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto> search(
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ProductCardDto> search(
                 String q, Long categoryId, Long brandId, java.math.BigDecimal minPrice, java.math.BigDecimal maxPrice,
                 Long sellerId, String sort, Integer page, Integer size) {
-            return search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(q, categoryId, brandId, minPrice, maxPrice,
+            return search(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery(q, categoryId, brandId, minPrice, maxPrice,
                     sellerId, false, null, null), sort, page, size);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto> search(
-                com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery query, String sort, Integer page, Integer size) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PageDto<com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ProductCardDto> search(
+                com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery query, String sort, Integer page, Integer size) {
             return searchProductsService.search(query, sort, page, size);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SuggestDto suggest(String q) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.SuggestDto suggest(String q) {
             return suggestService.suggest(q);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CatalogSearchDto searchWithFacets(
-                com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery query, String sort, Integer page, Integer size) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CatalogSearchDto searchWithFacets(
+                com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery query, String sort, Integer page, Integer size) {
             return searchFacetsService.searchWithFacets(query, sort, page, size);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.FacetsDto facets(
-                com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery query) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.FacetsDto facets(
+                com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery query) {
             return facetsService.facets(query);
         }
 
-        java.util.List<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto> cards(java.util.List<Long> ids) {
+        java.util.List<com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ProductCardDto> cards(java.util.List<Long> ids) {
             return cardsService.cards(ids);
         }
 
-        java.util.List<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto> boughtTogether(String slugOrId, Integer size) {
+        java.util.List<com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ProductCardDto> boughtTogether(String slugOrId, Integer size) {
             return togetherService.boughtTogether(slugOrId, size);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductDetailDto product(String slugOrId) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ProductDetailDto product(String slugOrId) {
             return productService.product(slugOrId);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewPageDto reviews(String slugOrId, int page, int size) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ReviewPageDto reviews(String slugOrId, int page, int size) {
             return reviewsService.reviews(slugOrId, page, size);
         }
 
-        java.util.List<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewableDto> reviewable(String token, String clientKey) {
+        java.util.List<com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ReviewableDto> reviewable(String token, String clientKey) {
             return reviewableService.reviewable(token, clientKey);
         }
 
-        void review(String token, com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewRequest request, String clientKey) {
+        void review(String token, com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ReviewRequest request, String clientKey) {
             submitReviewService.review(token, request, clientKey);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponQuoteDto coupon(
-                com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponRequest request, String clientKey) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CouponQuoteDto coupon(
+                com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CouponRequest request, String clientKey) {
             return couponQuoteService.coupon(request, clientKey);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CartQuoteDto quote(
-                com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponRequest request, String clientKey) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CartQuoteDto quote(
+                com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CouponRequest request, String clientKey) {
             return cartQuoteService.quote(request, clientKey);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingQuoteDto shipping(
-                com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingRequest request, String clientKey) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ShippingQuoteDto shipping(
+                com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ShippingRequest request, String clientKey) {
             return shippingQuoteService.shipping(request, clientKey);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutResultDto checkout(
-                com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutRequest request, String clientKey) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CheckoutResultDto checkout(
+                com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CheckoutRequest request, String clientKey) {
             return checkoutService.checkout(request, clientKey);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto order(String token, String clientKey) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.OrderViewDto order(String token, String clientKey) {
             return orderViewService.order(token, clientKey);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto pay(String token, Long paymentMethodId, String clientKey) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.OrderViewDto pay(String token, Long paymentMethodId, String clientKey) {
             return payOrderService.pay(token, paymentMethodId, clientKey);
         }
     }

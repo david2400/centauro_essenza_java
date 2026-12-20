@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.essenza.draco.modules.devolution.application.input.flow.GetReturnUseCase;
 import com.essenza.draco.modules.devolution.application.input.order_devolution.FindOrderDevolutionByIdUseCase;
-import com.essenza.draco.modules.devolution.application.dto.order_devolution.OrderDevolutionDto;
+import com.essenza.draco.modules.devolution.domain.dto.order_devolution.OrderDevolutionDto;
 import com.essenza.draco.modules.devolution.application.output.repository.OrderDevolutionRepository;
 
 @Service

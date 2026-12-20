@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.AttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeDto;
 import com.essenza.draco.modules.catalog.application.input.attribute.FindAttributesUseCase;
 
 @Service

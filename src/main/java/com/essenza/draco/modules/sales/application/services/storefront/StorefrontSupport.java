@@ -20,21 +20,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.order.SaveOrderDetailsDto;
-import com.essenza.draco.modules.sales.application.dto.payment.PurchaseCheckoutDto;
-import com.essenza.draco.modules.sales.application.dto.payment.StartPurchaseCheckoutDto;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.CreatePurchaseRequest;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.PurchaseDetailDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.AppliedPromotionDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponQuoteDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.DeliveryViewDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.LineViewDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OptionDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PackItemDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PromotionBadgeDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SellerReputationDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingOptionDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.StepViewDto;
+import com.essenza.draco.modules.sales.domain.dto.order.SaveOrderDetailsDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.PurchaseCheckoutDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.StartPurchaseCheckoutDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.CreatePurchaseRequest;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.PurchaseDetailDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.AppliedPromotionDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CouponQuoteDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.DeliveryViewDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.LineViewDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.OptionDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PackItemDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PromotionBadgeDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.SellerReputationDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ShippingOptionDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.StepViewDto;
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateway;
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateways;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontAccessStore;
@@ -48,11 +48,11 @@ import com.essenza.draco.modules.sales.application.services.payment.StartPurchas
 import com.essenza.draco.modules.sales.application.input.purchase.CreatePurchaseUseCase;
 import com.essenza.draco.modules.sales.application.input.purchase.GetPurchaseUseCase;
 import com.essenza.draco.modules.sales.application.services.purchase.PurchaseSupport;
-import com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery;
-import com.essenza.draco.modules.sales.application.dto.storefront.PlacedOrder;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutResultDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SubOrderViewDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery;
+import com.essenza.draco.modules.sales.domain.dto.storefront.PlacedOrder;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CheckoutResultDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.OrderViewDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.SubOrderViewDto;
 import com.essenza.draco.modules.sales.domain.model.order.CouponRule;
 import com.essenza.draco.modules.sales.domain.model.order.DiscountType;
 import com.essenza.draco.modules.sales.domain.model.order.OrderPricing;
@@ -370,7 +370,7 @@ public class StorefrontSupport {
     /** Compras distintas que necesita un producto para salir: con una sola se vería lo que llevó un cliente. */
     static final int MIN_TOGETHER_BASKETS = 2;
 
-    List<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto> cards(long company,
+    List<com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ProductCardDto> cards(long company,
                                                                                                          List<Long> ids) {
         Map<Long, ProductRow> rows = read.products(ids);
         Map<Long, List<SkuView>> skus = skus(company, ids);
@@ -379,7 +379,7 @@ public class StorefrontSupport {
         Map<Long, Long> categoryOf = rules.isEmpty() ? Map.of() : categoriesOf(skus);
         LocalDateTime now = nowLocal();
         Map<Long, StorefrontReviewStore.Summary> ratings = reviews == null ? Map.of() : reviews.summaries(ids);
-        List<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto> cards = new ArrayList<>();
+        List<com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ProductCardDto> cards = new ArrayList<>();
         for (Long id : ids) {
             ProductRow row = rows.get(id);
             List<SkuView> views = skus.getOrDefault(id, List.of());
@@ -397,15 +397,15 @@ public class StorefrontSupport {
             String hover = images.getOrDefault(id, List.of()).stream().filter(u -> !u.equals(image)).findFirst().orElse(null);
             OptionDto cheapest = views.stream().flatMap(v -> v.options().stream()).min(Comparator.comparing(OptionDto::price))
                     .orElse(null);
-            com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.QuickAddDto quick = null;
+            com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.QuickAddDto quick = null;
             if (views.size() == 1 && cheapest != null) {
                 SkuView only = views.get(0);
-                quick = new com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.QuickAddDto(only.skuId(),
+                quick = new com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.QuickAddDto(only.skuId(),
                         cheapest.offerId(), cheapest.sellerName(), cheapest.price(), cheapest.available(), only.name());
             }
             PromotionBadgeDto promotion = rules.isEmpty() ? null
                     : badges(id, categoryOf.get(id), views, rules, now, false).stream().findFirst().orElse(null);
-            cards.add(new com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto(row.id(), row.slug(),
+            cards.add(new com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ProductCardDto(row.id(), row.slug(),
                     row.name(), image, row.category(), row.brand(), from, compareAt, sellers, hover,
                     cheapest == null ? 0 : cheapest.available(), quick,
                     ratings.containsKey(id) ? ratings.get(id).average() : null, ratings.containsKey(id) ? ratings.get(id).count() : 0,
@@ -599,7 +599,7 @@ public class StorefrontSupport {
         });
     }
 
-    static Buyer buyer(com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BuyerInput b) {
+    static Buyer buyer(com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.BuyerInput b) {
         return StorefrontRules.buyer(b == null ? null : new Buyer(b.name(), b.docType(), b.docNumber(), b.email(), b.phone()));
     }
 

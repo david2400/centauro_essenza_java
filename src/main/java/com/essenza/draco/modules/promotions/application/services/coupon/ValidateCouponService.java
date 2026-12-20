@@ -9,7 +9,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.promotions.application.dto.coupon.CouponDto;
+import com.essenza.draco.modules.promotions.domain.dto.coupon.CouponDto;
 import com.essenza.draco.modules.promotions.application.input.coupon.ValidateCouponUseCase;
 import com.essenza.draco.modules.promotions.application.output.repository.CouponRepository;
 

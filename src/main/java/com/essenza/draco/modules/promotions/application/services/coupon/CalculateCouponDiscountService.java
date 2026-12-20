@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.promotions.application.dto.coupon.CouponDto;
+import com.essenza.draco.modules.promotions.domain.dto.coupon.CouponDto;
 import com.essenza.draco.modules.promotions.application.input.coupon.CalculateCouponDiscountUseCase;
 
 /** Calcula el descuento de un cupón sobre el monto de la orden, con su tope y sin pasarse del total. */

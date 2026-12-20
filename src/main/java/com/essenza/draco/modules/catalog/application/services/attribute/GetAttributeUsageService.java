@@ -3,7 +3,7 @@ package com.essenza.draco.modules.catalog.application.services.attribute;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.AttributeUsageDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeUsageDto;
 import com.essenza.draco.modules.catalog.application.input.attribute.GetAttributeUsageUseCase;
 import com.essenza.draco.shared.exceptions.NotFoundException;
 

@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.sales.application.dto.payment.OrderPaymentsDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.OrderPaymentsDto;
 import com.essenza.draco.modules.sales.application.input.payment.FindOrderPaymentsUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.PaymentRepository;
 import com.essenza.draco.modules.sales.domain.model.payment.OrderPaymentStatus;

@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.catalog.application.dto.lookup.ProductLookupDto;
+import com.essenza.draco.modules.catalog.domain.dto.lookup.ProductLookupDto;
 import com.essenza.draco.modules.catalog.application.input.lookup.LookupProductsUseCase;
 import com.essenza.draco.shared.common.lookup.LookupRequest;
 

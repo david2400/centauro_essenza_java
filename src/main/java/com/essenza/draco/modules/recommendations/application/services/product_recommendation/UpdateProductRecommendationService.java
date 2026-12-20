@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.recommendations.application.services.product_recommendation;
 
-import com.essenza.draco.modules.recommendations.application.dto.product_recommendation.UpdateProductRecommendationDto;
-import com.essenza.draco.modules.recommendations.application.dto.product_recommendation.ProductRecommendationDto;
+import com.essenza.draco.modules.recommendations.domain.dto.product_recommendation.UpdateProductRecommendationDto;
+import com.essenza.draco.modules.recommendations.domain.dto.product_recommendation.ProductRecommendationDto;
 import com.essenza.draco.shared.exceptions.NotFoundException;
 
 import org.springframework.stereotype.Service;

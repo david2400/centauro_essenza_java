@@ -14,7 +14,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.essenza.draco.modules.sales.application.dto.payment.PaymentDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.PaymentDto;
 import com.essenza.draco.modules.sales.application.input.payment.ReconcileGatewayPaymentsUseCase.Result;
 import com.essenza.draco.modules.sales.application.input.payment.SyncPaymentUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.PaymentRepository;

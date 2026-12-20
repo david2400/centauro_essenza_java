@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.billing.application.dto.tax_rate.TaxRateDto;
+import com.essenza.draco.modules.billing.domain.dto.tax_rate.TaxRateDto;
 import com.essenza.draco.modules.billing.application.input.tax_rate.FindTaxRatesUseCase;
 import com.essenza.draco.modules.billing.application.output.repository.TaxRateRepository;
 import com.essenza.draco.modules.billing.domain.model.TaxRate;

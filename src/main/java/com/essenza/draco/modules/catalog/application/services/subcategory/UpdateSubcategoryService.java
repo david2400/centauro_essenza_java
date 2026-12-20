@@ -5,8 +5,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.catalog.application.dto.subcategory.SubcategoryDto;
-import com.essenza.draco.modules.catalog.application.dto.subcategory.UpdateSubcategoryDto;
+import com.essenza.draco.modules.catalog.domain.dto.subcategory.SubcategoryDto;
+import com.essenza.draco.modules.catalog.domain.dto.subcategory.UpdateSubcategoryDto;
 import com.essenza.draco.modules.catalog.application.input.subcategory.UpdateSubcategoryUseCase;
 import com.essenza.draco.modules.catalog.application.output.repository.SubcategoryRepository;
 import com.essenza.draco.shared.exceptions.NotFoundException;

@@ -11,7 +11,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.essenza.draco.modules.catalog.application.dto.product.ProductDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductDto;
 
 class FindProductByIdServiceTest extends ProductServiceTestSupport {
 
@@ -36,7 +36,7 @@ class FindProductByIdServiceTest extends ProductServiceTestSupport {
     void lasRespuestasIncluyenSkusEImagenes() {
         when(aggregateRepository.findById(5L)).thenReturn(Optional.of(simple(5L, 3, true)));
         when(catalogView.findSkusByProductIds(List.of(5L))).thenReturn(java.util.Map.of(5L, List.of(
-                com.essenza.draco.modules.catalog.application.dto.product.ProductSkuDto.builder().id(9L).code("SKU-000005").build())));
+                com.essenza.draco.modules.catalog.domain.dto.product.ProductSkuDto.builder().id(9L).code("SKU-000005").build())));
 
         ProductDto dto = service.findById(5L).orElseThrow();
 
@@ -50,7 +50,7 @@ class FindProductByIdServiceTest extends ProductServiceTestSupport {
     void elStockMostradoSaleDelInventarioPorSku() {
         when(aggregateRepository.findById(5L)).thenReturn(Optional.of(simple(5L, 99, true)));
         when(catalogView.findSkusByProductIds(List.of(5L))).thenReturn(java.util.Map.of(5L, List.of(
-                com.essenza.draco.modules.catalog.application.dto.product.ProductSkuDto.builder().id(9L).code("SKU-000005").build())));
+                com.essenza.draco.modules.catalog.domain.dto.product.ProductSkuDto.builder().id(9L).code("SKU-000005").build())));
         when(stockQuery.onHandBySku(List.of(9L))).thenReturn(java.util.Map.of());
 
         ProductDto dto = service.findById(5L).orElseThrow();

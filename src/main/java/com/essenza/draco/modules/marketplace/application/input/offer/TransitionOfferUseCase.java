@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.marketplace.application.input.offer;
 
-import com.essenza.draco.modules.marketplace.application.dto.OfferDtos.OfferDetailDto;
-import com.essenza.draco.modules.marketplace.application.dto.OfferDtos.OfferTransitionRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.OfferDtos.OfferDetailDto;
+import com.essenza.draco.modules.marketplace.domain.dto.OfferDtos.OfferTransitionRequest;
 
 /** Cambia el estado de la oferta según el flujo de moderación. */
 public interface TransitionOfferUseCase {

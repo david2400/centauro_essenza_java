@@ -8,7 +8,7 @@ import com.essenza.draco.modules.catalog.application.output.repository.ProductAg
 import com.essenza.draco.modules.catalog.application.output.repository.ProductCatalogViewRepository;
 import com.essenza.draco.modules.catalog.application.services.ProductCommandAssembler;
 import com.essenza.draco.modules.catalog.application.services.ProductDtoAssembler;
-import com.essenza.draco.modules.catalog.infrastructure.outbound.repositories.products.ProductRepositoryAdapter;
+import com.essenza.draco.modules.catalog.infrastructure.outbound.adapter.ProductRepositoryAdapter;
 import com.essenza.draco.shared.common.inventory.StockQuery;
 
 /** Mocks comunes a los tests de los casos de uso de producto (antes ProductServiceImplTest). */

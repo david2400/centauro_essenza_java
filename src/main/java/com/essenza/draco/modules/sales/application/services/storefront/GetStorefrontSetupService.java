@@ -6,10 +6,10 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSetupDtos.CheckDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSetupDtos.GatewayDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSetupDtos.MethodDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSetupDtos.SetupDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSetupDtos.CheckDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSetupDtos.GatewayDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSetupDtos.MethodDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSetupDtos.SetupDto;
 import com.essenza.draco.modules.sales.application.input.storefront.GetStorefrontSetupUseCase;
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateway;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore;

@@ -7,9 +7,9 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewPageDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewSummaryDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ReviewDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ReviewPageDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ReviewSummaryDto;
 import com.essenza.draco.modules.sales.application.input.storefront.ListStoreReviewsUseCase;
 import com.essenza.draco.modules.sales.domain.model.storefront.StorefrontRules;
 import com.essenza.draco.shared.exceptions.NotFoundException;

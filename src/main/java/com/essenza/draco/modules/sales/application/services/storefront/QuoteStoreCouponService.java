@@ -9,8 +9,8 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponQuoteDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CouponQuoteDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CouponRequest;
 import com.essenza.draco.modules.sales.application.input.storefront.QuoteStoreCouponUseCase;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.SkuRef;
 import com.essenza.draco.modules.sales.domain.model.order.CouponRule;

@@ -12,7 +12,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.DeliveryRow;
-import com.essenza.draco.modules.sales.infrastructure.outbound.repositories.storefront.StorefrontJdbcAdapter;
+import com.essenza.draco.modules.sales.infrastructure.outbound.adapter.StorefrontJdbcAdapter;
 
 /**
  * Datos de entrega que ve el comprador en su pedido, contra MySQL/MariaDB. Crea sus tablas mínimas: SOLO en una base

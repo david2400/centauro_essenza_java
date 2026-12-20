@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.shipping_logistics.dispatch.application.services.dispatch_detail;
 
-import com.essenza.draco.modules.shipping_logistics.dispatch.application.dto.dispatch_detail.DispatchDetailDto;
+import com.essenza.draco.modules.shipping_logistics.dispatch.domain.dto.dispatch_detail.DispatchDetailDto;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;

@@ -8,7 +8,7 @@ import java.util.Objects;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.order.SaveOrderDetailsDto;
+import com.essenza.draco.modules.sales.domain.dto.order.SaveOrderDetailsDto;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger.LineState;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger.OrderDetails;

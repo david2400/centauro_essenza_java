@@ -7,7 +7,7 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import com.essenza.draco.modules.sales.application.dto.payment.PaymentFilter;
+import com.essenza.draco.modules.sales.domain.dto.payment.PaymentFilter;
 import com.essenza.draco.modules.sales.domain.model.payment.Payment;
 
 /** Pagos de las órdenes. */

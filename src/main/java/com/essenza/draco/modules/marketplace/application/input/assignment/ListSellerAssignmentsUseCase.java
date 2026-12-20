@@ -2,7 +2,7 @@ package com.essenza.draco.modules.marketplace.application.input.assignment;
 
 import java.util.List;
 
-import com.essenza.draco.modules.marketplace.application.dto.PlanDtos.AssignmentDto;
+import com.essenza.draco.modules.marketplace.domain.dto.PlanDtos.AssignmentDto;
 
 /** Vigencias de planes del vendedor: programadas, vigente, terminadas y canceladas. */
 public interface ListSellerAssignmentsUseCase {

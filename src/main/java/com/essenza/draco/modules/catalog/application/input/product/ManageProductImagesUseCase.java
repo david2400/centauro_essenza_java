@@ -2,8 +2,8 @@ package com.essenza.draco.modules.catalog.application.input.product;
 
 import java.util.List;
 
-import com.essenza.draco.modules.catalog.application.dto.product.ProductImageDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ReplaceProductImagesDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductImageDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ReplaceProductImagesDto;
 
 /** Galería de imágenes del producto. */
 public interface ManageProductImagesUseCase {

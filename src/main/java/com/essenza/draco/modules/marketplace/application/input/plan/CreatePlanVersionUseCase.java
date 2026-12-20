@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.marketplace.application.input.plan;
 
-import com.essenza.draco.modules.marketplace.application.dto.PlanDtos.PlanDto;
+import com.essenza.draco.modules.marketplace.domain.dto.PlanDtos.PlanDto;
 
 /** Borrador de la siguiente versión, copiando las condiciones de esta. */
 public interface CreatePlanVersionUseCase {

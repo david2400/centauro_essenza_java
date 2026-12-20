@@ -9,7 +9,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.sales.application.dto.payment.OrderPaymentsDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.OrderPaymentsDto;
 import com.essenza.draco.modules.sales.application.input.payment.FindOrderPaymentsUseCase;
 
 @RestController

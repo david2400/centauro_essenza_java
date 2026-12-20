@@ -4,7 +4,7 @@ import java.util.Locale;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.output.gateway.PersonDirectory;
+import com.essenza.draco.modules.sales.application.output.directory.PersonDirectory;
 import com.essenza.draco.modules.sales.application.output.repository.OrderInsights;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger;
 

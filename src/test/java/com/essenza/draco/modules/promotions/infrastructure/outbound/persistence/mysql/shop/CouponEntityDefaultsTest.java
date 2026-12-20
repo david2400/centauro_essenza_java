@@ -1,4 +1,4 @@
-package com.essenza.draco.modules.promotions.infrastructure.outbound.persistence.mysql.shop;
+package com.essenza.draco.modules.promotions.infrastructure.outbound.persistence.mysql.entity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 
-import com.essenza.draco.modules.promotions.application.dto.coupon.CreateCouponDto;
+import com.essenza.draco.modules.promotions.domain.dto.coupon.CreateCouponDto;
 import com.essenza.draco.modules.promotions.infrastructure.outbound.mappers.CouponMapper;
 
 /** Un cupón recién creado debe tener usage_count = 0 (columna NOT NULL). */

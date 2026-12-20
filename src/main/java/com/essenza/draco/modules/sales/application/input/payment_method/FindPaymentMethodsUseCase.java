@@ -2,7 +2,7 @@ package com.essenza.draco.modules.sales.application.input.payment_method;
 
 import java.util.List;
 
-import com.essenza.draco.modules.sales.application.dto.payment_method.PaymentMethodDto;
+import com.essenza.draco.modules.sales.domain.dto.payment_method.PaymentMethodDto;
 
 /** Lista los medios de pago ordenados por posición. */
 public interface FindPaymentMethodsUseCase {

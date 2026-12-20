@@ -5,8 +5,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.catalog.application.dto.product_child.ProductChildDto;
-import com.essenza.draco.modules.catalog.application.dto.product_child.UpdateProductChildDto;
+import com.essenza.draco.modules.catalog.domain.dto.product_child.ProductChildDto;
+import com.essenza.draco.modules.catalog.domain.dto.product_child.UpdateProductChildDto;
 import com.essenza.draco.modules.catalog.application.input.product_child.UpdateProductChildUseCase;
 import com.essenza.draco.modules.catalog.application.output.repository.ProductChildRepository;
 

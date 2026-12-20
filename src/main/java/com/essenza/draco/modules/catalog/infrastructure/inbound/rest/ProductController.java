@@ -1,13 +1,13 @@
 package com.essenza.draco.modules.catalog.infrastructure.inbound.rest;
 
 import com.essenza.draco.modules.catalog.application.input.product.*;
-import com.essenza.draco.modules.catalog.application.dto.product.CreateProductDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ProductImageDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ProductSkuDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ReplaceProductImagesDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ProductDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ProductFilter;
-import com.essenza.draco.modules.catalog.application.dto.product.UpdateProductDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.CreateProductDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductImageDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductSkuDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ReplaceProductImagesDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductFilter;
+import com.essenza.draco.modules.catalog.domain.dto.product.UpdateProductDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;

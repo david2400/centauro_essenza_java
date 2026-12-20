@@ -3,7 +3,7 @@ package com.essenza.draco.modules.sales.application.services.cash;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.cash.CashSessionDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.CashSessionDto;
 import com.essenza.draco.modules.sales.application.input.cash.FindCashSessionUseCase;
 
 @Service

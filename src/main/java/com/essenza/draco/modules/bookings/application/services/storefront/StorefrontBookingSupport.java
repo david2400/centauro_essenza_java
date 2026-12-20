@@ -9,11 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.LocationDto;
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.SlotDto;
-import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore;
-import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore.Location;
-import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore.ServiceProduct;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.LocationDto;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.SlotDto;
+import com.essenza.draco.modules.bookings.application.output.repository.ServiceCatalogStore;
+import com.essenza.draco.modules.bookings.application.output.repository.ServiceCatalogStore.Location;
+import com.essenza.draco.modules.bookings.application.output.repository.ServiceCatalogStore.ServiceProduct;
 import com.essenza.draco.modules.bookings.domain.model.ServiceSetup;
 import com.essenza.draco.modules.bookings.domain.model.SlotPlanner.Slot;
 import com.essenza.draco.shared.exceptions.NotFoundException;

@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.promotions.application.dto.promotion.PromotionDtos.PromotionDto;
-import com.essenza.draco.modules.promotions.application.dto.promotion.PromotionDtos.PromotionInput;
+import com.essenza.draco.modules.promotions.domain.dto.promotion.PromotionDtos.PromotionDto;
+import com.essenza.draco.modules.promotions.domain.dto.promotion.PromotionDtos.PromotionInput;
 import com.essenza.draco.modules.promotions.application.input.promotion.CreatePromotionUseCase;
 import com.essenza.draco.modules.promotions.application.input.promotion.DeletePromotionUseCase;
 import com.essenza.draco.modules.promotions.application.input.promotion.GetPromotionUseCase;

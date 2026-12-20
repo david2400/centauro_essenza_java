@@ -7,12 +7,12 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.cash.PosCheckoutDto;
-import com.essenza.draco.modules.sales.application.dto.cash.PosCheckoutResultDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderDto;
-import com.essenza.draco.modules.sales.application.dto.payment.PaymentDto;
-import com.essenza.draco.modules.sales.application.dto.payment.RegisterPaymentDto;
-import com.essenza.draco.modules.sales.application.dto.product_order.CreateProductOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.PosCheckoutDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.PosCheckoutResultDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.PaymentDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.RegisterPaymentDto;
+import com.essenza.draco.modules.sales.domain.dto.product_order.CreateProductOrderDto;
 import com.essenza.draco.modules.sales.application.input.cash.PosCheckoutUseCase;
 import com.essenza.draco.modules.sales.application.input.order.FindOrderByIdUseCase;
 import com.essenza.draco.modules.sales.application.input.payment.RegisterPaymentUseCase;

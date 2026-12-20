@@ -3,8 +3,8 @@ package com.essenza.draco.modules.billing.application.services.invoice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.billing.application.dto.invoice.InvoiceFilter;
-import com.essenza.draco.modules.billing.application.dto.invoice.InvoicesSummaryDto;
+import com.essenza.draco.modules.billing.domain.dto.invoice.InvoiceFilter;
+import com.essenza.draco.modules.billing.domain.dto.invoice.InvoicesSummaryDto;
 import com.essenza.draco.modules.billing.application.input.invoice.SummarizeInvoicesUseCase;
 import com.essenza.draco.modules.billing.application.output.repository.InvoiceRepository;
 

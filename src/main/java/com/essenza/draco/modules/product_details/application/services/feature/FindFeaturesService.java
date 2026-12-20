@@ -4,7 +4,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.product_details.application.dto.feature.FeatureDto;
+import com.essenza.draco.modules.product_details.domain.dto.feature.FeatureDto;
 import com.essenza.draco.modules.product_details.application.input.feature.FindFeaturesUseCase;
 import com.essenza.draco.modules.product_details.application.output.repository.FeatureRepository;
 

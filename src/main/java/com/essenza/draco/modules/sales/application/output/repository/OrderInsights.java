@@ -5,10 +5,10 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import com.essenza.draco.modules.sales.application.dto.order.CustomerLookupDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderFilter;
-import com.essenza.draco.modules.sales.application.dto.order.OrderDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderSummaryDto;
+import com.essenza.draco.modules.sales.domain.dto.order.CustomerLookupDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderFilter;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderSummaryDto;
 
 /** Lecturas de órdenes para el panel: búsqueda con filtros, KPIs, clientes y datos calculados. */
 public interface OrderInsights {

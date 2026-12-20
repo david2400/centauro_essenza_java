@@ -6,6 +6,7 @@ import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 
+import com.essenza.draco.modules.sales.application.input.order.OrderShippingQuoteUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.OrderShipmentLines;
 import com.essenza.draco.modules.sales.domain.model.order.OrderRuleViolation;
 import com.essenza.draco.shared.common.logistics.ShippingQuotes;
@@ -20,7 +21,7 @@ import com.essenza.draco.shared.security.RequestActor;
  * y fecha prometida como hasta ahora, así un cambio posterior del tarifario no la altera.
  */
 @Service
-public class OrderShippingQuoteService {
+public class OrderShippingQuoteService implements OrderShippingQuoteUseCase {
 
     static final int MAX_LINES = 200;
 
@@ -39,17 +40,7 @@ public class OrderShippingQuoteService {
         this.menus = menus;
     }
 
-    public record Line(Long skuId, Long productId, Integer quantity) {
-    }
-
-    /**
-     * {@code declaredValue} vacío = el subtotal (base del seguro). Sin líneas y con {@code orderId}, se usan las líneas
-     * guardadas de esa orden.
-     */
-    public record Request(Long orderId, Long warehouseId, Long countryId, Long stateId, Long cityId, String destinationLabel, List<Line> lines,
-                          BigDecimal subtotal, BigDecimal declaredValue, Long carrierId) {
-    }
-
+    @Override
     public ShippingQuotes.QuoteResult quote(Request in) {
         RequestActor actor = actors.current();
         menus.requireAny(MENUS);

@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.AttributeDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.SaveAttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.SaveAttributeDto;
 import com.essenza.draco.modules.catalog.application.input.attribute.CreateAttributeUseCase;
 import com.essenza.draco.modules.catalog.application.input.attribute.DeleteAttributeUseCase;
 import com.essenza.draco.modules.catalog.application.input.attribute.FindAttributeByIdUseCase;
@@ -66,7 +66,7 @@ public class AttributeController {
     @Operation(summary = "Uso del atributo",
             description = "Plantillas que lo incluyen, productos y variantes con valor, y uso de cada opción")
     @GetMapping("/{id}/usage")
-    public com.essenza.draco.modules.catalog.application.dto.attribute.AttributeUsageDto usage(@PathVariable Long id) {
+    public com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeUsageDto usage(@PathVariable Long id) {
         return attributeUsage.usage(id);
     }
 

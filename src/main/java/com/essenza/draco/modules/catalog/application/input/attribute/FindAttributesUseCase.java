@@ -2,7 +2,7 @@ package com.essenza.draco.modules.catalog.application.input.attribute;
 
 import java.util.List;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.AttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeDto;
 
 /** Atributos del catálogo con sus opciones. */
 public interface FindAttributesUseCase {

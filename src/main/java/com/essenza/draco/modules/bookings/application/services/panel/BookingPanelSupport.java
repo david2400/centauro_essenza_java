@@ -14,11 +14,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.SetupDto;
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.WindowDto;
-import com.essenza.draco.modules.bookings.application.output.BookingStore.BookingRow;
-import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore;
-import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore.ServiceProduct;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.SetupDto;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.WindowDto;
+import com.essenza.draco.modules.bookings.application.output.repository.BookingStore.BookingRow;
+import com.essenza.draco.modules.bookings.application.output.repository.ServiceCatalogStore;
+import com.essenza.draco.modules.bookings.application.output.repository.ServiceCatalogStore.ServiceProduct;
 import com.essenza.draco.modules.bookings.domain.model.BookingRuleViolation;
 import com.essenza.draco.modules.bookings.domain.model.BookingStatus;
 import com.essenza.draco.modules.bookings.domain.model.ServiceSetup;

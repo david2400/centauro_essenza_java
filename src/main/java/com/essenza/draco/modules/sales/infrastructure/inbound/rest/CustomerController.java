@@ -14,11 +14,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.CustomerDetailDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.CustomerLinkDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.CustomerSummaryDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.ImportResultDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.SaveCustomerRequest;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.CustomerDetailDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.CustomerLinkDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.CustomerSummaryDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.ImportResultDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.SaveCustomerRequest;
 import com.essenza.draco.modules.sales.application.input.customer.CreateCustomerUseCase;
 import com.essenza.draco.modules.sales.application.input.customer.FindCustomerByDocumentUseCase;
 import com.essenza.draco.modules.sales.application.input.customer.GetCustomerUseCase;

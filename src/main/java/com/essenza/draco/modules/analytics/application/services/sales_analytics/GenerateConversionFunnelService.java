@@ -2,7 +2,7 @@ package com.essenza.draco.modules.analytics.application.services.sales_analytics
 
 import com.essenza.draco.modules.analytics.application.input.sales_analytics.GenerateConversionFunnelUseCase;
 import com.essenza.draco.modules.analytics.application.output.analytics.SalesDataAggregationPort;
-import com.essenza.draco.modules.analytics.application.dto.sales_analytics.SalesConversionFunnelDto;
+import com.essenza.draco.modules.analytics.domain.dto.sales_analytics.SalesConversionFunnelDto;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;

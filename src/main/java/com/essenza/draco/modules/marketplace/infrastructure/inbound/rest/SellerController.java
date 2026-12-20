@@ -23,18 +23,18 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.essenza.draco.modules.marketplace.application.dto.PlanDtos.AssignPlanRequest;
-import com.essenza.draco.modules.marketplace.application.dto.PlanDtos.AssignmentDto;
-import com.essenza.draco.modules.marketplace.application.dto.PlanDtos.CancelAssignmentRequest;
-import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.DocumentDto;
-import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.DocumentFile;
-import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.ReviewDocumentRequest;
-import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.SaveSellerRequest;
-import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.SellerDetailDto;
-import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.SellerEventDto;
-import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.SellerStatsDto;
-import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.SellerSummaryDto;
-import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.SellerTransitionRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.PlanDtos.AssignPlanRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.PlanDtos.AssignmentDto;
+import com.essenza.draco.modules.marketplace.domain.dto.PlanDtos.CancelAssignmentRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerDtos.DocumentDto;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerDtos.DocumentFile;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerDtos.ReviewDocumentRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerDtos.SaveSellerRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerDtos.SellerDetailDto;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerDtos.SellerEventDto;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerDtos.SellerStatsDto;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerDtos.SellerSummaryDto;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerDtos.SellerTransitionRequest;
 import com.essenza.draco.modules.marketplace.application.input.seller.CreateSellerUseCase;
 import com.essenza.draco.modules.marketplace.application.input.seller.GetSellerStatsUseCase;
 import com.essenza.draco.modules.marketplace.application.input.seller.GetSellerUseCase;
@@ -47,11 +47,11 @@ import com.essenza.draco.modules.marketplace.application.input.seller_document.D
 import com.essenza.draco.modules.marketplace.application.input.seller_document.ListSellerDocumentsUseCase;
 import com.essenza.draco.modules.marketplace.application.input.seller_document.ReviewSellerDocumentUseCase;
 import com.essenza.draco.modules.marketplace.application.input.seller_document.UploadSellerDocumentUseCase;
-import com.essenza.draco.modules.marketplace.application.port.SellerStore.SellerFilter;
+import com.essenza.draco.modules.marketplace.application.output.repository.SellerStore.SellerFilter;
 import com.essenza.draco.modules.marketplace.application.input.assignment.AssignPlanUseCase;
 import com.essenza.draco.modules.marketplace.application.input.assignment.CancelPlanAssignmentUseCase;
 import com.essenza.draco.modules.marketplace.application.input.assignment.ListSellerAssignmentsUseCase;
-import com.essenza.draco.modules.marketplace.application.service.seller_document.SellerDocumentSupport;
+import com.essenza.draco.modules.marketplace.application.services.seller_document.SellerDocumentSupport;
 import com.essenza.draco.modules.marketplace.domain.MarketplaceRuleViolation;
 import com.essenza.draco.shared.common.domain.dto.PageResponse;
 import com.essenza.draco.shared.common.web.PageableFactory;
@@ -130,7 +130,7 @@ public class SellerController {
     @Operation(summary = "Lookup", description = "Hasta 20 vendedores no cerrados por nombre, código o documento (buscadores). "
             + "kind opcional (OWN | EXTERNAL).")
     @GetMapping("/lookup")
-    public List<com.essenza.draco.modules.marketplace.application.dto.OfferDtos.SellerOptionDto> lookup(
+    public List<com.essenza.draco.modules.marketplace.domain.dto.OfferDtos.SellerOptionDto> lookup(
             @RequestParam(value = "q", required = false) String q,
             @RequestParam(value = "kind", required = false) String kind) {
         return lookupSellers.lookup(q, kind);

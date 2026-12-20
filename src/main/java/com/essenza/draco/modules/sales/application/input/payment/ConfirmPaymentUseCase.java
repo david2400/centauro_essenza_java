@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.sales.application.input.payment;
 
-import com.essenza.draco.modules.sales.application.dto.payment.PaymentActionDto;
-import com.essenza.draco.modules.sales.application.dto.payment.PaymentDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.PaymentActionDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.PaymentDto;
 
 /** Aprueba manualmente un pago pendiente. */
 public interface ConfirmPaymentUseCase {

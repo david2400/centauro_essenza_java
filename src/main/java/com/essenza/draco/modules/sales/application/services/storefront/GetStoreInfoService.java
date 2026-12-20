@@ -3,8 +3,8 @@ package com.essenza.draco.modules.sales.application.services.storefront;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PaymentOptionDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.StoreInfoDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PaymentOptionDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.StoreInfoDto;
 import com.essenza.draco.modules.sales.application.input.storefront.GetStoreInfoUseCase;
 import com.essenza.draco.modules.sales.domain.model.storefront.StorefrontRules;
 

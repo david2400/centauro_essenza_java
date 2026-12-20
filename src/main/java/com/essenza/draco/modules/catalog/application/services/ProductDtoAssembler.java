@@ -2,9 +2,9 @@ package com.essenza.draco.modules.catalog.application.services;
 
 import com.essenza.draco.modules.catalog.domain.model.NetContent;
 
-import com.essenza.draco.modules.catalog.application.dto.product.ProductDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ProductVariantDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ProductBundleItemDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductVariantDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductBundleItemDto;
 import com.essenza.draco.modules.catalog.domain.model.Product;
 import com.essenza.draco.modules.catalog.domain.model.ProductType;
 import com.essenza.draco.modules.catalog.domain.model.Variant;

@@ -16,8 +16,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.catalog.application.dto.variant.SaveVariantMatrixDto;
-import com.essenza.draco.modules.catalog.application.dto.variant.SaveVariantMatrixResultDto;
+import com.essenza.draco.modules.catalog.domain.dto.variant.SaveVariantMatrixDto;
+import com.essenza.draco.modules.catalog.domain.dto.variant.SaveVariantMatrixResultDto;
 import com.essenza.draco.modules.catalog.application.input.variant.GetVariantMatrixUseCase;
 import com.essenza.draco.modules.catalog.application.input.variant.SaveVariantMatrixUseCase;
 import com.essenza.draco.modules.catalog.application.output.repository.VariantMatrixStore.AxisRecord;

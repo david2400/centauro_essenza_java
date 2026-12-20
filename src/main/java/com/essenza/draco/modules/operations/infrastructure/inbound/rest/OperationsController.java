@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.operations.application.dto.AlertDtos.AlertsDto;
+import com.essenza.draco.modules.operations.domain.dto.AlertDtos.AlertsDto;
 import com.essenza.draco.modules.operations.application.input.GetOperationsAlertsUseCase;
 
 import io.swagger.v3.oas.annotations.Operation;

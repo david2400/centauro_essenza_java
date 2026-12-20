@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.billing.application.dto.tax_rate.SaveTaxRateDto;
-import com.essenza.draco.modules.billing.application.dto.tax_rate.TaxRateDto;
+import com.essenza.draco.modules.billing.domain.dto.tax_rate.SaveTaxRateDto;
+import com.essenza.draco.modules.billing.domain.dto.tax_rate.TaxRateDto;
 import com.essenza.draco.modules.billing.application.input.tax_rate.CreateTaxRateUseCase;
 import com.essenza.draco.modules.billing.application.input.tax_rate.DeleteTaxRateUseCase;
 import com.essenza.draco.modules.billing.application.input.tax_rate.FindTaxRatesUseCase;

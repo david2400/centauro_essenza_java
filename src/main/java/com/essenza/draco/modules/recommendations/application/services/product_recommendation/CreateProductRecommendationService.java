@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.recommendations.application.services.product_recommendation;
 
-import com.essenza.draco.modules.recommendations.application.dto.product_recommendation.CreateProductRecommendationDto;
-import com.essenza.draco.modules.recommendations.application.dto.product_recommendation.ProductRecommendationDto;
+import com.essenza.draco.modules.recommendations.domain.dto.product_recommendation.CreateProductRecommendationDto;
+import com.essenza.draco.modules.recommendations.domain.dto.product_recommendation.ProductRecommendationDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

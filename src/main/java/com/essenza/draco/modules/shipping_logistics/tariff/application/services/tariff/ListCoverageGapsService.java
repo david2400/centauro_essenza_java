@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.CoverageGapDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.CoverageGapDto;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.input.ListCoverageGapsUseCase;
 import com.essenza.draco.modules.shipping_logistics.tariff.domain.Tariff.Destination;
 import com.essenza.draco.shared.security.RequestActor;

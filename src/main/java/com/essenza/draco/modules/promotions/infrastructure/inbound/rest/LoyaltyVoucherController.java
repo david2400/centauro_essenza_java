@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.promotions.application.dto.coupon.VoucherState;
+import com.essenza.draco.modules.promotions.domain.dto.coupon.VoucherState;
 import com.essenza.draco.modules.promotions.application.input.loyalty_voucher.CancelLoyaltyVoucherUseCase;
 import com.essenza.draco.modules.promotions.application.input.loyalty_voucher.FindLoyaltyVoucherUseCase;
 import com.essenza.draco.modules.promotions.application.input.loyalty_voucher.IssueLoyaltyVoucherUseCase;

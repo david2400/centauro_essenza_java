@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.sales.application.services.cash;
 
-import com.essenza.draco.modules.sales.application.dto.cash.SaveStoreDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.SaveStoreDto;
 import com.essenza.draco.modules.sales.application.output.repository.StoreRepository;
 import com.essenza.draco.modules.sales.domain.model.cash.CashRuleViolation;
 import com.essenza.draco.modules.sales.domain.model.cash.Store;

@@ -3,8 +3,8 @@ package com.essenza.draco.modules.sales.application.services.order;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.order.OrderFilter;
-import com.essenza.draco.modules.sales.application.dto.order.OrderSummaryDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderFilter;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderSummaryDto;
 import com.essenza.draco.modules.sales.application.input.order.GetOrderSummaryUseCase;
 
 @Service

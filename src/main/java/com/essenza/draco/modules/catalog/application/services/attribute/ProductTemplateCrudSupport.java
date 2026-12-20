@@ -9,8 +9,8 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.SaveProductTemplateDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.TemplateAttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.SaveProductTemplateDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.TemplateAttributeDto;
 import com.essenza.draco.modules.catalog.application.output.repository.AttributeRepository;
 import com.essenza.draco.modules.catalog.application.output.repository.ProductTemplateRepository;
 import com.essenza.draco.modules.catalog.domain.model.attribute.Attribute;

@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.cash.CashRegisterDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.CashRegisterDto;
 import com.essenza.draco.modules.sales.application.input.cash.FindCashRegistersUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.CashRegisterRepository;
 import com.essenza.draco.modules.sales.domain.model.cash.CashRegister;

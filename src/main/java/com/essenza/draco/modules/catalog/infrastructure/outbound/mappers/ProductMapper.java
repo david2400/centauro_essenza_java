@@ -1,9 +1,9 @@
 package com.essenza.draco.modules.catalog.infrastructure.outbound.mappers;
 
-import com.essenza.draco.modules.catalog.application.dto.product.CreateProductDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ProductDto;
-import com.essenza.draco.modules.catalog.application.dto.product.UpdateProductDto;
-import com.essenza.draco.modules.catalog.infrastructure.outbound.persistence.mysql.shop.ProductEntity;
+import com.essenza.draco.modules.catalog.domain.dto.product.CreateProductDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.UpdateProductDto;
+import com.essenza.draco.modules.catalog.infrastructure.outbound.persistence.mysql.entity.ProductEntity;
 import org.mapstruct.*;
 import com.essenza.draco.shared.common.domain.mapper.NumberMapper;
 

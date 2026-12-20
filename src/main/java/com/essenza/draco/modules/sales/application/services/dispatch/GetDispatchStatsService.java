@@ -7,8 +7,8 @@ import java.time.LocalDate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.DispatchStatsDto;
-import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.SellerLoadDto;
+import com.essenza.draco.modules.sales.domain.dto.dispatch.DispatchDtos.DispatchStatsDto;
+import com.essenza.draco.modules.sales.domain.dto.dispatch.DispatchDtos.SellerLoadDto;
 import com.essenza.draco.modules.sales.application.input.dispatch.GetDispatchStatsUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.DispatchBoard;
 import com.essenza.draco.shared.security.RequestActor;

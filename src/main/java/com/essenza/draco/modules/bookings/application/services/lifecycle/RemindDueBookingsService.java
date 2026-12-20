@@ -10,8 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.essenza.draco.modules.bookings.application.input.lifecycle.RemindDueBookingsUseCase;
-import com.essenza.draco.modules.bookings.application.output.BookingStore;
-import com.essenza.draco.modules.bookings.application.output.BookingStore.BookingRow;
+import com.essenza.draco.modules.bookings.application.output.repository.BookingStore;
+import com.essenza.draco.modules.bookings.application.output.repository.BookingStore.BookingRow;
 import com.essenza.draco.shared.common.sales.BookingNotices;
 
 /** Encola el recordatorio de las citas confirmadas que empiezan pronto. */

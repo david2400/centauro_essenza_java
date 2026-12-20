@@ -7,7 +7,7 @@ import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.DispatchRowDto;
+import com.essenza.draco.modules.sales.domain.dto.dispatch.DispatchDtos.DispatchRowDto;
 import com.essenza.draco.modules.sales.application.output.repository.DispatchBoard;
 import com.essenza.draco.modules.sales.application.output.repository.DispatchBoard.DispatchRow;
 import com.essenza.draco.modules.sales.domain.model.dispatch.DispatchPromise;

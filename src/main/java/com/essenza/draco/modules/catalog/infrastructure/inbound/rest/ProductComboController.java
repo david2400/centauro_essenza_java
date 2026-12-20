@@ -16,9 +16,9 @@ import com.essenza.draco.modules.catalog.application.input.product_combo.UpdateP
 import com.essenza.draco.modules.catalog.application.input.product_combo.DeleteProductComboUseCase;
 import com.essenza.draco.modules.catalog.application.input.product_combo.FindProductComboByIdUseCase;
 import com.essenza.draco.modules.catalog.application.input.product_combo.FindProductCombosUseCase;
-import com.essenza.draco.modules.catalog.application.dto.product_combo.ProductComboDto;
-import com.essenza.draco.modules.catalog.application.dto.product_combo.CreateProductComboDto;
-import com.essenza.draco.modules.catalog.application.dto.product_combo.UpdateProductComboDto;
+import com.essenza.draco.modules.catalog.domain.dto.product_combo.ProductComboDto;
+import com.essenza.draco.modules.catalog.domain.dto.product_combo.CreateProductComboDto;
+import com.essenza.draco.modules.catalog.domain.dto.product_combo.UpdateProductComboDto;
 
 import java.net.URI;
 import java.util.List;

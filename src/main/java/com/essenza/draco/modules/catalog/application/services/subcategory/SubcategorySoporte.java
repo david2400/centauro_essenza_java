@@ -4,7 +4,7 @@ import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.catalog.application.dto.subcategory.CreateSubcategoryDto;
+import com.essenza.draco.modules.catalog.domain.dto.subcategory.CreateSubcategoryDto;
 import com.essenza.draco.modules.catalog.application.output.repository.CategoryRepository;
 import com.essenza.draco.modules.catalog.application.output.repository.SubcategoryRepository;
 import com.essenza.draco.shared.common.web.Slugs;

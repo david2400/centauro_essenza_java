@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.sales.application.input.storefront;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderClaimRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderSupportDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderClaimRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderSupportDto;
 
 /** Abre un reclamo sobre un subpedido de vendedor externo (sigue el flujo de disputas). */
 public interface OpenOrderClaimUseCase {

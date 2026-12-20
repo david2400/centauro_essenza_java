@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.sales.application.input.storefront;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderMessageRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderSupportDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderMessageRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderSupportDto;
 
 /** El comprador escribe sobre un subpedido desde su enlace privado. */
 public interface SendOrderMessageUseCase {

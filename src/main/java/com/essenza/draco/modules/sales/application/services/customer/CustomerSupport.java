@@ -10,16 +10,16 @@ import java.time.temporal.ChronoUnit;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.ChannelTotalDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.CustomerAfterSalesDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.CustomerDetailDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.CustomerInvoiceDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.CustomerOverviewDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.CustomerReturnDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.InvoicesDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.RecentOrderDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.ReturnsDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.SaveCustomerRequest;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.ChannelTotalDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.CustomerAfterSalesDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.CustomerDetailDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.CustomerInvoiceDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.CustomerOverviewDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.CustomerReturnDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.InvoicesDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.RecentOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.ReturnsDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.SaveCustomerRequest;
 import com.essenza.draco.modules.sales.application.output.repository.CustomerRegistry;
 import com.essenza.draco.modules.sales.application.output.repository.CustomerRegistry.Activity;
 import com.essenza.draco.modules.sales.application.output.repository.CustomerRegistry.CustomerRow;

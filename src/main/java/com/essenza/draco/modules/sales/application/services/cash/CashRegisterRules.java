@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
-import com.essenza.draco.modules.sales.application.dto.cash.SaveCashRegisterDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.SaveCashRegisterDto;
 import com.essenza.draco.modules.sales.application.output.repository.PaymentMethodRepository;
 import com.essenza.draco.modules.sales.application.output.repository.StoreRepository;
 import com.essenza.draco.modules.sales.domain.model.cash.CashRegister;

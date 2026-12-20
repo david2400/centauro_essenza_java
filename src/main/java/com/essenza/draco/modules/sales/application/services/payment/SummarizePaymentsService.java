@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.sales.application.dto.payment.PaymentFilter;
-import com.essenza.draco.modules.sales.application.dto.payment.PaymentsSummaryDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.PaymentFilter;
+import com.essenza.draco.modules.sales.domain.dto.payment.PaymentsSummaryDto;
 import com.essenza.draco.modules.sales.application.input.payment.SummarizePaymentsUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.PaymentMethodRepository;
 import com.essenza.draco.modules.sales.application.output.repository.PaymentRepository;

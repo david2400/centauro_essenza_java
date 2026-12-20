@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.smart_search.application.services.search_query;
 
-import com.essenza.draco.modules.smart_search.application.dto.search_query.UpdateSearchQueryDto;
-import com.essenza.draco.modules.smart_search.application.dto.search_query.SearchQueryDto;
+import com.essenza.draco.modules.smart_search.domain.dto.search_query.UpdateSearchQueryDto;
+import com.essenza.draco.modules.smart_search.domain.dto.search_query.SearchQueryDto;
 import com.essenza.draco.shared.exceptions.NotFoundException;
 
 import org.springframework.stereotype.Service;

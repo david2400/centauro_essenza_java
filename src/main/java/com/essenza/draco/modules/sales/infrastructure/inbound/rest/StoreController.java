@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.sales.application.dto.cash.SaveStoreDto;
-import com.essenza.draco.modules.sales.application.dto.cash.StoreDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.SaveStoreDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.StoreDto;
 import com.essenza.draco.modules.sales.application.input.cash.CreateStoreUseCase;
 import com.essenza.draco.modules.sales.application.input.cash.DeleteStoreUseCase;
 import com.essenza.draco.modules.sales.application.input.cash.FindStoresUseCase;

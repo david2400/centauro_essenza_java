@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.sales.application.input.storefront;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.OrderViewDto;
 
 /** Estado del pedido por el enlace privado. */
 public interface GetStoreOrderUseCase {

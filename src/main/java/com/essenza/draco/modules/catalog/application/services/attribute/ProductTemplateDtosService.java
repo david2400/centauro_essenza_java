@@ -11,9 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.AttributeDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.ProductTemplateDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.TemplateAttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.ProductTemplateDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.TemplateAttributeDto;
 import com.essenza.draco.modules.catalog.application.output.repository.AttributeRepository;
 import com.essenza.draco.modules.catalog.application.output.repository.ProductTemplateRepository;
 import com.essenza.draco.modules.catalog.domain.model.attribute.ProductTemplate;

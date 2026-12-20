@@ -3,7 +3,7 @@ package com.essenza.draco.modules.sales.application.services.dispatch;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.BackfillResultDto;
+import com.essenza.draco.modules.sales.domain.dto.dispatch.DispatchDtos.BackfillResultDto;
 import com.essenza.draco.modules.sales.application.input.dispatch.BackfillDispatchPromisesUseCase;
 import com.essenza.draco.modules.sales.application.input.dispatch.GetDispatchPromiseUseCase;
 import com.essenza.draco.shared.security.RequestActor;

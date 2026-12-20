@@ -5,10 +5,10 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.LocationDto;
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.OrderBookingDto;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.LocationDto;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.OrderBookingDto;
 import com.essenza.draco.modules.bookings.application.input.storefront.FindOrderBookingsUseCase;
-import com.essenza.draco.modules.bookings.application.output.BookingStore;
+import com.essenza.draco.modules.bookings.application.output.repository.BookingStore;
 import com.essenza.draco.shared.common.sales.StorefrontCheckout;
 
 /** Citas del pedido (enlace privado). */

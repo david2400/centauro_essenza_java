@@ -47,47 +47,47 @@ import com.essenza.draco.modules.marketplace.application.input.payout_dispatch.L
 import com.essenza.draco.modules.marketplace.application.input.payout_dispatch.MatchProviderBanksUseCase;
 import com.essenza.draco.modules.marketplace.application.input.payout_dispatch.SyncAllPayoutBatchesUseCase;
 import com.essenza.draco.modules.marketplace.application.input.payout_dispatch.SyncPayoutBatchUseCase;
-import com.essenza.draco.modules.marketplace.application.port.AssignmentStore;
-import com.essenza.draco.modules.marketplace.application.port.CommissionStore;
-import com.essenza.draco.modules.marketplace.application.port.PayoutDispatcher;
-import com.essenza.draco.modules.marketplace.application.port.PayoutStore;
-import com.essenza.draco.modules.marketplace.application.port.SellerLedgerStore;
-import com.essenza.draco.modules.marketplace.application.service.commission.AccrueCommissionService;
-import com.essenza.draco.modules.marketplace.application.service.commission.AccrueDueCommissionsService;
-import com.essenza.draco.modules.marketplace.application.service.commission.CommissionSupport;
-import com.essenza.draco.modules.marketplace.application.service.commission.FindDueCommissionsService;
-import com.essenza.draco.modules.marketplace.application.service.commission.GetBillingSummaryService;
-import com.essenza.draco.modules.marketplace.application.service.commission.RecalculateCommissionService;
-import com.essenza.draco.modules.marketplace.application.service.commission.RecordCommissionRefundService;
-import com.essenza.draco.modules.marketplace.application.service.commission.RecordSaleChangeService;
-import com.essenza.draco.modules.marketplace.application.service.commission.SearchCommissionsService;
-import com.essenza.draco.modules.marketplace.application.service.payout.CancelPayoutBatchService;
-import com.essenza.draco.modules.marketplace.application.service.payout.CreateBankService;
-import com.essenza.draco.modules.marketplace.application.service.payout.CreatePayoutBatchService;
-import com.essenza.draco.modules.marketplace.application.service.payout.ExportPayoutCsvService;
-import com.essenza.draco.modules.marketplace.application.service.payout.ExportPayoutFileService;
-import com.essenza.draco.modules.marketplace.application.service.payout.GetPayoutBatchService;
-import com.essenza.draco.modules.marketplace.application.service.payout.GetSellerBankAccountService;
-import com.essenza.draco.modules.marketplace.application.service.payout.ListBanksService;
-import com.essenza.draco.modules.marketplace.application.service.payout.ListPayoutDispatchProblemsService;
-import com.essenza.draco.modules.marketplace.application.service.payout.ListPayoutFormatsService;
-import com.essenza.draco.modules.marketplace.application.service.payout.PayAllPayoutItemsService;
-import com.essenza.draco.modules.marketplace.application.service.payout.PayPayoutItemService;
-import com.essenza.draco.modules.marketplace.application.service.payout.PayoutSupport;
-import com.essenza.draco.modules.marketplace.application.service.payout.PreviewPayoutFormatService;
-import com.essenza.draco.modules.marketplace.application.service.payout.PreviewPayoutsService;
-import com.essenza.draco.modules.marketplace.application.service.payout.RejectPayoutItemService;
-import com.essenza.draco.modules.marketplace.application.service.payout.SavePayoutFormatService;
-import com.essenza.draco.modules.marketplace.application.service.payout.SaveSellerBankAccountService;
-import com.essenza.draco.modules.marketplace.application.service.payout.SearchPayoutBatchesService;
-import com.essenza.draco.modules.marketplace.application.service.payout.UpdateBankService;
-import com.essenza.draco.modules.marketplace.application.service.payout_dispatch.DispatchPayoutBatchService;
-import com.essenza.draco.modules.marketplace.application.service.payout_dispatch.HandlePayoutProviderEventService;
-import com.essenza.draco.modules.marketplace.application.service.payout_dispatch.ListProviderBanksService;
-import com.essenza.draco.modules.marketplace.application.service.payout_dispatch.MatchProviderBanksService;
-import com.essenza.draco.modules.marketplace.application.service.payout_dispatch.PayoutDispatchSupport;
-import com.essenza.draco.modules.marketplace.application.service.payout_dispatch.SyncAllPayoutBatchesService;
-import com.essenza.draco.modules.marketplace.application.service.payout_dispatch.SyncPayoutBatchService;
+import com.essenza.draco.modules.marketplace.application.output.repository.AssignmentStore;
+import com.essenza.draco.modules.marketplace.application.output.repository.CommissionStore;
+import com.essenza.draco.modules.marketplace.application.output.payout.PayoutDispatcher;
+import com.essenza.draco.modules.marketplace.application.output.repository.PayoutStore;
+import com.essenza.draco.modules.marketplace.application.output.repository.SellerLedgerStore;
+import com.essenza.draco.modules.marketplace.application.services.commission.AccrueCommissionService;
+import com.essenza.draco.modules.marketplace.application.services.commission.AccrueDueCommissionsService;
+import com.essenza.draco.modules.marketplace.application.services.commission.CommissionSupport;
+import com.essenza.draco.modules.marketplace.application.services.commission.FindDueCommissionsService;
+import com.essenza.draco.modules.marketplace.application.services.commission.GetBillingSummaryService;
+import com.essenza.draco.modules.marketplace.application.services.commission.RecalculateCommissionService;
+import com.essenza.draco.modules.marketplace.application.services.commission.RecordCommissionRefundService;
+import com.essenza.draco.modules.marketplace.application.services.commission.RecordSaleChangeService;
+import com.essenza.draco.modules.marketplace.application.services.commission.SearchCommissionsService;
+import com.essenza.draco.modules.marketplace.application.services.payout.CancelPayoutBatchService;
+import com.essenza.draco.modules.marketplace.application.services.payout.CreateBankService;
+import com.essenza.draco.modules.marketplace.application.services.payout.CreatePayoutBatchService;
+import com.essenza.draco.modules.marketplace.application.services.payout.ExportPayoutCsvService;
+import com.essenza.draco.modules.marketplace.application.services.payout.ExportPayoutFileService;
+import com.essenza.draco.modules.marketplace.application.services.payout.GetPayoutBatchService;
+import com.essenza.draco.modules.marketplace.application.services.payout.GetSellerBankAccountService;
+import com.essenza.draco.modules.marketplace.application.services.payout.ListBanksService;
+import com.essenza.draco.modules.marketplace.application.services.payout.ListPayoutDispatchProblemsService;
+import com.essenza.draco.modules.marketplace.application.services.payout.ListPayoutFormatsService;
+import com.essenza.draco.modules.marketplace.application.services.payout.PayAllPayoutItemsService;
+import com.essenza.draco.modules.marketplace.application.services.payout.PayPayoutItemService;
+import com.essenza.draco.modules.marketplace.application.services.payout.PayoutSupport;
+import com.essenza.draco.modules.marketplace.application.services.payout.PreviewPayoutFormatService;
+import com.essenza.draco.modules.marketplace.application.services.payout.PreviewPayoutsService;
+import com.essenza.draco.modules.marketplace.application.services.payout.RejectPayoutItemService;
+import com.essenza.draco.modules.marketplace.application.services.payout.SavePayoutFormatService;
+import com.essenza.draco.modules.marketplace.application.services.payout.SaveSellerBankAccountService;
+import com.essenza.draco.modules.marketplace.application.services.payout.SearchPayoutBatchesService;
+import com.essenza.draco.modules.marketplace.application.services.payout.UpdateBankService;
+import com.essenza.draco.modules.marketplace.application.services.payout_dispatch.DispatchPayoutBatchService;
+import com.essenza.draco.modules.marketplace.application.services.payout_dispatch.HandlePayoutProviderEventService;
+import com.essenza.draco.modules.marketplace.application.services.payout_dispatch.ListProviderBanksService;
+import com.essenza.draco.modules.marketplace.application.services.payout_dispatch.MatchProviderBanksService;
+import com.essenza.draco.modules.marketplace.application.services.payout_dispatch.PayoutDispatchSupport;
+import com.essenza.draco.modules.marketplace.application.services.payout_dispatch.SyncAllPayoutBatchesService;
+import com.essenza.draco.modules.marketplace.application.services.payout_dispatch.SyncPayoutBatchService;
 import com.essenza.draco.shared.common.marketplace.SellerCommissions;
 import com.essenza.draco.shared.security.ActorProvider;
 
@@ -121,7 +121,7 @@ class MarketplaceBillingWiringTest {
                 PayoutDispatchSupport.class,
                 DispatchPayoutBatchService.class, SyncPayoutBatchService.class, SyncAllPayoutBatchesService.class,
                 HandlePayoutProviderEventService.class, ListProviderBanksService.class, MatchProviderBanksService.class,
-                com.essenza.draco.modules.marketplace.application.service.commission.SellerCommissionsAdapter.class);
+                com.essenza.draco.modules.marketplace.application.services.commission.SellerCommissionsService.class);
         context.refresh();
     }
 
@@ -158,6 +158,6 @@ class MarketplaceBillingWiringTest {
     void commissionsSpiResolvesToTheAdapterWithoutAmbiguity() {
         assertThat(context.getBeanNamesForType(SellerCommissions.class)).hasSize(1);
         assertThat(context.getBean(SellerCommissions.class))
-                .isInstanceOf(com.essenza.draco.modules.marketplace.application.service.commission.SellerCommissionsAdapter.class);
+                .isInstanceOf(com.essenza.draco.modules.marketplace.application.services.commission.SellerCommissionsService.class);
     }
 }

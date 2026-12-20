@@ -8,9 +8,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.payment.PaymentDto;
-import com.essenza.draco.modules.sales.application.dto.payment.RegisterPaymentDto;
-import com.essenza.draco.modules.sales.application.dto.payment.RegisterSplitPaymentDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.PaymentDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.RegisterPaymentDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.RegisterSplitPaymentDto;
 import com.essenza.draco.modules.sales.application.input.payment.RegisterPaymentUseCase;
 import com.essenza.draco.modules.sales.application.input.payment.RegisterSplitPaymentUseCase;
 import com.essenza.draco.modules.sales.domain.model.payment.OrderPaymentStatus;

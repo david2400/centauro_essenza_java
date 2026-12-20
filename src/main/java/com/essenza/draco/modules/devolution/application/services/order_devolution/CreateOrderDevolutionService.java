@@ -3,8 +3,8 @@ package com.essenza.draco.modules.devolution.application.services.order_devoluti
 import com.essenza.draco.modules.devolution.application.input.flow.FindReturnableUseCase;
 import com.essenza.draco.modules.devolution.application.input.flow.GetReturnUseCase;
 import com.essenza.draco.modules.devolution.application.input.order_devolution.CreateOrderDevolutionUseCase;
-import com.essenza.draco.modules.devolution.application.dto.order_devolution.CreateOrderDevolutionDto;
-import com.essenza.draco.modules.devolution.application.dto.order_devolution.OrderDevolutionDto;
+import com.essenza.draco.modules.devolution.domain.dto.order_devolution.CreateOrderDevolutionDto;
+import com.essenza.draco.modules.devolution.domain.dto.order_devolution.OrderDevolutionDto;
 import com.essenza.draco.modules.devolution.application.output.repository.MotiveDevolutionRepository;
 import com.essenza.draco.modules.devolution.application.output.repository.OrderDevolutionRepository;
 import com.essenza.draco.modules.devolution.domain.model.DevolutionState;

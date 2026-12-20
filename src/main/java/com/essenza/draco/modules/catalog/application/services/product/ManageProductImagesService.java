@@ -9,9 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.catalog.application.dto.product.ProductImageDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ProductImageInputDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ReplaceProductImagesDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductImageDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductImageInputDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ReplaceProductImagesDto;
 import com.essenza.draco.modules.catalog.application.input.product.ManageProductImagesUseCase;
 import com.essenza.draco.modules.catalog.application.output.repository.ProductGalleryRepository;
 import com.essenza.draco.shared.exceptions.NotFoundException;

@@ -6,14 +6,14 @@ import java.util.Set;
 
 import org.springframework.stereotype.Component;
 
-import com.essenza.draco.modules.sales.application.dto.cash.CashMovementDto;
-import com.essenza.draco.modules.sales.application.dto.cash.CashRegisterDto;
-import com.essenza.draco.modules.sales.application.dto.cash.CashSessionDto;
-import com.essenza.draco.modules.sales.application.dto.cash.CashSessionMethodDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.CashMovementDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.CashRegisterDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.CashSessionDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.CashSessionMethodDto;
 import com.essenza.draco.modules.sales.application.output.repository.CashRegisterRepository;
 import com.essenza.draco.modules.sales.application.output.repository.CashSessionRepository;
 import com.essenza.draco.modules.sales.application.output.repository.StoreRepository;
-import com.essenza.draco.modules.sales.application.dto.cash.StoreDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.StoreDto;
 import com.essenza.draco.modules.sales.domain.model.cash.RegisterSettings;
 import com.essenza.draco.modules.sales.domain.model.cash.Store;
 import com.essenza.draco.modules.sales.application.output.repository.CashSessionRepository.MethodCount;

@@ -7,7 +7,7 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import com.essenza.draco.modules.billing.application.dto.invoice.InvoiceFilter;
+import com.essenza.draco.modules.billing.domain.dto.invoice.InvoiceFilter;
 import com.essenza.draco.modules.billing.domain.model.Invoice;
 
 public interface InvoiceRepository {

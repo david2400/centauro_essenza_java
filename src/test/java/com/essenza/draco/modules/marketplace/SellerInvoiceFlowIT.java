@@ -23,11 +23,11 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-import com.essenza.draco.modules.marketplace.application.dto.SellerInvoiceDtos.IssueRequest;
-import com.essenza.draco.modules.marketplace.application.dto.SellerInvoiceDtos.SellerPeriodDto;
-import com.essenza.draco.modules.marketplace.application.port.SellerLedgerStore;
-import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.SellerInvoiceJdbcStore;
-import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.SellerLedgerJdbcStore;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerInvoiceDtos.IssueRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerInvoiceDtos.SellerPeriodDto;
+import com.essenza.draco.modules.marketplace.application.output.repository.SellerLedgerStore;
+import com.essenza.draco.modules.marketplace.infrastructure.outbound.adapter.SellerInvoiceJdbcStore;
+import com.essenza.draco.modules.marketplace.infrastructure.outbound.adapter.SellerLedgerJdbcStore;
 import com.essenza.draco.shared.common.billing.ServiceInvoicing;
 import com.essenza.draco.shared.exceptions.ForbiddenException;
 import com.essenza.draco.shared.security.RequestActor;

@@ -4,7 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.essenza.draco.modules.shipping_logistics.tariff.application.input.DeleteZoneUseCase;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.output.TariffStore.ZoneView;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.output.repository.TariffStore.ZoneView;
 import com.essenza.draco.shared.exceptions.ConflictException;
 import com.essenza.draco.shared.security.RequestActor;
 

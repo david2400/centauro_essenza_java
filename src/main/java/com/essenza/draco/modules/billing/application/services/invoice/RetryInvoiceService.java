@@ -3,7 +3,7 @@ package com.essenza.draco.modules.billing.application.services.invoice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.billing.application.dto.invoice.InvoiceDto;
+import com.essenza.draco.modules.billing.domain.dto.invoice.InvoiceDto;
 import com.essenza.draco.modules.billing.application.input.invoice.RetryInvoiceUseCase;
 import com.essenza.draco.modules.billing.domain.model.Invoice;
 import com.essenza.draco.shared.exceptions.ConflictException;

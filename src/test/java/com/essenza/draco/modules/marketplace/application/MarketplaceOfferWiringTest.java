@@ -21,32 +21,32 @@ import com.essenza.draco.modules.marketplace.application.input.offer.ListOfferEv
 import com.essenza.draco.modules.marketplace.application.input.offer.SearchOffersUseCase;
 import com.essenza.draco.modules.marketplace.application.input.offer.TransitionOfferUseCase;
 import com.essenza.draco.modules.marketplace.application.input.offer.UpdateOfferUseCase;
-import com.essenza.draco.modules.marketplace.application.port.AssignmentStore;
-import com.essenza.draco.modules.marketplace.application.port.OfferSaleStore;
-import com.essenza.draco.modules.marketplace.application.port.OfferStore;
-import com.essenza.draco.modules.marketplace.application.port.PlanStore;
-import com.essenza.draco.modules.marketplace.application.port.SellerStore;
-import com.essenza.draco.modules.marketplace.application.service.assignment.AssignPlanService;
-import com.essenza.draco.modules.marketplace.application.service.assignment.AssignmentSupport;
-import com.essenza.draco.modules.marketplace.application.service.assignment.CancelPlanAssignmentService;
-import com.essenza.draco.modules.marketplace.application.service.assignment.ListSellerAssignmentsService;
-import com.essenza.draco.modules.marketplace.application.service.offer.CreateOfferService;
-import com.essenza.draco.modules.marketplace.application.service.offer.GetOfferService;
-import com.essenza.draco.modules.marketplace.application.service.offer.GetOfferStatsService;
-import com.essenza.draco.modules.marketplace.application.service.offer.ListOfferEventsService;
-import com.essenza.draco.modules.marketplace.application.service.offer.OfferSupport;
-import com.essenza.draco.modules.marketplace.application.service.offer.SearchOffersService;
-import com.essenza.draco.modules.marketplace.application.service.offer.TransitionOfferService;
-import com.essenza.draco.modules.marketplace.application.service.offer.UpdateOfferService;
-import com.essenza.draco.modules.marketplace.application.service.offer_stock.CommitOfferOrderService;
-import com.essenza.draco.modules.marketplace.application.service.offer_stock.FindOfferReservationsService;
-import com.essenza.draco.modules.marketplace.application.service.offer_stock.FindOwnSellerService;
-import com.essenza.draco.modules.marketplace.application.service.offer_stock.FindSaleOffersService;
-import com.essenza.draco.modules.marketplace.application.service.offer_stock.LockOfferForSaleService;
-import com.essenza.draco.modules.marketplace.application.service.offer_stock.OfferStockSupport;
-import com.essenza.draco.modules.marketplace.application.service.offer_stock.ReleaseOfferOrderService;
-import com.essenza.draco.modules.marketplace.application.service.offer_stock.ReserveOfferLineService;
-import com.essenza.draco.modules.marketplace.application.service.offer_stock.RestockOfferOrderService;
+import com.essenza.draco.modules.marketplace.application.output.repository.AssignmentStore;
+import com.essenza.draco.modules.marketplace.application.output.repository.OfferSaleStore;
+import com.essenza.draco.modules.marketplace.application.output.repository.OfferStore;
+import com.essenza.draco.modules.marketplace.application.output.repository.PlanStore;
+import com.essenza.draco.modules.marketplace.application.output.repository.SellerStore;
+import com.essenza.draco.modules.marketplace.application.services.assignment.AssignPlanService;
+import com.essenza.draco.modules.marketplace.application.services.assignment.AssignmentSupport;
+import com.essenza.draco.modules.marketplace.application.services.assignment.CancelPlanAssignmentService;
+import com.essenza.draco.modules.marketplace.application.services.assignment.ListSellerAssignmentsService;
+import com.essenza.draco.modules.marketplace.application.services.offer.CreateOfferService;
+import com.essenza.draco.modules.marketplace.application.services.offer.GetOfferService;
+import com.essenza.draco.modules.marketplace.application.services.offer.GetOfferStatsService;
+import com.essenza.draco.modules.marketplace.application.services.offer.ListOfferEventsService;
+import com.essenza.draco.modules.marketplace.application.services.offer.OfferSupport;
+import com.essenza.draco.modules.marketplace.application.services.offer.SearchOffersService;
+import com.essenza.draco.modules.marketplace.application.services.offer.TransitionOfferService;
+import com.essenza.draco.modules.marketplace.application.services.offer.UpdateOfferService;
+import com.essenza.draco.modules.marketplace.application.services.offer_stock.CommitOfferOrderService;
+import com.essenza.draco.modules.marketplace.application.services.offer_stock.FindOfferReservationsService;
+import com.essenza.draco.modules.marketplace.application.services.offer_stock.FindOwnSellerService;
+import com.essenza.draco.modules.marketplace.application.services.offer_stock.FindSaleOffersService;
+import com.essenza.draco.modules.marketplace.application.services.offer_stock.LockOfferForSaleService;
+import com.essenza.draco.modules.marketplace.application.services.offer_stock.OfferStockSupport;
+import com.essenza.draco.modules.marketplace.application.services.offer_stock.ReleaseOfferOrderService;
+import com.essenza.draco.modules.marketplace.application.services.offer_stock.ReserveOfferLineService;
+import com.essenza.draco.modules.marketplace.application.services.offer_stock.RestockOfferOrderService;
 import com.essenza.draco.shared.common.catalog.SkuPricing;
 import com.essenza.draco.shared.common.marketplace.OfferStock;
 import com.essenza.draco.shared.security.ActorProvider;
@@ -74,7 +74,7 @@ class MarketplaceOfferWiringTest {
                 LockOfferForSaleService.class, FindSaleOffersService.class, FindOwnSellerService.class,
                 ReserveOfferLineService.class, CommitOfferOrderService.class, ReleaseOfferOrderService.class,
                 RestockOfferOrderService.class, FindOfferReservationsService.class,
-                com.essenza.draco.modules.marketplace.application.service.offer_stock.OfferStockAdapter.class);
+                com.essenza.draco.modules.marketplace.application.services.offer_stock.OfferStockService.class);
         context.refresh();
     }
 
@@ -97,6 +97,6 @@ class MarketplaceOfferWiringTest {
     @Test
     void elSpiDeStockTieneUnaSolaImplementacionSinAmbiguedad() {
         assertThat(context.getBeansOfType(OfferStock.class)).hasSize(1);
-        assertThat(context.getBean(OfferStock.class)).isInstanceOf(com.essenza.draco.modules.marketplace.application.service.offer_stock.OfferStockAdapter.class);
+        assertThat(context.getBean(OfferStock.class)).isInstanceOf(com.essenza.draco.modules.marketplace.application.services.offer_stock.OfferStockService.class);
     }
 }

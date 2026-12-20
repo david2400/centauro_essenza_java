@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderMessageRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderSupportDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderMessageRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderSupportDto;
 import com.essenza.draco.modules.sales.application.input.storefront.SendOrderMessageUseCase;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontSupportStore.SubOrderRef;
 import com.essenza.draco.modules.sales.domain.model.storefront.OrderMessageRules;

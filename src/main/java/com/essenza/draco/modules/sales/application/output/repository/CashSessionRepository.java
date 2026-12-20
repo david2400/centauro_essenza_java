@@ -7,7 +7,7 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import com.essenza.draco.modules.sales.application.dto.cash.CashSessionFilter;
+import com.essenza.draco.modules.sales.domain.dto.cash.CashSessionFilter;
 import com.essenza.draco.modules.sales.domain.model.cash.CashMovement;
 import com.essenza.draco.modules.sales.domain.model.cash.CashSession;
 

@@ -3,9 +3,9 @@ package com.essenza.draco.modules.sales.application.services.storefront;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.payment.StartPurchaseCheckoutDto;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.PurchaseDetailDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.StartPurchaseCheckoutDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.PurchaseDetailDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.OrderViewDto;
 import com.essenza.draco.modules.sales.application.input.storefront.PayStoreOrderUseCase;
 import com.essenza.draco.shared.exceptions.ConflictException;
 import com.essenza.draco.shared.security.ActorScope;

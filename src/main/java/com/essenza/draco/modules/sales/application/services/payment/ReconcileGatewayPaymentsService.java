@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.payment.PaymentDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.PaymentDto;
 import com.essenza.draco.modules.sales.application.input.payment.ReconcileGatewayPaymentsUseCase;
 import com.essenza.draco.modules.sales.application.input.payment.SyncPaymentUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.PaymentRepository;

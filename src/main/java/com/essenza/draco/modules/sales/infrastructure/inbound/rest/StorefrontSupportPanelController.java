@@ -8,10 +8,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.PanelThreadDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.ReplyRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.SupportThreadDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PageDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.PanelThreadDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.ReplyRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.SupportThreadDto;
 import com.essenza.draco.modules.sales.application.input.storefront.GetSupportThreadUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.ReplySupportThreadUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.SearchSupportInboxUseCase;

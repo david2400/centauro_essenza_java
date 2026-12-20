@@ -4,7 +4,7 @@ import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.catalog.application.dto.brand.CreateBrandDto;
+import com.essenza.draco.modules.catalog.domain.dto.brand.CreateBrandDto;
 import com.essenza.draco.modules.catalog.application.output.repository.BrandRepository;
 import com.essenza.draco.shared.common.web.Slugs;
 import com.essenza.draco.shared.exceptions.ConflictException;

@@ -12,8 +12,8 @@ import lombok.RequiredArgsConstructor;
 import com.essenza.draco.modules.sales.application.output.repository.CashSessionRepository;
 import com.essenza.draco.shared.exceptions.NotFoundException;
 
-import com.essenza.draco.modules.sales.application.dto.payment.PaymentDto;
-import com.essenza.draco.modules.sales.application.dto.payment.RegisterPaymentDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.PaymentDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.RegisterPaymentDto;
 import com.essenza.draco.modules.sales.application.input.payment.RegisterPaymentUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.PaymentRepository;
 import com.essenza.draco.modules.sales.domain.model.payment.OrderPaymentStatus;

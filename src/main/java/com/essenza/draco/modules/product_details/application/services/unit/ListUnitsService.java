@@ -6,7 +6,7 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.product_details.application.dto.unit.UnitDto;
+import com.essenza.draco.modules.product_details.domain.dto.unit.UnitDto;
 import com.essenza.draco.modules.product_details.application.input.unit.ListUnitsUseCase;
 import com.essenza.draco.modules.product_details.domain.model.unit.UnitDimension;
 import com.essenza.draco.modules.product_details.domain.model.unit.UnitOfMeasure;

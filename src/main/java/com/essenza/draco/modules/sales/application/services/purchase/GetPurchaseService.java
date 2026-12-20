@@ -3,7 +3,7 @@ package com.essenza.draco.modules.sales.application.services.purchase;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.PurchaseDetailDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.PurchaseDetailDto;
 import com.essenza.draco.modules.sales.application.input.purchase.GetPurchaseUseCase;
 import com.essenza.draco.shared.exceptions.NotFoundException;
 import com.essenza.draco.shared.security.RequestActor;

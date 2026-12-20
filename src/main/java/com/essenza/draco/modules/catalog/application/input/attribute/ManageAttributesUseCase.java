@@ -3,8 +3,8 @@ package com.essenza.draco.modules.catalog.application.input.attribute;
 import java.util.List;
 import java.util.Optional;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.AttributeDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.SaveAttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.SaveAttributeDto;
 
 /** Alta, edición, consulta y borrado de atributos. */
 public interface ManageAttributesUseCase {
@@ -20,5 +20,5 @@ public interface ManageAttributesUseCase {
     void delete(Long id);
 
     /** Plantillas, productos y variantes que usan el atributo. */
-    com.essenza.draco.modules.catalog.application.dto.attribute.AttributeUsageDto usage(Long id);
+    com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeUsageDto usage(Long id);
 }

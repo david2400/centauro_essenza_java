@@ -1,8 +1,1 @@
-package com.essenza.draco.modules.inventory.application.dto.warehouse;
-
-import java.math.BigDecimal;
-
-/** Contadores del listado de bodegas. */
-public record WarehouseStatsDto(long total, long active, long inactive, long unitsOnHand, BigDecimal stockValue,
-                                long belowMinCount, Long mainId, String mainName) {
-}
+// moved to com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseStatsDto — DTO relocated to domain layer

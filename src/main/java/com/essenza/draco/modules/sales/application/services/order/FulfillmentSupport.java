@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.order.OrderActionDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderActionDto;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger;
 import com.essenza.draco.modules.sales.application.output.repository.OrderReferences;
 import com.essenza.draco.modules.sales.domain.model.OrderStatus;

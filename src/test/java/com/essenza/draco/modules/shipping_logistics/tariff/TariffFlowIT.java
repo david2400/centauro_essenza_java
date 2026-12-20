@@ -21,16 +21,16 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.BracketDto;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.ItemDto;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.PieceDto;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.PlaceDto;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.QuoteRequestDto;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.RateCardDto;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.SaveRateCardRequest;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.SaveZoneRateRequest;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.SaveZoneRequest;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.ZoneDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.BracketDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.ItemDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.PieceDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.PlaceDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.QuoteRequestDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.RateCardDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.SaveRateCardRequest;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.SaveZoneRateRequest;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.SaveZoneRequest;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.ZoneDto;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.services.ShippingQuoteService;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.DeleteRateCardService;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.DeleteZoneRateService;
@@ -44,7 +44,7 @@ import com.essenza.draco.modules.shipping_logistics.tariff.application.services.
 import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.SaveZoneService;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.SimulateShippingQuoteService;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.services.tariff.TariffSupport;
-import com.essenza.draco.modules.shipping_logistics.tariff.infrastructure.outbound.jdbc.TariffJdbcStore;
+import com.essenza.draco.modules.shipping_logistics.tariff.infrastructure.outbound.adapter.TariffJdbcStore;
 import com.essenza.draco.shared.common.logistics.ShippingQuotes;
 import com.essenza.draco.shared.exceptions.ConflictException;
 import com.essenza.draco.shared.exceptions.ForbiddenException;
@@ -291,7 +291,7 @@ class TariffFlowIT {
         final ListCoverageGapsService gapsService;
         final DismissCoverageGapService dismissService;
 
-        TariffAdmin(com.essenza.draco.modules.shipping_logistics.tariff.application.output.TariffStore store,
+        TariffAdmin(com.essenza.draco.modules.shipping_logistics.tariff.application.output.repository.TariffStore store,
                     ShippingQuoteService quotes, com.essenza.draco.shared.security.ActorProvider actors, MenuAccess menus, Clock clock) {
             TariffSupport support = new TariffSupport(store, quotes, actors, menus, clock);
             this.listCards = new ListRateCardsService(support);
@@ -339,11 +339,11 @@ class TariffFlowIT {
             deleteZoneService.deleteZone(id);
         }
 
-        com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.QuoteDto simulate(QuoteRequestDto in) {
+        com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.QuoteDto simulate(QuoteRequestDto in) {
             return simulateService.simulate(in);
         }
 
-        java.util.List<com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.CoverageGapDto> gaps() {
+        java.util.List<com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.CoverageGapDto> gaps() {
             return gapsService.gaps();
         }
 

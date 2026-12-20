@@ -5,7 +5,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.promotions.application.dto.coupon.VoucherState;
+import com.essenza.draco.modules.promotions.domain.dto.coupon.VoucherState;
 import com.essenza.draco.modules.promotions.application.input.loyalty_voucher.FindLoyaltyVoucherUseCase;
 import com.essenza.draco.modules.promotions.domain.model.LoyaltyVoucher;
 

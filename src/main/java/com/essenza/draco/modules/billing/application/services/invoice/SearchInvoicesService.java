@@ -5,8 +5,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.billing.application.dto.invoice.InvoiceDto;
-import com.essenza.draco.modules.billing.application.dto.invoice.InvoiceFilter;
+import com.essenza.draco.modules.billing.domain.dto.invoice.InvoiceDto;
+import com.essenza.draco.modules.billing.domain.dto.invoice.InvoiceFilter;
 import com.essenza.draco.modules.billing.application.input.invoice.SearchInvoicesUseCase;
 import com.essenza.draco.modules.billing.application.output.repository.InvoiceRepository;
 

@@ -12,8 +12,8 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.product_details.application.dto.unit.SaveUnitDto;
-import com.essenza.draco.modules.product_details.application.dto.unit.UnitDto;
+import com.essenza.draco.modules.product_details.domain.dto.unit.SaveUnitDto;
+import com.essenza.draco.modules.product_details.domain.dto.unit.UnitDto;
 import com.essenza.draco.modules.product_details.application.output.repository.UnitRepository;
 import com.essenza.draco.modules.product_details.domain.model.unit.UnitDimension;
 import com.essenza.draco.modules.product_details.domain.model.unit.UnitOfMeasure;

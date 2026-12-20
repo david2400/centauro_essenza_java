@@ -7,9 +7,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.marketplace.application.dto.SellerInvoiceDtos.IssueRequest;
-import com.essenza.draco.modules.marketplace.application.dto.SellerInvoiceDtos.IssueResultDto;
-import com.essenza.draco.modules.marketplace.application.dto.SellerInvoiceDtos.PeriodPreviewDto;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerInvoiceDtos.IssueRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerInvoiceDtos.IssueResultDto;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerInvoiceDtos.PeriodPreviewDto;
 import com.essenza.draco.modules.marketplace.application.input.seller_invoice.IssueSellerInvoicesUseCase;
 import com.essenza.draco.modules.marketplace.application.input.seller_invoice.PreviewSellerInvoicesUseCase;
 

@@ -14,11 +14,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.AvailabilityDto;
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.BookingCheckoutDto;
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.BookRequest;
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.OrderBookingDto;
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.ServiceViewDto;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.AvailabilityDto;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.BookingCheckoutDto;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.BookRequest;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.OrderBookingDto;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.ServiceViewDto;
 import com.essenza.draco.modules.bookings.application.input.storefront.BookAppointmentUseCase;
 import com.essenza.draco.modules.bookings.application.input.storefront.CheckServiceAvailabilityUseCase;
 import com.essenza.draco.modules.bookings.application.input.storefront.FindOrderBookingsUseCase;

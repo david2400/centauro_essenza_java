@@ -3,7 +3,7 @@ package com.essenza.draco.modules.sales.application.services.customer;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.ImportResultDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.ImportResultDto;
 import com.essenza.draco.modules.sales.application.input.customer.ImportCustomersFromOrdersUseCase;
 import com.essenza.draco.shared.security.RequestActor;
 

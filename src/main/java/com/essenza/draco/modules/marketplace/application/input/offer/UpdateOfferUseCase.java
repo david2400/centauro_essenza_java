@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.marketplace.application.input.offer;
 
-import com.essenza.draco.modules.marketplace.application.dto.OfferDtos.OfferDetailDto;
-import com.essenza.draco.modules.marketplace.application.dto.OfferDtos.SaveOfferRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.OfferDtos.OfferDetailDto;
+import com.essenza.draco.modules.marketplace.domain.dto.OfferDtos.SaveOfferRequest;
 
 /** Edita las condiciones de la oferta con control de versión. */
 public interface UpdateOfferUseCase {

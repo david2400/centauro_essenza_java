@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ProductCardDto;
 import com.essenza.draco.modules.sales.application.input.storefront.GetBoughtTogetherUseCase;
 import com.essenza.draco.shared.exceptions.NotFoundException;
 

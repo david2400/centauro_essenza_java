@@ -20,8 +20,8 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderClaimRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderMessageRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderClaimRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderMessageRequest;
 import com.essenza.draco.modules.sales.application.input.storefront.ClienteHooksUseCase;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontSupportStore;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontSupportStore.MessageRow;
@@ -121,21 +121,21 @@ class StorefrontSupportServiceTest {
             this.replyService = new ReplySupportThreadService(support);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderSupportDto view(String token, String clientKey) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderSupportDto view(String token, String clientKey) {
             return viewService.view(token, clientKey);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderSupportDto message(
-                String token, com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderMessageRequest request, String clientKey) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderSupportDto message(
+                String token, com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderMessageRequest request, String clientKey) {
             return messageService.message(token, request, clientKey);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderSupportDto claim(
-                String token, com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.OrderClaimRequest request, String clientKey) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderSupportDto claim(
+                String token, com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.OrderClaimRequest request, String clientKey) {
             return claimService.claim(token, request, clientKey);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSupportDtos.PanelThreadDto reply(long orderId, String text) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSupportDtos.PanelThreadDto reply(long orderId, String text) {
             return replyService.reply(orderId, text);
         }
     }

@@ -14,9 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-import com.essenza.draco.modules.sales.application.dto.order.ChangeOrderStatusDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderReservationDto;
+import com.essenza.draco.modules.sales.domain.dto.order.ChangeOrderStatusDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderReservationDto;
 import com.essenza.draco.modules.sales.application.input.order.ChangeOrderStatusUseCase;
 import com.essenza.draco.modules.sales.application.input.order.FindOrderReservationsUseCase;
 

@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.billing.application.dto.settings.BillingSettingsDto;
-import com.essenza.draco.modules.billing.application.dto.settings.SaveBillingSettingsDto;
+import com.essenza.draco.modules.billing.domain.dto.settings.BillingSettingsDto;
+import com.essenza.draco.modules.billing.domain.dto.settings.SaveBillingSettingsDto;
 import com.essenza.draco.modules.billing.application.input.settings.GetBillingSettingsUseCase;
 import com.essenza.draco.modules.billing.application.input.settings.UpdateBillingSettingsUseCase;
 

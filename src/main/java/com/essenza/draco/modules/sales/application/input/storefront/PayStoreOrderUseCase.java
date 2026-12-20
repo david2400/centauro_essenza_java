@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.sales.application.input.storefront;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.OrderViewDto;
 
 /** Nuevo link de pago por el saldo (el anterior venció o falló). */
 public interface PayStoreOrderUseCase {

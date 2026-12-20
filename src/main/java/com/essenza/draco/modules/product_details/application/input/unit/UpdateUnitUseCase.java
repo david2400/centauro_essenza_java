@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.product_details.application.input.unit;
 
-import com.essenza.draco.modules.product_details.application.dto.unit.SaveUnitDto;
-import com.essenza.draco.modules.product_details.application.dto.unit.UnitDto;
+import com.essenza.draco.modules.product_details.domain.dto.unit.SaveUnitDto;
+import com.essenza.draco.modules.product_details.domain.dto.unit.UnitDto;
 
 /** Edita una unidad sin cambiar su magnitud si está en uso. */
 public interface UpdateUnitUseCase {

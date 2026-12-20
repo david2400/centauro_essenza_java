@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.product_details.application.dto.unit.UnitConversionDto;
+import com.essenza.draco.modules.product_details.domain.dto.unit.UnitConversionDto;
 import com.essenza.draco.modules.product_details.application.input.unit.ConvertUnitUseCase;
 import com.essenza.draco.modules.product_details.domain.model.unit.UnitOfMeasure;
 import com.essenza.draco.modules.product_details.domain.model.unit.UnitRuleViolation;

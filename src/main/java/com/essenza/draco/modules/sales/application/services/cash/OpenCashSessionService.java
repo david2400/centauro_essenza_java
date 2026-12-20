@@ -5,8 +5,8 @@ import java.time.Instant;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.cash.CashSessionDto;
-import com.essenza.draco.modules.sales.application.dto.cash.OpenCashSessionDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.CashSessionDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.OpenCashSessionDto;
 import com.essenza.draco.modules.sales.application.input.cash.OpenCashSessionUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.CashSessionRepository;
 import com.essenza.draco.modules.sales.domain.model.cash.CashRegister;

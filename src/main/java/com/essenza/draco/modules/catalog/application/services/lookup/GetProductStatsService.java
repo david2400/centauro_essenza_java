@@ -5,7 +5,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.catalog.application.dto.lookup.ProductStatsDto;
+import com.essenza.draco.modules.catalog.domain.dto.lookup.ProductStatsDto;
 import com.essenza.draco.modules.catalog.application.input.lookup.GetProductStatsUseCase;
 import com.essenza.draco.modules.catalog.application.output.repository.ProductStatsQuery;
 

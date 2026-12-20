@@ -3,11 +3,11 @@ package com.essenza.draco.modules.bookings.application.services.panel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.SaveSetupRequest;
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.SetupDto;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.SaveSetupRequest;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.SetupDto;
 import com.essenza.draco.modules.bookings.application.input.panel.SaveServiceSetupUseCase;
-import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore;
-import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore.ServiceProduct;
+import com.essenza.draco.modules.bookings.application.output.repository.ServiceCatalogStore;
+import com.essenza.draco.modules.bookings.application.output.repository.ServiceCatalogStore.ServiceProduct;
 import com.essenza.draco.modules.bookings.domain.model.BookingRuleViolation;
 import com.essenza.draco.modules.bookings.domain.model.ServiceSetup;
 import com.essenza.draco.shared.security.RequestActor;

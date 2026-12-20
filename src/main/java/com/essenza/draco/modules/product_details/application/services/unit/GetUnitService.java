@@ -3,7 +3,7 @@ package com.essenza.draco.modules.product_details.application.services.unit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.product_details.application.dto.unit.UnitDto;
+import com.essenza.draco.modules.product_details.domain.dto.unit.UnitDto;
 import com.essenza.draco.modules.product_details.application.input.unit.GetUnitUseCase;
 import com.essenza.draco.modules.product_details.domain.model.unit.UnitOfMeasure;
 

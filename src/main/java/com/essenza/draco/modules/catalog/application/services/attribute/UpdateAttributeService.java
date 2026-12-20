@@ -9,8 +9,8 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.AttributeDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.SaveAttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.SaveAttributeDto;
 import com.essenza.draco.modules.catalog.application.input.attribute.UpdateAttributeUseCase;
 import com.essenza.draco.modules.catalog.domain.model.attribute.Attribute;
 import com.essenza.draco.modules.catalog.domain.model.attribute.AttributeOption;

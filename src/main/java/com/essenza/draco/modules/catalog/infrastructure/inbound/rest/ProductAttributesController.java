@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.ProductAttributesDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.SaveProductAttributesDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.ProductAttributesDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.SaveProductAttributesDto;
 import com.essenza.draco.modules.catalog.application.input.attribute.ProductAttributesUseCase;
 
 @RestController

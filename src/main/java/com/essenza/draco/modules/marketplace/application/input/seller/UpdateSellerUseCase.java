@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.marketplace.application.input.seller;
 
-import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.SaveSellerRequest;
-import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.SellerDetailDto;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerDtos.SaveSellerRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerDtos.SellerDetailDto;
 
 /** Reemplaza ficha y contactos con control de versión. */
 public interface UpdateSellerUseCase {

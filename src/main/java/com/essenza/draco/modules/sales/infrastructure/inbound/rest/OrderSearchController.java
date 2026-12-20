@@ -15,7 +15,7 @@ import com.essenza.draco.shared.common.domain.dto.BulkOperationResult;
 import com.essenza.draco.shared.common.domain.dto.PageResponse;
 import com.essenza.draco.shared.common.web.PageableFactory;
 import com.essenza.draco.modules.sales.application.input.order.BulkDeleteOrdersUseCase;
-import com.essenza.draco.modules.sales.application.dto.order.OrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderDto;
 
 /**
  * Endpoints de administración (búsqueda paginada y lote) sobre la misma ruta
@@ -60,13 +60,13 @@ public class OrderSearchController {
             @RequestParam(value = "page", required = false) Integer page,
             @RequestParam(value = "size", required = false) Integer size,
             @RequestParam(value = "sort", required = false) String sort) {
-        return searchByFilter.search(new com.essenza.draco.modules.sales.application.dto.order.OrderFilter(q, state, channel, storeId,
+        return searchByFilter.search(new com.essenza.draco.modules.sales.domain.dto.order.OrderFilter(q, state, channel, storeId,
                 priority, deliveryMethod, paymentStatus, period, overdue, origin), PageableFactory.of(page, size, sort, SORTABLE, DEFAULT_SORT));
     }
 
     @Operation(summary = "Summary", description = "KPIs con los mismos filtros de /search: ventas, ticket promedio y colas de trabajo.")
     @GetMapping("/summary")
-    public com.essenza.draco.modules.sales.application.dto.order.OrderSummaryDto summary(
+    public com.essenza.draco.modules.sales.domain.dto.order.OrderSummaryDto summary(
             @RequestParam(value = "q", required = false) String q,
             @RequestParam(value = "state", required = false) String state,
             @RequestParam(value = "channel", required = false) String channel,
@@ -77,7 +77,7 @@ public class OrderSearchController {
             @RequestParam(value = "period", required = false) String period,
             @RequestParam(value = "overdue", required = false) Boolean overdue,
             @RequestParam(value = "origin", required = false) String origin) {
-        return orderSummary.summary(new com.essenza.draco.modules.sales.application.dto.order.OrderFilter(q, state, channel, storeId,
+        return orderSummary.summary(new com.essenza.draco.modules.sales.domain.dto.order.OrderFilter(q, state, channel, storeId,
                 priority, deliveryMethod, paymentStatus, period, overdue, origin));
     }
 

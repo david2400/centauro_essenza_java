@@ -28,36 +28,36 @@ import com.essenza.draco.modules.marketplace.application.input.dispute.OpenDispu
 import com.essenza.draco.modules.marketplace.application.input.dispute.ResolveDisputeUseCase;
 import com.essenza.draco.modules.marketplace.application.input.dispute.RespondDisputeUseCase;
 import com.essenza.draco.modules.marketplace.application.input.dispute.SearchDisputesUseCase;
-import com.essenza.draco.modules.marketplace.application.port.ConsignmentStore;
-import com.essenza.draco.modules.marketplace.application.port.DisputeStore;
-import com.essenza.draco.modules.marketplace.application.port.SellerLedgerStore;
-import com.essenza.draco.modules.marketplace.application.service.buyer_claim.CheckBuyerClaimableService;
-import com.essenza.draco.modules.marketplace.application.service.buyer_claim.FindLatestBuyerClaimService;
-import com.essenza.draco.modules.marketplace.application.service.buyer_claim.OpenBuyerClaimService;
-import com.essenza.draco.modules.marketplace.application.service.consignment.AdjustConsignmentStockService;
-import com.essenza.draco.modules.marketplace.application.service.consignment.CalculateConsignmentUnitDaysService;
-import com.essenza.draco.modules.marketplace.application.service.consignment.ConsignmentSupport;
-import com.essenza.draco.modules.marketplace.application.service.consignment.FindConsignmentAvailableService;
-import com.essenza.draco.modules.marketplace.application.service.consignment.GetConsignmentDocumentService;
-import com.essenza.draco.modules.marketplace.application.service.consignment.GetConsignmentStatsService;
-import com.essenza.draco.modules.marketplace.application.service.consignment.ListConsignmentSellerOptionsService;
-import com.essenza.draco.modules.marketplace.application.service.consignment.ListConsignmentWarehouseOptionsService;
-import com.essenza.draco.modules.marketplace.application.service.consignment.ReceiveConsignmentReturnService;
-import com.essenza.draco.modules.marketplace.application.service.consignment.RecordConsignmentSaleService;
-import com.essenza.draco.modules.marketplace.application.service.consignment.ReverseConsignmentSaleService;
-import com.essenza.draco.modules.marketplace.application.service.consignment.SaveConsignmentDocumentService;
-import com.essenza.draco.modules.marketplace.application.service.consignment.SearchConsignmentDocumentsService;
-import com.essenza.draco.modules.marketplace.application.service.consignment.SearchConsignmentMovementsService;
-import com.essenza.draco.modules.marketplace.application.service.consignment.SearchConsignmentStockService;
-import com.essenza.draco.modules.marketplace.application.service.dispute.CancelDisputeService;
-import com.essenza.draco.modules.marketplace.application.service.dispute.DisputeSupport;
-import com.essenza.draco.modules.marketplace.application.service.dispute.FindOrderDisputeService;
-import com.essenza.draco.modules.marketplace.application.service.dispute.GetDisputeService;
-import com.essenza.draco.modules.marketplace.application.service.dispute.GetDisputeStatsService;
-import com.essenza.draco.modules.marketplace.application.service.dispute.OpenDisputeService;
-import com.essenza.draco.modules.marketplace.application.service.dispute.ResolveDisputeService;
-import com.essenza.draco.modules.marketplace.application.service.dispute.RespondDisputeService;
-import com.essenza.draco.modules.marketplace.application.service.dispute.SearchDisputesService;
+import com.essenza.draco.modules.marketplace.application.output.repository.ConsignmentStore;
+import com.essenza.draco.modules.marketplace.application.output.repository.DisputeStore;
+import com.essenza.draco.modules.marketplace.application.output.repository.SellerLedgerStore;
+import com.essenza.draco.modules.marketplace.application.services.buyer_claim.CheckBuyerClaimableService;
+import com.essenza.draco.modules.marketplace.application.services.buyer_claim.FindLatestBuyerClaimService;
+import com.essenza.draco.modules.marketplace.application.services.buyer_claim.OpenBuyerClaimService;
+import com.essenza.draco.modules.marketplace.application.services.consignment.AdjustConsignmentStockService;
+import com.essenza.draco.modules.marketplace.application.services.consignment.CalculateConsignmentUnitDaysService;
+import com.essenza.draco.modules.marketplace.application.services.consignment.ConsignmentSupport;
+import com.essenza.draco.modules.marketplace.application.services.consignment.FindConsignmentAvailableService;
+import com.essenza.draco.modules.marketplace.application.services.consignment.GetConsignmentDocumentService;
+import com.essenza.draco.modules.marketplace.application.services.consignment.GetConsignmentStatsService;
+import com.essenza.draco.modules.marketplace.application.services.consignment.ListConsignmentSellerOptionsService;
+import com.essenza.draco.modules.marketplace.application.services.consignment.ListConsignmentWarehouseOptionsService;
+import com.essenza.draco.modules.marketplace.application.services.consignment.ReceiveConsignmentReturnService;
+import com.essenza.draco.modules.marketplace.application.services.consignment.RecordConsignmentSaleService;
+import com.essenza.draco.modules.marketplace.application.services.consignment.ReverseConsignmentSaleService;
+import com.essenza.draco.modules.marketplace.application.services.consignment.SaveConsignmentDocumentService;
+import com.essenza.draco.modules.marketplace.application.services.consignment.SearchConsignmentDocumentsService;
+import com.essenza.draco.modules.marketplace.application.services.consignment.SearchConsignmentMovementsService;
+import com.essenza.draco.modules.marketplace.application.services.consignment.SearchConsignmentStockService;
+import com.essenza.draco.modules.marketplace.application.services.dispute.CancelDisputeService;
+import com.essenza.draco.modules.marketplace.application.services.dispute.DisputeSupport;
+import com.essenza.draco.modules.marketplace.application.services.dispute.FindOrderDisputeService;
+import com.essenza.draco.modules.marketplace.application.services.dispute.GetDisputeService;
+import com.essenza.draco.modules.marketplace.application.services.dispute.GetDisputeStatsService;
+import com.essenza.draco.modules.marketplace.application.services.dispute.OpenDisputeService;
+import com.essenza.draco.modules.marketplace.application.services.dispute.ResolveDisputeService;
+import com.essenza.draco.modules.marketplace.application.services.dispute.RespondDisputeService;
+import com.essenza.draco.modules.marketplace.application.services.dispute.SearchDisputesService;
 import com.essenza.draco.shared.common.marketplace.BuyerClaims;
 import com.essenza.draco.shared.common.marketplace.ConsignmentReturns;
 import com.essenza.draco.shared.security.ActorProvider;
@@ -81,12 +81,12 @@ class MarketplaceConsignmentDisputeWiringTest {
                 CalculateConsignmentUnitDaysService.class, SearchConsignmentStockService.class, GetConsignmentStatsService.class,
                 SearchConsignmentMovementsService.class, SearchConsignmentDocumentsService.class, GetConsignmentDocumentService.class,
                 ListConsignmentSellerOptionsService.class, ListConsignmentWarehouseOptionsService.class,
-                com.essenza.draco.modules.marketplace.application.service.consignment.ConsignmentReturnsAdapter.class,
+                com.essenza.draco.modules.marketplace.application.services.consignment.ConsignmentReturnsService.class,
                 DisputeSupport.class,
                 OpenDisputeService.class, RespondDisputeService.class, ResolveDisputeService.class, CancelDisputeService.class,
                 GetDisputeService.class, SearchDisputesService.class, GetDisputeStatsService.class, FindOrderDisputeService.class,
                 CheckBuyerClaimableService.class, FindLatestBuyerClaimService.class, OpenBuyerClaimService.class,
-                com.essenza.draco.modules.marketplace.application.service.buyer_claim.BuyerClaimsAdapter.class);
+                com.essenza.draco.modules.marketplace.application.services.buyer_claim.BuyerClaimsService.class);
         context.refresh();
     }
 
@@ -120,8 +120,8 @@ class MarketplaceConsignmentDisputeWiringTest {
     void sharedSpiContractsHaveASingleAdapterBean() {
         // Los consumidores de otros módulos inyectan los SPI compartidos: los adaptadores los implementan.
         assertThat(context.getBean(ConsignmentReturns.class))
-                .isInstanceOf(com.essenza.draco.modules.marketplace.application.service.consignment.ConsignmentReturnsAdapter.class);
+                .isInstanceOf(com.essenza.draco.modules.marketplace.application.services.consignment.ConsignmentReturnsService.class);
         assertThat(context.getBean(BuyerClaims.class))
-                .isInstanceOf(com.essenza.draco.modules.marketplace.application.service.buyer_claim.BuyerClaimsAdapter.class);
+                .isInstanceOf(com.essenza.draco.modules.marketplace.application.services.buyer_claim.BuyerClaimsService.class);
     }
 }

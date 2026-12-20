@@ -10,8 +10,8 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.AttributeOptionDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.SaveAttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeOptionDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.SaveAttributeDto;
 import com.essenza.draco.modules.catalog.application.output.repository.AttributeRepository;
 import com.essenza.draco.modules.catalog.domain.model.attribute.Attribute;
 import com.essenza.draco.modules.catalog.domain.model.attribute.AttributeDataType;

@@ -4,7 +4,7 @@ import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.catalog.application.dto.product_child.CreateProductChildDto;
+import com.essenza.draco.modules.catalog.domain.dto.product_child.CreateProductChildDto;
 import com.essenza.draco.modules.catalog.application.output.repository.UnitReferences;
 
 /** Código compartido por los casos de uso de product_child (antes en ProductChildServiceImpl). */

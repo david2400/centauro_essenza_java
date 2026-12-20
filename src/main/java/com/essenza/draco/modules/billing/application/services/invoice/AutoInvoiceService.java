@@ -6,8 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.billing.application.dto.invoice.BuyerDto;
-import com.essenza.draco.modules.billing.application.dto.invoice.IssueInvoiceDto;
+import com.essenza.draco.modules.billing.domain.dto.invoice.BuyerDto;
+import com.essenza.draco.modules.billing.domain.dto.invoice.IssueInvoiceDto;
 import com.essenza.draco.modules.billing.application.input.invoice.AutoInvoiceUseCase;
 import com.essenza.draco.modules.billing.application.input.invoice.IssueInvoiceUseCase;
 import com.essenza.draco.modules.billing.application.output.repository.InvoiceRepository;

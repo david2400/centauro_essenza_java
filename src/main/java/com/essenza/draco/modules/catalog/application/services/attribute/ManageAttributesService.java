@@ -6,9 +6,9 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.AttributeDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.AttributeUsageDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.SaveAttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeUsageDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.SaveAttributeDto;
 import com.essenza.draco.modules.catalog.application.input.attribute.CreateAttributeUseCase;
 import com.essenza.draco.modules.catalog.application.input.attribute.DeleteAttributeUseCase;
 import com.essenza.draco.modules.catalog.application.input.attribute.FindAttributeByIdUseCase;

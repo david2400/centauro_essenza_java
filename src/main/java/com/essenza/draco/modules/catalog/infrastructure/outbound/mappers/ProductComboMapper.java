@@ -1,9 +1,9 @@
 package com.essenza.draco.modules.catalog.infrastructure.outbound.mappers;
 
-import com.essenza.draco.modules.catalog.application.dto.product_combo.CreateProductComboDto;
-import com.essenza.draco.modules.catalog.application.dto.product_combo.ProductComboDto;
-import com.essenza.draco.modules.catalog.application.dto.product_combo.UpdateProductComboDto;
-import com.essenza.draco.modules.catalog.infrastructure.outbound.persistence.mysql.shop.ProductComboEntity;
+import com.essenza.draco.modules.catalog.domain.dto.product_combo.CreateProductComboDto;
+import com.essenza.draco.modules.catalog.domain.dto.product_combo.ProductComboDto;
+import com.essenza.draco.modules.catalog.domain.dto.product_combo.UpdateProductComboDto;
+import com.essenza.draco.modules.catalog.infrastructure.outbound.persistence.mysql.entity.ProductComboEntity;
 import org.mapstruct.*;
 
 import java.util.List;

@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.devolution.application.services.return_method;
 
 import com.essenza.draco.modules.devolution.application.input.return_method.FindReturnMethodByIdUseCase;
-import com.essenza.draco.modules.devolution.application.dto.return_method.ReturnMethodDto;
+import com.essenza.draco.modules.devolution.domain.dto.return_method.ReturnMethodDto;
 import com.essenza.draco.modules.devolution.application.output.repository.ReturnMethodRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

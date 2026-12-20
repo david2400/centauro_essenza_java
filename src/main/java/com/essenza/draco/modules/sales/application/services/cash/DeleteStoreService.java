@@ -6,8 +6,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.cash.SaveStoreDto;
-import com.essenza.draco.modules.sales.application.dto.cash.StoreDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.SaveStoreDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.StoreDto;
 import com.essenza.draco.modules.sales.application.output.repository.StoreRepository;
 import com.essenza.draco.modules.sales.domain.model.cash.Store;
 import com.essenza.draco.shared.exceptions.ConflictException;

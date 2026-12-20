@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.catalog.application.input.category;
 
-import com.essenza.draco.modules.catalog.application.dto.category.CategoryDto;
+import com.essenza.draco.modules.catalog.domain.dto.category.CategoryDto;
 
 import java.util.Optional;
 

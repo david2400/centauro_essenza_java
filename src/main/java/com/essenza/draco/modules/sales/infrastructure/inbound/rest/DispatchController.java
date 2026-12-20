@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.BackfillResultDto;
-import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.DispatchRowDto;
-import com.essenza.draco.modules.sales.application.dto.dispatch.DispatchDtos.DispatchStatsDto;
+import com.essenza.draco.modules.sales.domain.dto.dispatch.DispatchDtos.BackfillResultDto;
+import com.essenza.draco.modules.sales.domain.dto.dispatch.DispatchDtos.DispatchRowDto;
+import com.essenza.draco.modules.sales.domain.dto.dispatch.DispatchDtos.DispatchStatsDto;
 import com.essenza.draco.modules.sales.application.input.dispatch.BackfillDispatchPromisesUseCase;
 import com.essenza.draco.modules.sales.application.input.dispatch.GetDispatchStatsUseCase;
 import com.essenza.draco.modules.sales.application.input.dispatch.SearchDispatchesUseCase;

@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.RateCardDto;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.SaveZoneRateRequest;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.RateCardDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.SaveZoneRateRequest;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.input.SaveZoneRateUseCase;
 import com.essenza.draco.modules.shipping_logistics.tariff.domain.Tariff;
 import com.essenza.draco.modules.shipping_logistics.tariff.domain.Tariff.Bracket;

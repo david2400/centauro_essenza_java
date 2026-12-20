@@ -2,8 +2,8 @@ package com.essenza.draco.modules.catalog.application.input.lookup;
 
 import java.util.List;
 
-import com.essenza.draco.modules.catalog.application.dto.lookup.ProductLookupDto;
-import com.essenza.draco.modules.catalog.application.dto.lookup.SkuLookupDto;
+import com.essenza.draco.modules.catalog.domain.dto.lookup.ProductLookupDto;
+import com.essenza.draco.modules.catalog.domain.dto.lookup.SkuLookupDto;
 import com.essenza.draco.shared.common.lookup.LookupOption;
 import com.essenza.draco.shared.common.lookup.LookupRequest;
 

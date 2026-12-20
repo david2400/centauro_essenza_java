@@ -1,8 +1,8 @@
 package com.essenza.draco.modules.catalog.application.output.repository;
 
-import com.essenza.draco.modules.catalog.application.dto.product_child.CreateProductChildDto;
-import com.essenza.draco.modules.catalog.application.dto.product_child.ProductChildDto;
-import com.essenza.draco.modules.catalog.application.dto.product_child.UpdateProductChildDto;
+import com.essenza.draco.modules.catalog.domain.dto.product_child.CreateProductChildDto;
+import com.essenza.draco.modules.catalog.domain.dto.product_child.ProductChildDto;
+import com.essenza.draco.modules.catalog.domain.dto.product_child.UpdateProductChildDto;
 
 import java.util.List;
 import java.util.Optional;

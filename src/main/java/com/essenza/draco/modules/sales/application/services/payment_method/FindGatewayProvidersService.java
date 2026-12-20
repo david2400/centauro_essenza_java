@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.sales.application.dto.payment_method.GatewayProviderDto;
+import com.essenza.draco.modules.sales.domain.dto.payment_method.GatewayProviderDto;
 import com.essenza.draco.modules.sales.application.input.payment_method.FindGatewayProvidersUseCase;
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateways;
 

@@ -13,7 +13,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import com.essenza.draco.modules.catalog.application.dto.lookup.SkuLookupDto;
+import com.essenza.draco.modules.catalog.domain.dto.lookup.SkuLookupDto;
 import com.essenza.draco.modules.catalog.application.output.repository.CatalogLookupQuery;
 import com.essenza.draco.shared.common.inventory.StockQuery;
 import com.essenza.draco.shared.common.lookup.LookupRequest;

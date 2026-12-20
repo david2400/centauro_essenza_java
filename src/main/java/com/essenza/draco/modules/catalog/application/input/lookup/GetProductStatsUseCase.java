@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.catalog.application.input.lookup;
 
-import com.essenza.draco.modules.catalog.application.dto.lookup.ProductStatsDto;
+import com.essenza.draco.modules.catalog.domain.dto.lookup.ProductStatsDto;
 
 public interface GetProductStatsUseCase {
 

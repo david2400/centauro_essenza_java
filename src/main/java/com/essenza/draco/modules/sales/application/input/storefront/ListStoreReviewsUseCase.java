@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.sales.application.input.storefront;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewPageDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ReviewPageDto;
 
 /** Reseñas aprobadas de un producto (más recientes primero) con su resumen por estrellas. */
 public interface ListStoreReviewsUseCase {

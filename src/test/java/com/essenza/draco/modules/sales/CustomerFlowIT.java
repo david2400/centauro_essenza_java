@@ -21,9 +21,9 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.CustomerDetailDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.CustomerSummaryDto;
-import com.essenza.draco.modules.sales.application.dto.customer.CustomerDtos.SaveCustomerRequest;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.CustomerDetailDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.CustomerSummaryDto;
+import com.essenza.draco.modules.sales.domain.dto.customer.CustomerDtos.SaveCustomerRequest;
 import com.essenza.draco.modules.sales.application.services.customer.CreateCustomerService;
 import com.essenza.draco.modules.sales.application.services.customer.CustomerSupport;
 import com.essenza.draco.modules.sales.application.services.customer.FindCustomerByDocumentService;
@@ -33,7 +33,7 @@ import com.essenza.draco.modules.sales.application.services.customer.SearchCusto
 import com.essenza.draco.modules.sales.application.services.customer.UpdateCustomerService;
 import com.essenza.draco.modules.sales.application.services.customer.CustomerSync;
 import com.essenza.draco.modules.sales.domain.model.order.CustomerInfo;
-import com.essenza.draco.modules.sales.infrastructure.outbound.repositories.customer.CustomerJdbcAdapter;
+import com.essenza.draco.modules.sales.infrastructure.outbound.adapter.CustomerJdbcAdapter;
 import com.essenza.draco.shared.common.web.PageableFactory;
 import com.essenza.draco.shared.exceptions.ConflictException;
 import com.essenza.draco.shared.exceptions.ForbiddenException;

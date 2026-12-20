@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.catalog.application.dto.lookup.ProductLookupDto;
-import com.essenza.draco.modules.catalog.application.dto.lookup.SkuLookupDto;
+import com.essenza.draco.modules.catalog.domain.dto.lookup.ProductLookupDto;
+import com.essenza.draco.modules.catalog.domain.dto.lookup.SkuLookupDto;
 import com.essenza.draco.modules.catalog.application.input.lookup.CatalogLookupUseCase;
 import com.essenza.draco.modules.catalog.application.input.lookup.LookupBrandsUseCase;
 import com.essenza.draco.modules.catalog.application.input.lookup.LookupCategoriesUseCase;

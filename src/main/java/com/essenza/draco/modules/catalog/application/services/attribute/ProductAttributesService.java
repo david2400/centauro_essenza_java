@@ -15,12 +15,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.AttributeValueDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.ProductAttributesDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.ProductTemplateDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.SaveProductAttributesDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.VariantAttributesDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.VariantOptionDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeValueDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.ProductAttributesDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.ProductTemplateDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.SaveProductAttributesDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.VariantAttributesDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.VariantOptionDto;
 import com.essenza.draco.modules.catalog.application.input.attribute.ProductAttributesUseCase;
 import com.essenza.draco.modules.catalog.application.output.repository.ProductAttributesStore.ProductHeader;
 import com.essenza.draco.modules.catalog.application.output.repository.ProductAttributesStore.VariantSku;

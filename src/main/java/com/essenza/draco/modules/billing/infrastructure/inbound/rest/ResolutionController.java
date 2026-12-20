@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.billing.application.dto.resolution.ResolutionDto;
-import com.essenza.draco.modules.billing.application.dto.resolution.SaveResolutionDto;
+import com.essenza.draco.modules.billing.domain.dto.resolution.ResolutionDto;
+import com.essenza.draco.modules.billing.domain.dto.resolution.SaveResolutionDto;
 import com.essenza.draco.modules.billing.application.input.resolution.CreateResolutionUseCase;
 import com.essenza.draco.modules.billing.application.input.resolution.DeleteResolutionUseCase;
 import com.essenza.draco.modules.billing.application.input.resolution.FindResolutionsUseCase;

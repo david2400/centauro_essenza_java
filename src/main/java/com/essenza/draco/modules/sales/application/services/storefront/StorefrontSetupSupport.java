@@ -6,7 +6,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSetupDtos.CheckDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSetupDtos.CheckDto;
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateway;
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateways;
 import com.essenza.draco.modules.sales.application.output.storefront.ClienteHookSender;

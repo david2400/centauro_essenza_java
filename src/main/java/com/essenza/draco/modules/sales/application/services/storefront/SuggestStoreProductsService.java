@@ -6,15 +6,15 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BrandDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CategoryDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SuggestDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.BrandDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CategoryDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ProductCardDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.SuggestDto;
 import com.essenza.draco.modules.sales.application.input.storefront.ListStoreBrandsUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.ListStoreCategoriesUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.SearchStoreProductsUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.SuggestStoreProductsUseCase;
-import com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery;
+import com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery;
 import com.essenza.draco.modules.sales.domain.model.storefront.SearchText;
 
 @Service

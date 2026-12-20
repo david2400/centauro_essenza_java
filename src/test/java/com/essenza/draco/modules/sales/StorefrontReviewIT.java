@@ -13,7 +13,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReviewStore;
-import com.essenza.draco.modules.sales.infrastructure.outbound.repositories.storefront.StorefrontReviewJdbcStore;
+import com.essenza.draco.modules.sales.infrastructure.outbound.adapter.StorefrontReviewJdbcStore;
 
 /**
  * Reseñas de la tienda contra MySQL/MariaDB. Crea sus propias tablas mínimas: SOLO en una base dedicada cuyo nombre

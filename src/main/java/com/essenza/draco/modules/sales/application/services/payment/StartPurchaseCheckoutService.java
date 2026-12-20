@@ -11,9 +11,10 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.payment.PaymentDto;
-import com.essenza.draco.modules.sales.application.dto.payment.PurchaseCheckoutDto;
-import com.essenza.draco.modules.sales.application.dto.payment.StartPurchaseCheckoutDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.PaymentDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.PurchaseCheckoutDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.StartPurchaseCheckoutDto;
+import com.essenza.draco.modules.sales.application.input.payment.StartPurchaseCheckoutUseCase;
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateway;
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateways;
 import com.essenza.draco.modules.sales.application.output.repository.CheckoutGroupStore;
@@ -36,7 +37,7 @@ import com.essenza.draco.shared.security.RequestActor;
  */
 @Service
 @Transactional
-public class StartPurchaseCheckoutService {
+public class StartPurchaseCheckoutService implements StartPurchaseCheckoutUseCase {
 
     static final String MANAGE = "VENTAS.GESTIONAR";
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -59,6 +60,7 @@ public class StartPurchaseCheckoutService {
         this.groups = groups;
     }
 
+    @Override
     public PurchaseCheckoutDto start(long purchaseId, StartPurchaseCheckoutDto input) {
         RequestActor actor = actors.current().require(MANAGE);
         PurchaseLedger.PurchaseRow purchase = purchases.find(actor.companyId(), purchaseId)

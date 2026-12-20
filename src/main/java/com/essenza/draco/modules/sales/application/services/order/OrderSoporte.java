@@ -11,8 +11,8 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
-import com.essenza.draco.modules.sales.application.dto.order.OrderDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderEventDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderEventDto;
 import com.essenza.draco.modules.sales.application.output.repository.OrderEventLog;
 import com.essenza.draco.modules.sales.application.output.repository.OrderInsights;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger;

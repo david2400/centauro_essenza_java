@@ -2,8 +2,8 @@ package com.essenza.draco.modules.reviews.application.services.product_review;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.reviews.application.dto.product_review.ProductReviewDto;
-import com.essenza.draco.modules.reviews.application.dto.product_review.ProductReviewFiltersDto;
+import com.essenza.draco.modules.reviews.domain.dto.product_review.ProductReviewDto;
+import com.essenza.draco.modules.reviews.domain.dto.product_review.ProductReviewFiltersDto;
 import com.essenza.draco.modules.reviews.application.output.repository.ProductReviewRepository;
 import com.essenza.draco.modules.reviews.application.services.moderation.ReviewModerationService;
 

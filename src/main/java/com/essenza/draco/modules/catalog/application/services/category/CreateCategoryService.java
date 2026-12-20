@@ -5,8 +5,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.catalog.application.dto.category.CategoryDto;
-import com.essenza.draco.modules.catalog.application.dto.category.CreateCategoryDto;
+import com.essenza.draco.modules.catalog.domain.dto.category.CategoryDto;
+import com.essenza.draco.modules.catalog.domain.dto.category.CreateCategoryDto;
 import com.essenza.draco.modules.catalog.application.input.category.CreateCategoryUseCase;
 import com.essenza.draco.modules.catalog.application.output.repository.CategoryRepository;
 

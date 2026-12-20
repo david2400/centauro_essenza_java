@@ -1,10 +1,10 @@
 package com.essenza.draco.modules.catalog.application.output.repository;
 
 import com.essenza.draco.modules.catalog.domain.model.Product;
-import com.essenza.draco.modules.catalog.application.dto.product.ProductDto;
-import com.essenza.draco.modules.catalog.application.dto.product.CreateProductDto;
-import com.essenza.draco.modules.catalog.application.dto.product.UpdateProductDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ProductFilter;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.CreateProductDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.UpdateProductDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductFilter;
 
 import java.util.Optional;
 import org.springframework.data.domain.Page;

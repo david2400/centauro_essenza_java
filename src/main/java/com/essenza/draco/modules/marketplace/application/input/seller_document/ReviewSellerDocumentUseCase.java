@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.marketplace.application.input.seller_document;
 
-import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.DocumentDto;
-import com.essenza.draco.modules.marketplace.application.dto.SellerDtos.ReviewDocumentRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerDtos.DocumentDto;
+import com.essenza.draco.modules.marketplace.domain.dto.SellerDtos.ReviewDocumentRequest;
 
 /** Acepta o rechaza un documento (nota obligatoria al rechazar). */
 public interface ReviewSellerDocumentUseCase {

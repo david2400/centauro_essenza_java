@@ -24,11 +24,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-import com.essenza.draco.modules.sales.application.dto.order.ChangeOrderStatusDto;
-import com.essenza.draco.modules.sales.application.dto.order.CreateOrderDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderDto;
-import com.essenza.draco.modules.sales.application.dto.product_order.CreateProductOrderDto;
-import com.essenza.draco.modules.sales.application.dto.product_order.UpdateProductOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.ChangeOrderStatusDto;
+import com.essenza.draco.modules.sales.domain.dto.order.CreateOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderDto;
+import com.essenza.draco.modules.sales.domain.dto.product_order.CreateProductOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.product_order.UpdateProductOrderDto;
 import com.essenza.draco.modules.sales.application.output.repository.OrderEventLog;
 import com.essenza.draco.modules.sales.application.output.repository.OrderInsights;
 import com.essenza.draco.modules.sales.application.output.repository.OrderLedger;

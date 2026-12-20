@@ -21,7 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.SaveAttributeDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.SaveAttributeDto;
 import com.essenza.draco.modules.catalog.application.output.repository.AttributeRepository;
 import com.essenza.draco.modules.catalog.application.output.repository.AttributeRepository.UnitInfo;
 import com.essenza.draco.modules.catalog.domain.model.attribute.Attribute;

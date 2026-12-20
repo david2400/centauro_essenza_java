@@ -23,11 +23,11 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-import com.essenza.draco.modules.operations.application.dto.AlertDtos.AlertDto;
-import com.essenza.draco.modules.operations.application.dto.AlertDtos.AlertsDto;
-import com.essenza.draco.modules.operations.application.service.OperationsService;
+import com.essenza.draco.modules.operations.domain.dto.AlertDtos.AlertDto;
+import com.essenza.draco.modules.operations.domain.dto.AlertDtos.AlertsDto;
+import com.essenza.draco.modules.operations.application.services.alerts.GetOperationsAlertsService;
 import com.essenza.draco.modules.operations.domain.AlertCatalog;
-import com.essenza.draco.modules.operations.infrastructure.outbound.jdbc.OperationsJdbcReadModel;
+import com.essenza.draco.modules.operations.infrastructure.outbound.adapter.OperationsJdbcReadModel;
 import com.essenza.draco.shared.exceptions.ForbiddenException;
 import com.essenza.draco.shared.security.RequestActor;
 
@@ -44,7 +44,7 @@ class OperationsFlowIT {
             "COMPRAS.VER");
     static RequestActor actor = new RequestActor(COMPANY, "u-1", "Operaciones", ALL);
     static NamedParameterJdbcTemplate jdbc;
-    static OperationsService operations;
+    static GetOperationsAlertsService operations;
     static long owes, owed, warehouse;
 
     @BeforeAll
@@ -59,7 +59,7 @@ class OperationsFlowIT {
                 "mp_seller_events", "mp_seller_documents", "mp_seller_contacts", "mp_sellers", "mp_plans")) {
             jdbc.update("DELETE FROM " + t, new MapSqlParameterSource());
         }
-        operations = new OperationsService(new OperationsJdbcReadModel(jdbc), () -> actor, new AlertCatalog.Thresholds(90, 5, 1),
+        operations = new GetOperationsAlertsService(new OperationsJdbcReadModel(jdbc), () -> actor, new AlertCatalog.Thresholds(90, 5, 1),
                 Clock.fixed(Instant.parse("2026-11-09T15:00:00Z"), ZoneId.of("America/Bogota")));
         owes = seller("Debe SAS", "APPROVED");
         owed = seller("Consigna SAS", "IN_REVIEW");

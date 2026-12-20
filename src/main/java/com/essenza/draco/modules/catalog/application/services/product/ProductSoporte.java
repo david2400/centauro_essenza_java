@@ -11,8 +11,8 @@ import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.catalog.application.dto.product.ProductDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ProductSkuDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductSkuDto;
 import com.essenza.draco.modules.catalog.application.output.repository.ProductAggregateRepository;
 import com.essenza.draco.modules.catalog.application.output.repository.ProductCatalogViewRepository;
 import com.essenza.draco.modules.catalog.application.output.repository.ProductRepository;
@@ -118,42 +118,6 @@ class ProductSoporte {
         return command.toBuilder().slug(candidate).build();
     }
 
-//        return productRepository.findAll();
-//    }
-//
-//    @Override
-//    @Transactional(readOnly = true)
-//    public List<ProductDto> searchByNameOrDescription(String term) {
-//        // TODO: Implement custom query (e.g., via @Query) once entities expose getters or use Specifications
-//        return productRepository.findAll();
-//    }
-
-//    private ProductEntity mapToEntity(CreateProductInput input, Long id) {
-//        // Use Lombok builder to avoid direct field accessors
-//        ProductEntity.ProductEntityBuilder builder = ProductEntity.builder()
-//                .name(input.getName())
-//                .description(input.getDescription())
-//                .stock(input.getStock())
-//                .realPrice(input.getRealPrice())
-//                .unitPrice(input.getUnitPrice())
-//                .length(input.getLength())
-//                .width(input.getWidth())
-//                .height(input.getHeight())
-//                .weight(input.getWeight())
-//                .imageUrl(input.getImageUrl())
-//                .available(input.getAvailable())
-//                .brandId(input.getBrandId())
-//                .categoryId(input.getCategoryId())
-//                .subcategoryId(input.getSubcategoryId())
-//                .supplierId(input.getSupplierId());
-//
-//        if (id != null) {
-//            // Many Lombok builders allow setting id via builder as well
-//            builder.id(id);
-//        }
-//
-//        return builder.build();
-//    }
 
     /** La tarifa de impuesto indicada existe y está activa. */
     void checkTaxRate(Long taxRateId) {

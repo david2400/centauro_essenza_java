@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.catalog.product.support;
 
-import com.essenza.draco.modules.catalog.application.dto.product.ProductVariantDto;
-import com.essenza.draco.modules.catalog.application.dto.product.UpdateProductDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductVariantDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.UpdateProductDto;
 import com.essenza.draco.modules.catalog.domain.model.BundleItem;
 import com.essenza.draco.modules.catalog.domain.model.Product;
 import com.essenza.draco.modules.catalog.domain.model.ProductId;

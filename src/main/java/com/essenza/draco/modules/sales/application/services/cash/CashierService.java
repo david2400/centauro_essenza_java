@@ -6,7 +6,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.cash.CashierDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.CashierDto;
 import com.essenza.draco.modules.sales.application.input.cash.FindCashiersUseCase;
 import com.essenza.draco.shared.exceptions.ForbiddenException;
 import com.essenza.draco.shared.security.ActorProvider;

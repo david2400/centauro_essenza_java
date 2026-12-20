@@ -2,8 +2,8 @@ package com.essenza.draco.modules.catalog.application.output.repository;
 
 import java.util.List;
 
-import com.essenza.draco.modules.catalog.application.dto.product.ProductImageDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ProductImageInputDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductImageDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductImageInputDto;
 
 /** Persistencia de la galería del producto ({@code product_images}). */
 public interface ProductGalleryRepository {

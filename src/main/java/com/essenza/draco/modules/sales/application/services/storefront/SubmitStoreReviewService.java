@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ReviewRequest;
 import com.essenza.draco.modules.sales.application.input.storefront.SubmitStoreReviewUseCase;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReviewStore;
 import com.essenza.draco.modules.sales.domain.model.order.OrderRuleViolation;

@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.order.CustomerLookupDto;
+import com.essenza.draco.modules.sales.domain.dto.order.CustomerLookupDto;
 import com.essenza.draco.modules.sales.application.input.order.LookupOrderCustomersUseCase;
 
 @Service

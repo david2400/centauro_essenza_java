@@ -4,8 +4,8 @@ import java.util.Locale;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PanelQuestionDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PageDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PanelQuestionDto;
 import com.essenza.draco.modules.sales.application.input.storefront.SearchQuestionInboxUseCase;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontQuestionStore.QuestionPage;
 import com.essenza.draco.modules.sales.domain.model.order.OrderRuleViolation;

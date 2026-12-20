@@ -6,7 +6,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.ProductTemplateDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.ProductTemplateDto;
 import com.essenza.draco.modules.catalog.application.input.attribute.FindProductTemplateByIdUseCase;
 
 @Service

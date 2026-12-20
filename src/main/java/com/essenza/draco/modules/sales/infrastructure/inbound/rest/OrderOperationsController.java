@@ -18,16 +18,16 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-import com.essenza.draco.modules.sales.application.dto.order.BulkOrderStatusDto;
-import com.essenza.draco.modules.sales.application.dto.order.CreateFullOrderDto;
-import com.essenza.draco.modules.sales.application.dto.order.CustomerLookupDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderActionDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderEventDto;
-import com.essenza.draco.modules.sales.application.dto.order.OrderNumberingDto;
-import com.essenza.draco.modules.sales.application.dto.order.PickOrderDto;
-import com.essenza.draco.modules.sales.application.dto.order.SaveOrderDetailsDto;
-import com.essenza.draco.modules.sales.application.dto.order.ShipOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.BulkOrderStatusDto;
+import com.essenza.draco.modules.sales.domain.dto.order.CreateFullOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.CustomerLookupDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderActionDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderEventDto;
+import com.essenza.draco.modules.sales.domain.dto.order.OrderNumberingDto;
+import com.essenza.draco.modules.sales.domain.dto.order.PickOrderDto;
+import com.essenza.draco.modules.sales.domain.dto.order.SaveOrderDetailsDto;
+import com.essenza.draco.modules.sales.domain.dto.order.ShipOrderDto;
 import com.essenza.draco.modules.sales.application.input.order.BulkChangeOrderStatusUseCase;
 import com.essenza.draco.modules.sales.application.input.order.CreateFullOrderUseCase;
 import com.essenza.draco.modules.sales.application.input.order.DeliverOrderUseCase;
@@ -158,7 +158,7 @@ public class OrderOperationsController {
             + "documento, solo si es un usuario asignado a la empresa companyId (id_company de access_control), con el contacto y la "
             + "dirección de su última orden. central_status: FOUND, NOT_FOUND, UNAVAILABLE o DISABLED (sin credenciales o sin empresa).")
     @GetMapping("/customers/by-document")
-    public com.essenza.draco.modules.sales.application.dto.order.CustomerByDocumentDto customerByDocument(
+    public com.essenza.draco.modules.sales.domain.dto.order.CustomerByDocumentDto customerByDocument(
             @RequestParam(value = "docType", required = false) String docType,
             @RequestParam("docNumber") String docNumber,
             @RequestParam(value = "companyId", required = false) Long companyId) {

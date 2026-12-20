@@ -5,8 +5,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.cash.CashSessionDto;
-import com.essenza.draco.modules.sales.application.dto.cash.CashSessionFilter;
+import com.essenza.draco.modules.sales.domain.dto.cash.CashSessionDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.CashSessionFilter;
 import com.essenza.draco.modules.sales.application.input.cash.SearchCashSessionsUseCase;
 import com.essenza.draco.modules.sales.application.output.repository.CashSessionRepository;
 

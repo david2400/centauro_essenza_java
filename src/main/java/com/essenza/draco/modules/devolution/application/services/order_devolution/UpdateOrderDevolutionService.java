@@ -7,8 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.essenza.draco.modules.devolution.application.input.flow.EditReturnUseCase;
 import com.essenza.draco.modules.devolution.application.input.order_devolution.UpdateOrderDevolutionUseCase;
-import com.essenza.draco.modules.devolution.application.dto.order_devolution.OrderDevolutionDto;
-import com.essenza.draco.modules.devolution.application.dto.order_devolution.UpdateOrderDevolutionDto;
+import com.essenza.draco.modules.devolution.domain.dto.order_devolution.OrderDevolutionDto;
+import com.essenza.draco.modules.devolution.domain.dto.order_devolution.UpdateOrderDevolutionDto;
 import com.essenza.draco.modules.devolution.application.output.repository.OrderDevolutionRepository;
 import com.essenza.draco.shared.exceptions.ConflictException;
 import com.essenza.draco.shared.exceptions.NotFoundException;

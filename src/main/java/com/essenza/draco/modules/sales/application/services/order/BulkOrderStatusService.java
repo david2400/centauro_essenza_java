@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.essenza.draco.modules.sales.application.dto.order.BulkOrderStatusDto;
+import com.essenza.draco.modules.sales.domain.dto.order.BulkOrderStatusDto;
 import com.essenza.draco.modules.sales.application.input.order.BulkChangeOrderStatusUseCase;
 import com.essenza.draco.modules.sales.domain.model.OrderStatus;
 import com.essenza.draco.modules.sales.domain.model.order.OrderEventType;

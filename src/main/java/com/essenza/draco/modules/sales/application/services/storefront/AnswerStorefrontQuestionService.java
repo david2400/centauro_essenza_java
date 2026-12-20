@@ -2,7 +2,7 @@ package com.essenza.draco.modules.sales.application.services.storefront;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PanelQuestionDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PanelQuestionDto;
 import com.essenza.draco.modules.sales.application.input.storefront.AnswerStorefrontQuestionUseCase;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontQuestionStore.QuestionRow;
 import com.essenza.draco.modules.sales.domain.model.storefront.QuestionRules;

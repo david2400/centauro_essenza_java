@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-import com.essenza.draco.modules.sales.application.dto.payment.CheckoutDto;
-import com.essenza.draco.modules.sales.application.dto.payment.StartCheckoutDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.CheckoutDto;
+import com.essenza.draco.modules.sales.domain.dto.payment.StartCheckoutDto;
 import com.essenza.draco.modules.sales.application.input.payment.StartCheckoutUseCase;
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateway;
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateways;

@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.shipping_logistics.dispatch.application.services.tracking;
 
-import com.essenza.draco.modules.shipping_logistics.dispatch.application.dto.tracking.TrackingDto;
-import com.essenza.draco.modules.shipping_logistics.dispatch.application.dto.tracking.UpdateTrackingDto;
+import com.essenza.draco.modules.shipping_logistics.dispatch.domain.dto.tracking.TrackingDto;
+import com.essenza.draco.modules.shipping_logistics.dispatch.domain.dto.tracking.UpdateTrackingDto;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

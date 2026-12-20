@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.jupiter.api.Test;
 
-import com.essenza.draco.modules.sales.application.dto.cash.CashierDto;
+import com.essenza.draco.modules.sales.domain.dto.cash.CashierDto;
 import com.essenza.draco.modules.sales.application.services.cash.CashierService;
 import com.essenza.draco.shared.exceptions.ForbiddenException;
 import com.essenza.draco.shared.security.CompanyUsers;

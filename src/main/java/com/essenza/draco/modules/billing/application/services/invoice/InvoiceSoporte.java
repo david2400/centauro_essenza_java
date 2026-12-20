@@ -13,10 +13,10 @@ import java.util.Set;
 
 import org.springframework.stereotype.Component;
 
-import com.essenza.draco.modules.billing.application.dto.invoice.BuyerDto;
-import com.essenza.draco.modules.billing.application.dto.invoice.InvoiceDto;
-import com.essenza.draco.modules.billing.application.dto.invoice.InvoiceLineDto;
-import com.essenza.draco.modules.billing.application.dto.invoice.InvoiceTaxDto;
+import com.essenza.draco.modules.billing.domain.dto.invoice.BuyerDto;
+import com.essenza.draco.modules.billing.domain.dto.invoice.InvoiceDto;
+import com.essenza.draco.modules.billing.domain.dto.invoice.InvoiceLineDto;
+import com.essenza.draco.modules.billing.domain.dto.invoice.InvoiceTaxDto;
 import com.essenza.draco.modules.billing.application.output.provider.ElectronicInvoicingProvider;
 import com.essenza.draco.modules.billing.application.output.repository.BillingSettingsRepository;
 import com.essenza.draco.modules.billing.application.output.repository.InvoiceRepository;

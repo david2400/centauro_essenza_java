@@ -3,8 +3,8 @@ package com.essenza.draco.modules.billing.application.services.resolution;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.billing.application.dto.resolution.ResolutionDto;
-import com.essenza.draco.modules.billing.application.dto.resolution.SaveResolutionDto;
+import com.essenza.draco.modules.billing.domain.dto.resolution.ResolutionDto;
+import com.essenza.draco.modules.billing.domain.dto.resolution.SaveResolutionDto;
 import com.essenza.draco.modules.billing.application.input.resolution.CreateResolutionUseCase;
 import com.essenza.draco.modules.billing.application.output.repository.ResolutionRepository;
 

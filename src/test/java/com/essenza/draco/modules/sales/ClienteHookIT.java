@@ -14,7 +14,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 import com.essenza.draco.modules.sales.application.output.storefront.ClienteHookOutbox;
-import com.essenza.draco.modules.sales.infrastructure.outbound.repositories.storefront.ClienteHookJdbcStore;
+import com.essenza.draco.modules.sales.infrastructure.outbound.adapter.ClienteHookJdbcStore;
 
 /**
  * Outbox {@code cliente_hooks} contra MySQL/MariaDB. Crea sus tablas mínimas: SOLO en una base cuyo nombre termine en

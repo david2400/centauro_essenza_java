@@ -2,7 +2,7 @@ package com.essenza.draco.modules.analytics.application.services.sales_analytics
 
 import com.essenza.draco.modules.analytics.application.input.sales_analytics.GenerateSalesReportUseCase;
 import com.essenza.draco.modules.analytics.application.input.sales_analytics.GenerateSalesTrendsUseCase;
-import com.essenza.draco.modules.analytics.application.dto.sales_analytics.SalesAnalyticsDto;
+import com.essenza.draco.modules.analytics.domain.dto.sales_analytics.SalesAnalyticsDto;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;

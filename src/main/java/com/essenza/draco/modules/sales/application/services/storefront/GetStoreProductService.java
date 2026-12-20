@@ -9,12 +9,12 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OptionDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductDetailDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PromotionBadgeDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SellerReputationDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SkuDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SpecDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.OptionDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ProductDetailDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PromotionBadgeDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.SellerReputationDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.SkuDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.SpecDto;
 import com.essenza.draco.modules.sales.application.input.storefront.GetStoreProductUseCase;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontReadStore.ProductRow;
 import com.essenza.draco.modules.sales.domain.model.storefront.ProductSpec;

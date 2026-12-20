@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.essenza.draco.modules.devolution.application.input.order_devolution.SearchOrderDevolutionsUseCase;
-import com.essenza.draco.modules.devolution.application.dto.order_devolution.OrderDevolutionDto;
+import com.essenza.draco.modules.devolution.domain.dto.order_devolution.OrderDevolutionDto;
 import com.essenza.draco.modules.devolution.application.output.repository.OrderDevolutionRepository;
 import com.essenza.draco.shared.common.domain.dto.PageResponse;
 

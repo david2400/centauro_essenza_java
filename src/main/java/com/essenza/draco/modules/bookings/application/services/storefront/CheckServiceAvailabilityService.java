@@ -7,10 +7,10 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.AvailabilityDto;
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.DayDto;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.AvailabilityDto;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.DayDto;
 import com.essenza.draco.modules.bookings.application.input.storefront.CheckServiceAvailabilityUseCase;
-import com.essenza.draco.modules.bookings.application.output.BookingStore;
+import com.essenza.draco.modules.bookings.application.output.repository.BookingStore;
 import com.essenza.draco.modules.bookings.application.services.storefront.StorefrontBookingSupport.Offered;
 import com.essenza.draco.modules.bookings.domain.model.SlotPlanner;
 import com.essenza.draco.shared.common.sales.StorefrontCheckout;

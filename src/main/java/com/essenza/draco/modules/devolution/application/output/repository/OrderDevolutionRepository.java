@@ -1,8 +1,8 @@
 package com.essenza.draco.modules.devolution.application.output.repository;
 
-import com.essenza.draco.modules.devolution.application.dto.order_devolution.OrderDevolutionDto;
-import com.essenza.draco.modules.devolution.application.dto.order_devolution.CreateOrderDevolutionDto;
-import com.essenza.draco.modules.devolution.application.dto.order_devolution.UpdateOrderDevolutionDto;
+import com.essenza.draco.modules.devolution.domain.dto.order_devolution.OrderDevolutionDto;
+import com.essenza.draco.modules.devolution.domain.dto.order_devolution.CreateOrderDevolutionDto;
+import com.essenza.draco.modules.devolution.domain.dto.order_devolution.UpdateOrderDevolutionDto;
 
 import java.util.List;
 import java.util.Optional;

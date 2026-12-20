@@ -6,9 +6,9 @@ import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.promotions.application.dto.coupon.CouponDto;
-import com.essenza.draco.modules.promotions.application.dto.coupon.CreateCouponDto;
-import com.essenza.draco.modules.promotions.application.dto.coupon.VoucherState;
+import com.essenza.draco.modules.promotions.domain.dto.coupon.CouponDto;
+import com.essenza.draco.modules.promotions.domain.dto.coupon.CreateCouponDto;
+import com.essenza.draco.modules.promotions.domain.dto.coupon.VoucherState;
 import com.essenza.draco.modules.promotions.application.input.loyalty_voucher.IssueLoyaltyVoucherUseCase;
 import com.essenza.draco.modules.promotions.domain.model.LoyaltyVoucher;
 

@@ -5,11 +5,11 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.order.SaveOrderDetailsDto;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.CreatePurchaseRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutResultDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingOptionDto;
+import com.essenza.draco.modules.sales.domain.dto.order.SaveOrderDetailsDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.CreatePurchaseRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CheckoutRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CheckoutResultDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ShippingOptionDto;
 import com.essenza.draco.modules.sales.application.input.storefront.CheckoutStorefrontUseCase;
 import com.essenza.draco.modules.sales.domain.model.order.OrderRuleViolation;
 import com.essenza.draco.modules.sales.domain.model.storefront.StorefrontRules;

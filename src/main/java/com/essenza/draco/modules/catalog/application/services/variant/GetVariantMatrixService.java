@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.catalog.application.dto.variant.VariantMatrixDto;
+import com.essenza.draco.modules.catalog.domain.dto.variant.VariantMatrixDto;
 import com.essenza.draco.modules.catalog.application.input.variant.GetVariantMatrixUseCase;
 import com.essenza.draco.modules.catalog.application.output.repository.VariantMatrixStore.AxisRecord;
 import com.essenza.draco.modules.catalog.application.output.repository.VariantMatrixStore.ProductInfo;

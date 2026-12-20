@@ -1,8 +1,8 @@
 package com.essenza.draco.modules.devolution.application.output.repository;
 
-import com.essenza.draco.modules.devolution.application.dto.evidence.CreateEvidenceDto;
-import com.essenza.draco.modules.devolution.application.dto.evidence.EvidenceDto;
-import com.essenza.draco.modules.devolution.application.dto.evidence.UpdateEvidenceDto;
+import com.essenza.draco.modules.devolution.domain.dto.evidence.CreateEvidenceDto;
+import com.essenza.draco.modules.devolution.domain.dto.evidence.EvidenceDto;
+import com.essenza.draco.modules.devolution.domain.dto.evidence.UpdateEvidenceDto;
 
 import java.util.List;
 import java.util.Optional;

@@ -43,7 +43,7 @@ public interface AttributeRepository {
     /** Multiplica los valores numéricos guardados (cambio de unidad dentro de la misma magnitud). */
     void rescaleNumberValues(Long attributeId, java.math.BigDecimal multiplier);
 
-    com.essenza.draco.modules.catalog.application.dto.attribute.AttributeUsageDto usage(Long attributeId);
+    com.essenza.draco.modules.catalog.domain.dto.attribute.AttributeUsageDto usage(Long attributeId);
 
     /** Datos mínimos de una unidad para validar y convertir. */
     record UnitInfo(Long id, String symbol, String dimension, java.math.BigDecimal factor, boolean active) {

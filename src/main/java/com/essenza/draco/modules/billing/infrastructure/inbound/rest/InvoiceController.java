@@ -16,11 +16,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.billing.application.dto.invoice.CreditNoteDto;
-import com.essenza.draco.modules.billing.application.dto.invoice.InvoiceDto;
-import com.essenza.draco.modules.billing.application.dto.invoice.InvoiceFilter;
-import com.essenza.draco.modules.billing.application.dto.invoice.InvoicesSummaryDto;
-import com.essenza.draco.modules.billing.application.dto.invoice.IssueInvoiceDto;
+import com.essenza.draco.modules.billing.domain.dto.invoice.CreditNoteDto;
+import com.essenza.draco.modules.billing.domain.dto.invoice.InvoiceDto;
+import com.essenza.draco.modules.billing.domain.dto.invoice.InvoiceFilter;
+import com.essenza.draco.modules.billing.domain.dto.invoice.InvoicesSummaryDto;
+import com.essenza.draco.modules.billing.domain.dto.invoice.IssueInvoiceDto;
 import com.essenza.draco.modules.billing.application.input.invoice.CreateCreditNoteUseCase;
 import com.essenza.draco.modules.billing.application.input.invoice.FindInvoiceByIdUseCase;
 import com.essenza.draco.modules.billing.application.input.invoice.FindOrderInvoicesUseCase;

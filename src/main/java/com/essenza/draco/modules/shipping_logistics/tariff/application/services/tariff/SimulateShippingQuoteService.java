@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.QuoteDto;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.dto.TariffDtos.QuoteRequestDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.QuoteDto;
+import com.essenza.draco.modules.shipping_logistics.tariff.domain.dto.TariffDtos.QuoteRequestDto;
 import com.essenza.draco.modules.shipping_logistics.tariff.application.input.SimulateShippingQuoteUseCase;
 import com.essenza.draco.modules.shipping_logistics.tariff.domain.TariffRuleViolation;
 import com.essenza.draco.shared.common.logistics.ShippingQuotes;

@@ -1,9 +1,9 @@
 package com.essenza.draco.modules.product_details.infrastructure.outbound.mappers;
 
-import com.essenza.draco.modules.product_details.application.dto.feature.CreateFeatureDto;
-import com.essenza.draco.modules.product_details.application.dto.feature.FeatureDto;
-import com.essenza.draco.modules.product_details.application.dto.feature.UpdateFeatureDto;
-import com.essenza.draco.modules.product_details.infrastructure.outbound.persistence.mysql.shop.FeatureEntity;
+import com.essenza.draco.modules.product_details.domain.dto.feature.CreateFeatureDto;
+import com.essenza.draco.modules.product_details.domain.dto.feature.FeatureDto;
+import com.essenza.draco.modules.product_details.domain.dto.feature.UpdateFeatureDto;
+import com.essenza.draco.modules.product_details.infrastructure.outbound.persistence.mysql.entity.FeatureEntity;
 import org.mapstruct.*;
 
 import java.util.List;
@@ -36,7 +36,7 @@ public interface FeatureMapper {
     void updateEntityFromDto(UpdateFeatureDto dto, @MappingTarget FeatureEntity entity);
 
     default Long extractUnitId(FeatureEntity entity) {
-        Set<com.essenza.draco.modules.product_details.infrastructure.outbound.persistence.mysql.shop.UnitMeasurementEntity> unitMeasurements = entity.getUnitMeasurements();
+        Set<com.essenza.draco.modules.product_details.infrastructure.outbound.persistence.mysql.entity.UnitMeasurementEntity> unitMeasurements = entity.getUnitMeasurements();
         if (unitMeasurements == null || unitMeasurements.isEmpty()) {
             return null;
         }

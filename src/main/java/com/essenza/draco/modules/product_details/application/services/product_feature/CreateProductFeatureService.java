@@ -3,8 +3,8 @@ package com.essenza.draco.modules.product_details.application.services.product_f
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.product_details.application.dto.product_feature.CreateProductFeatureDto;
-import com.essenza.draco.modules.product_details.application.dto.product_feature.ProductFeatureDto;
+import com.essenza.draco.modules.product_details.domain.dto.product_feature.CreateProductFeatureDto;
+import com.essenza.draco.modules.product_details.domain.dto.product_feature.ProductFeatureDto;
 import com.essenza.draco.modules.product_details.application.input.product_feature.CreateProductFeatureUseCase;
 import com.essenza.draco.modules.product_details.application.output.repository.ProductFeatureRepository;
 

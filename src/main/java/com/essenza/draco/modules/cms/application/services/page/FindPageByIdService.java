@@ -2,7 +2,7 @@ package com.essenza.draco.modules.cms.application.services.page;
 
 import java.util.Optional;
 
-import com.essenza.draco.modules.cms.application.dto.page.PageDto;
+import com.essenza.draco.modules.cms.domain.dto.page.PageDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

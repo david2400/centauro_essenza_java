@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.devolution.application.services.refund_method;
 
 import com.essenza.draco.modules.devolution.application.input.refund_method.FindRefundMethodsUseCase;
-import com.essenza.draco.modules.devolution.application.dto.refund_method.RefundMethodDto;
+import com.essenza.draco.modules.devolution.domain.dto.refund_method.RefundMethodDto;
 import com.essenza.draco.modules.devolution.application.output.repository.RefundMethodRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

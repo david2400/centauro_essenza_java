@@ -16,29 +16,29 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewPageDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ReviewableDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BrandDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.BrandProfileDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SellerProfileDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CategoryDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CheckoutResultDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CartQuoteDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponQuoteDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CouponRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.OrderViewDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.CatalogSearchDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.SuggestDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.FacetsDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PayRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductCardDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ProductDetailDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingQuoteDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.ShippingRequest;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.StoreInfoDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ReviewPageDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ReviewRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ReviewableDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.BrandDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.BrandProfileDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.SellerProfileDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CategoryDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CheckoutRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CheckoutResultDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CartQuoteDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CouponQuoteDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CouponRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.OrderViewDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.CatalogSearchDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.SuggestDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.FacetsDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PageDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PayRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ProductCardDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ProductDetailDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ShippingQuoteDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.ShippingRequest;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.StoreInfoDto;
 import com.essenza.draco.modules.sales.application.input.storefront.CheckoutStorefrontUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.GetBoughtTogetherUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.GetStoreBrandUseCase;
@@ -147,8 +147,8 @@ public class StorefrontController {
 
     @Operation(summary = "Product questions", description = "Preguntas respondidas del producto (la respuesta más reciente primero).")
     @GetMapping("/products/{slug}/questions")
-    public ResponseEntity<com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto<
-            com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.QuestionDto>> questions(
+    public ResponseEntity<com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PageDto<
+            com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.QuestionDto>> questions(
             @PathVariable String slug, @RequestParam(defaultValue = "0") int page) {
         return cached(requireAnswered().answered(slug, page));
     }
@@ -156,7 +156,7 @@ public class StorefrontController {
     @Operation(summary = "Ask", description = "Preguntar sobre el producto. Se publica cuando la tienda responde; sin datos de contacto.")
     @PostMapping("/products/{slug}/questions")
     public ResponseEntity<java.util.Map<String, String>> ask(@PathVariable String slug,
-            @RequestBody com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.QuestionRequest request,
+            @RequestBody com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.QuestionRequest request,
             HttpServletRequest http) {
         requireAsk().ask(slug, request == null ? null : request.question(), client(http));
         return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
@@ -227,7 +227,7 @@ public class StorefrontController {
                                                             @RequestParam(value = "sort", required = false) String sort,
                                                             @RequestParam(value = "page", required = false) Integer page,
                                                             @RequestParam(value = "size", required = false) Integer size) {
-        return cached(storeSearch.search(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
+        return cached(storeSearch.search(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
                 Boolean.TRUE.equals(deals), condition, minRating, brand, attr), sort, page, size));
     }
 
@@ -255,7 +255,7 @@ public class StorefrontController {
                                                           @RequestParam(value = "sort", required = false) String sort,
                                                           @RequestParam(value = "page", required = false) Integer page,
                                                           @RequestParam(value = "size", required = false) Integer size) {
-        return cached(storeSearchFacets.searchWithFacets(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
+        return cached(storeSearchFacets.searchWithFacets(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
                 Boolean.TRUE.equals(deals), condition, minRating, brand, attr), sort, page, size));
     }
 
@@ -272,7 +272,7 @@ public class StorefrontController {
                                             @RequestParam(value = "condition", required = false) String condition,
                                             @RequestParam(value = "min_rating", required = false) Integer minRating,
                                             @RequestParam(value = "attr", required = false) List<Long> attr) {
-        return cached(storeFacets.facets(new com.essenza.draco.modules.sales.application.dto.storefront.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
+        return cached(storeFacets.facets(new com.essenza.draco.modules.sales.domain.dto.storefront.CatalogQuery(q, category, null, minPrice, maxPrice, seller,
                 Boolean.TRUE.equals(deals), condition, minRating, brand, attr)));
     }
 

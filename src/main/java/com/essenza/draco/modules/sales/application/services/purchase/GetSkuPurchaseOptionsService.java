@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.OfferOptionDto;
-import com.essenza.draco.modules.sales.application.dto.purchase.PurchaseDtos.SkuOptionsDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.OfferOptionDto;
+import com.essenza.draco.modules.sales.domain.dto.purchase.PurchaseDtos.SkuOptionsDto;
 import com.essenza.draco.modules.sales.application.input.purchase.GetSkuPurchaseOptionsUseCase;
 import com.essenza.draco.shared.common.catalog.SkuPricing.SkuSnapshot;
 import com.essenza.draco.shared.security.RequestActor;

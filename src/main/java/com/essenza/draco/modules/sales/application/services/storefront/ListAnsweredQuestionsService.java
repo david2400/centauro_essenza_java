@@ -2,8 +2,8 @@ package com.essenza.draco.modules.sales.application.services.storefront;
 
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.PageDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontDtos.QuestionDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.PageDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontDtos.QuestionDto;
 import com.essenza.draco.modules.sales.application.input.storefront.ListAnsweredQuestionsUseCase;
 import com.essenza.draco.modules.sales.application.output.storefront.StorefrontQuestionStore.QuestionPage;
 

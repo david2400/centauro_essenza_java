@@ -18,8 +18,8 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSetupDtos.CheckDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSetupDtos.SetupDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSetupDtos.CheckDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSetupDtos.SetupDto;
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateway;
 import com.essenza.draco.modules.sales.application.output.gateway.PaymentGateways;
 import com.essenza.draco.modules.sales.application.output.storefront.ClienteHookSender;
@@ -83,11 +83,11 @@ class StorefrontSetupServiceTest {
             this.testService = new TestStorefrontGatewayService(support);
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSetupDtos.SetupDto setup() {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSetupDtos.SetupDto setup() {
             return setupService.setup();
         }
 
-        com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSetupDtos.ConnectionTestDto testGateway(String provider) {
+        com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSetupDtos.ConnectionTestDto testGateway(String provider) {
             return testService.testGateway(provider);
         }
     }

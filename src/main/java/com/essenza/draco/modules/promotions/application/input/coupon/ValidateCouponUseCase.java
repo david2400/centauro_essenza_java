@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.promotions.application.input.coupon;
 
-import com.essenza.draco.modules.promotions.application.dto.coupon.CouponDto;
+import com.essenza.draco.modules.promotions.domain.dto.coupon.CouponDto;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;

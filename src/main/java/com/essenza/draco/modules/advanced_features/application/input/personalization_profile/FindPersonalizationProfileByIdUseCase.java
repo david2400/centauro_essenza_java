@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.advanced_features.application.input.personalization_profile;
 
-import com.essenza.draco.modules.advanced_features.application.dto.personalization_profile.PersonalizationProfileDto;
+import com.essenza.draco.modules.advanced_features.domain.dto.personalization_profile.PersonalizationProfileDto;
 
 import java.util.Optional;
 

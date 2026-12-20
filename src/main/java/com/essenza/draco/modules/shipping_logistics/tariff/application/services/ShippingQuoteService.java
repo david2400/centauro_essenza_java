@@ -18,8 +18,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.essenza.draco.modules.shipping_logistics.tariff.application.output.TariffStore;
-import com.essenza.draco.modules.shipping_logistics.tariff.application.output.TariffStore.Origin;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.output.repository.TariffStore;
+import com.essenza.draco.modules.shipping_logistics.tariff.application.output.repository.TariffStore.Origin;
 import com.essenza.draco.modules.shipping_logistics.tariff.domain.Tariff.Destination;
 import com.essenza.draco.modules.shipping_logistics.tariff.domain.Tariff.RateCard;
 import com.essenza.draco.modules.shipping_logistics.tariff.domain.Tariff.Zone;

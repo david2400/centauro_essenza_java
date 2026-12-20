@@ -22,20 +22,20 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-import com.essenza.draco.modules.marketplace.application.dto.ConsignmentDtos.AdjustmentRequest;
-import com.essenza.draco.modules.marketplace.application.dto.ConsignmentDtos.DocumentDto;
-import com.essenza.draco.modules.marketplace.application.dto.ConsignmentDtos.LineRequest;
-import com.essenza.draco.modules.marketplace.application.dto.ConsignmentDtos.MovementDto;
-import com.essenza.draco.modules.marketplace.application.dto.ConsignmentDtos.MovementFilter;
-import com.essenza.draco.modules.marketplace.application.dto.ConsignmentDtos.SaveDocumentRequest;
-import com.essenza.draco.modules.marketplace.application.dto.ConsignmentDtos.StockFilter;
-import com.essenza.draco.modules.marketplace.application.dto.ConsignmentDtos.StockRowDto;
-import com.essenza.draco.modules.marketplace.application.dto.OfferDtos.SaveOfferRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.ConsignmentDtos.AdjustmentRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.ConsignmentDtos.DocumentDto;
+import com.essenza.draco.modules.marketplace.domain.dto.ConsignmentDtos.LineRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.ConsignmentDtos.MovementDto;
+import com.essenza.draco.modules.marketplace.domain.dto.ConsignmentDtos.MovementFilter;
+import com.essenza.draco.modules.marketplace.domain.dto.ConsignmentDtos.SaveDocumentRequest;
+import com.essenza.draco.modules.marketplace.domain.dto.ConsignmentDtos.StockFilter;
+import com.essenza.draco.modules.marketplace.domain.dto.ConsignmentDtos.StockRowDto;
+import com.essenza.draco.modules.marketplace.domain.dto.OfferDtos.SaveOfferRequest;
 import com.essenza.draco.modules.marketplace.domain.MarketplaceRuleViolation;
-import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.ConsignmentJdbcStore;
-import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.OfferJdbcStore;
-import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.OfferSaleJdbcStore;
-import com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.SellerJdbcStore;
+import com.essenza.draco.modules.marketplace.infrastructure.outbound.adapter.ConsignmentJdbcStore;
+import com.essenza.draco.modules.marketplace.infrastructure.outbound.adapter.OfferJdbcStore;
+import com.essenza.draco.modules.marketplace.infrastructure.outbound.adapter.OfferSaleJdbcStore;
+import com.essenza.draco.modules.marketplace.infrastructure.outbound.adapter.SellerJdbcStore;
 import com.essenza.draco.shared.common.catalog.SkuPricing;
 import com.essenza.draco.shared.common.marketplace.OfferStock;
 import com.essenza.draco.shared.common.marketplace.ConsignmentReturns.ReturnedLine;
@@ -78,11 +78,11 @@ class ConsignmentFlowIT {
             jdbc.update("DELETE FROM " + t, new MapSqlParameterSource());
         }
         Clock clock = Clock.fixed(Instant.parse("2026-11-09T15:00:00Z"), ZoneId.of("America/Bogota"));
-        var ledgerStore = new com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.SellerLedgerJdbcStore(jdbc);
+        var ledgerStore = new com.essenza.draco.modules.marketplace.infrastructure.outbound.adapter.SellerLedgerJdbcStore(jdbc);
         consignment = MpTestServices.consignments(new ConsignmentJdbcStore(jdbc), () -> actor, clock, ledgerStore);
         accounts = MpTestServices.sellerAccounts(new SellerJdbcStore(jdbc),
-                ledgerStore, new com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.CommissionJdbcStore(jdbc),
-                new com.essenza.draco.modules.marketplace.infrastructure.outbound.jdbc.AssignmentJdbcStore(jdbc), () -> actor, clock,
+                ledgerStore, new com.essenza.draco.modules.marketplace.infrastructure.outbound.adapter.CommissionJdbcStore(jdbc),
+                new com.essenza.draco.modules.marketplace.infrastructure.outbound.adapter.AssignmentJdbcStore(jdbc), () -> actor, clock,
                 consignment.unitDays);
         SkuPricing pricing = (productId, skuId) -> jdbc.query(
                 "SELECT id_sku, product_id, code, name, price FROM product_skus WHERE id_sku = :id",
@@ -280,10 +280,10 @@ class ConsignmentFlowIT {
         stock.commitOrder(o[0]);
         var account = accounts.statement.statement(vendor, null);
         assertThat(account.balance()).isEqualByComparingTo("-95000"); // la tienda le debe al vendedor
-        var tooMuch = new com.essenza.draco.modules.marketplace.application.dto.BillingDtos.SellerPaymentRequest(
+        var tooMuch = new com.essenza.draco.modules.marketplace.domain.dto.BillingDtos.SellerPaymentRequest(
                 new BigDecimal("100000"), null, "TRF-1", null, "settle-key-1");
         assertThatThrownBy(() -> accounts.settlements.registerSettlement(vendor, tooMuch)).hasMessageContaining("no se puede liquidar más");
-        var settled = accounts.settlements.registerSettlement(vendor, new com.essenza.draco.modules.marketplace.application.dto.BillingDtos
+        var settled = accounts.settlements.registerSettlement(vendor, new com.essenza.draco.modules.marketplace.domain.dto.BillingDtos
                 .SellerPaymentRequest(new BigDecimal("95000"), null, "TRF-1", "Liquidación noviembre", "settle-key-2"));
         assertThat(settled.balance()).isEqualByComparingTo("0");
         assertThat(ledger("SETTLEMENT")).isEqualByComparingTo("95000");

@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSetupDtos.ConnectionTestDto;
-import com.essenza.draco.modules.sales.application.dto.storefront.StorefrontSetupDtos.SetupDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSetupDtos.ConnectionTestDto;
+import com.essenza.draco.modules.sales.domain.dto.storefront.StorefrontSetupDtos.SetupDto;
 import com.essenza.draco.modules.sales.application.input.storefront.GetStorefrontSetupUseCase;
 import com.essenza.draco.modules.sales.application.input.storefront.TestStorefrontGatewayUseCase;
 

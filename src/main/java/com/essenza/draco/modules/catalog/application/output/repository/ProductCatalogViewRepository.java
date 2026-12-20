@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.catalog.application.output.repository;
 
-import com.essenza.draco.modules.catalog.application.dto.product.ProductImageDto;
-import com.essenza.draco.modules.catalog.application.dto.product.ProductSkuDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductImageDto;
+import com.essenza.draco.modules.catalog.domain.dto.product.ProductSkuDto;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;

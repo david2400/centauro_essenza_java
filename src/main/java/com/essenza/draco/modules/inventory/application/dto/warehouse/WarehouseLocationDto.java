@@ -1,5 +1,1 @@
-package com.essenza.draco.modules.inventory.application.dto.warehouse;
-
-public record WarehouseLocationDto(Long id, Long warehouseId, String code, String zone, String aisle, String rack,
-                                   String level, String locationType, Integer capacityUnits, boolean active) {
-}
+// moved to com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseLocationDto — DTO relocated to domain layer

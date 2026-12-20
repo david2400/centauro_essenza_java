@@ -6,8 +6,8 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.ProductTemplateDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.SaveProductTemplateDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.ProductTemplateDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.SaveProductTemplateDto;
 import com.essenza.draco.modules.catalog.application.input.attribute.CreateProductTemplateUseCase;
 import com.essenza.draco.modules.catalog.application.input.attribute.DeleteProductTemplateUseCase;
 import com.essenza.draco.modules.catalog.application.input.attribute.FindProductTemplateByIdUseCase;

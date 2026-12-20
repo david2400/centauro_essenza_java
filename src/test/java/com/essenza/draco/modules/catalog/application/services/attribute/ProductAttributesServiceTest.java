@@ -16,9 +16,9 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.SaveProductAttributesDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.VariantAttributesDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.VariantOptionDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.SaveProductAttributesDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.VariantAttributesDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.VariantOptionDto;
 import com.essenza.draco.modules.catalog.application.output.repository.ProductAttributesStore.ProductHeader;
 import com.essenza.draco.modules.catalog.application.output.repository.ProductAttributesStore.VariantSku;
 import com.essenza.draco.modules.catalog.domain.model.attribute.Attribute;

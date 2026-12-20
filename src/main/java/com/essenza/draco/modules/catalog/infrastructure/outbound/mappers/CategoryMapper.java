@@ -1,9 +1,9 @@
 package com.essenza.draco.modules.catalog.infrastructure.outbound.mappers;
 
-import com.essenza.draco.modules.catalog.application.dto.category.CategoryDto;
-import com.essenza.draco.modules.catalog.application.dto.category.CreateCategoryDto;
-import com.essenza.draco.modules.catalog.application.dto.category.UpdateCategoryDto;
-import com.essenza.draco.modules.catalog.infrastructure.outbound.persistence.mysql.shop.CategoryEntity;
+import com.essenza.draco.modules.catalog.domain.dto.category.CategoryDto;
+import com.essenza.draco.modules.catalog.domain.dto.category.CreateCategoryDto;
+import com.essenza.draco.modules.catalog.domain.dto.category.UpdateCategoryDto;
+import com.essenza.draco.modules.catalog.infrastructure.outbound.persistence.mysql.entity.CategoryEntity;
 import org.mapstruct.*;
 
 import java.util.List;

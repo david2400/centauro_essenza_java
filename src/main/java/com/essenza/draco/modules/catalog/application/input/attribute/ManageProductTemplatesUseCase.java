@@ -3,8 +3,8 @@ package com.essenza.draco.modules.catalog.application.input.attribute;
 import java.util.List;
 import java.util.Optional;
 
-import com.essenza.draco.modules.catalog.application.dto.attribute.ProductTemplateDto;
-import com.essenza.draco.modules.catalog.application.dto.attribute.SaveProductTemplateDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.ProductTemplateDto;
+import com.essenza.draco.modules.catalog.domain.dto.attribute.SaveProductTemplateDto;
 
 /** Alta, edición, consulta y borrado de plantillas de producto. */
 public interface ManageProductTemplatesUseCase {

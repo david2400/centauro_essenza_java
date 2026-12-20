@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.shipping_logistics.product_distribution.application.services.delivery_estimate;
 
-import com.essenza.draco.modules.shipping_logistics.product_distribution.application.dto.delivery_estimate.DeliveryEstimateDto;
+import com.essenza.draco.modules.shipping_logistics.product_distribution.domain.dto.delivery_estimate.DeliveryEstimateDto;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;

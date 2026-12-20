@@ -5,10 +5,10 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.SetupDto;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.SetupDto;
 import com.essenza.draco.modules.bookings.application.input.panel.FindServiceSetupUseCase;
-import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore;
-import com.essenza.draco.modules.bookings.application.output.ServiceCatalogStore.ServiceProduct;
+import com.essenza.draco.modules.bookings.application.output.repository.ServiceCatalogStore;
+import com.essenza.draco.modules.bookings.application.output.repository.ServiceCatalogStore.ServiceProduct;
 
 /** Agenda del servicio (si no está configurada, valores sugeridos). VENTAS.VER o VENTAS.GESTIONAR. */
 @Service

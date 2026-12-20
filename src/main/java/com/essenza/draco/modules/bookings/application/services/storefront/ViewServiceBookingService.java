@@ -3,7 +3,7 @@ package com.essenza.draco.modules.bookings.application.services.storefront;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.essenza.draco.modules.bookings.application.dto.BookingDtos.ServiceViewDto;
+import com.essenza.draco.modules.bookings.domain.dto.BookingDtos.ServiceViewDto;
 import com.essenza.draco.modules.bookings.application.input.storefront.ViewServiceBookingUseCase;
 import com.essenza.draco.modules.bookings.application.services.storefront.StorefrontBookingSupport.Offered;
 import com.essenza.draco.shared.common.sales.StorefrontCheckout;

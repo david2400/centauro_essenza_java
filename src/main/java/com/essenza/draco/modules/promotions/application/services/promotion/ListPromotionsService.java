@@ -2,7 +2,7 @@ package com.essenza.draco.modules.promotions.application.services.promotion;
 
 import java.util.List;
 
-import com.essenza.draco.modules.promotions.application.dto.promotion.PromotionDtos.PromotionDto;
+import com.essenza.draco.modules.promotions.domain.dto.promotion.PromotionDtos.PromotionDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

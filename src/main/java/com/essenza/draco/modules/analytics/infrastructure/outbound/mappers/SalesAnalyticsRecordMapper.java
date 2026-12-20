@@ -1,9 +1,9 @@
 package com.essenza.draco.modules.analytics.infrastructure.outbound.mappers;
 
-import com.essenza.draco.modules.analytics.application.dto.sales_analytics.CreateSalesAnalyticsRecordDto;
-import com.essenza.draco.modules.analytics.application.dto.sales_analytics.SalesAnalyticsRecordDto;
-import com.essenza.draco.modules.analytics.application.dto.sales_analytics.UpdateSalesAnalyticsRecordDto;
-import com.essenza.draco.modules.analytics.infrastructure.outbound.persistence.mysql.SalesAnalyticsRecordEntity;
+import com.essenza.draco.modules.analytics.domain.dto.sales_analytics.CreateSalesAnalyticsRecordDto;
+import com.essenza.draco.modules.analytics.domain.dto.sales_analytics.SalesAnalyticsRecordDto;
+import com.essenza.draco.modules.analytics.domain.dto.sales_analytics.UpdateSalesAnalyticsRecordDto;
+import com.essenza.draco.modules.analytics.infrastructure.outbound.persistence.mysql.entity.SalesAnalyticsRecordEntity;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

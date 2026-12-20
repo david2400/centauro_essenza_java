@@ -3,7 +3,7 @@ package com.essenza.draco.modules.devolution.application.services.flow;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.essenza.draco.modules.devolution.application.dto.order_devolution_detail.OrderDevolutionDetailDto;
+import com.essenza.draco.modules.devolution.domain.dto.order_devolution_detail.OrderDevolutionDetailDto;
 import com.essenza.draco.modules.devolution.application.input.flow.AddReturnLineUseCase;
 import com.essenza.draco.modules.devolution.domain.model.ReturnCase;
 
