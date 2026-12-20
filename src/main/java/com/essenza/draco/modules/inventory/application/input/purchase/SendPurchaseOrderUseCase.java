@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.inventory.application.input.purchase;
 
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OrderDetailDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.StatusRequest;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OrderDetailDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.StatusRequest;
 
 public interface SendPurchaseOrderUseCase {
     OrderDetailDto send(long id, StatusRequest request);

@@ -1,11 +1,11 @@
 package com.essenza.draco.modules.inventory.infrastructure.inbound.rest;
 
-import com.essenza.draco.modules.inventory.application.dto.supplier.ChangeSupplierStatusDto;
-import com.essenza.draco.modules.inventory.application.dto.supplier.SaveSupplierDto;
-import com.essenza.draco.modules.inventory.application.dto.supplier.SaveSupplierProductDto;
-import com.essenza.draco.modules.inventory.application.dto.supplier.SupplierDto;
-import com.essenza.draco.modules.inventory.application.dto.supplier.SupplierProductDto;
-import com.essenza.draco.modules.inventory.application.dto.supplier.SupplierStatsDto;
+import com.essenza.draco.modules.inventory.domain.dto.supplier.ChangeSupplierStatusDto;
+import com.essenza.draco.modules.inventory.domain.dto.supplier.SaveSupplierDto;
+import com.essenza.draco.modules.inventory.domain.dto.supplier.SaveSupplierProductDto;
+import com.essenza.draco.modules.inventory.domain.dto.supplier.SupplierDto;
+import com.essenza.draco.modules.inventory.domain.dto.supplier.SupplierProductDto;
+import com.essenza.draco.modules.inventory.domain.dto.supplier.SupplierStatsDto;
 import com.essenza.draco.modules.inventory.application.input.supplier.BulkDeleteSuppliersUseCase;
 import com.essenza.draco.modules.inventory.application.input.supplier.ChangeSupplierStatusUseCase;
 import com.essenza.draco.modules.inventory.application.input.supplier.CreateSupplierUseCase;

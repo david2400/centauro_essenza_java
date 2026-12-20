@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.inventory.application.services.purchase;
 
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OrderDetailDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OrderDetailDto;
 import com.essenza.draco.modules.inventory.application.input.purchase.FindPurchaseOrderByIdUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.inventory.application.input.warehouse;
 
-import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseMovementDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseMovementDto;
 
 import java.util.List;
 

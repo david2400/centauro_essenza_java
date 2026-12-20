@@ -25,15 +25,15 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
 
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.EventDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.LineDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OptionDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OrderSummaryDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.ReceiptDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.ReceiptLineDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.StatsDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.SupplierOptionDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.SupplierProductDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.EventDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.LineDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OptionDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OrderSummaryDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.ReceiptDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.ReceiptLineDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.StatsDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.SupplierOptionDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.SupplierProductDto;
 import com.essenza.draco.modules.inventory.application.output.repository.PurchaseOrderStore;
 
 /** Órdenes de compra en MySQL (JDBC, misma transacción que JPA). Se filtran por la empresa del token. */

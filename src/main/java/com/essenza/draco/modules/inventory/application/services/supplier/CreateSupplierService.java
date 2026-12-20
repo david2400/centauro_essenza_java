@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.inventory.application.services.supplier;
 
-import com.essenza.draco.modules.inventory.application.dto.supplier.SaveSupplierDto;
-import com.essenza.draco.modules.inventory.application.dto.supplier.SupplierDto;
+import com.essenza.draco.modules.inventory.domain.dto.supplier.SaveSupplierDto;
+import com.essenza.draco.modules.inventory.domain.dto.supplier.SupplierDto;
 import com.essenza.draco.modules.inventory.application.input.supplier.CreateSupplierUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.SupplierRepository;
 import com.essenza.draco.modules.inventory.domain.model.supplier.Supplier;

@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.inventory.application.input.purchase;
 
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OrderSummaryDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OrderSummaryDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

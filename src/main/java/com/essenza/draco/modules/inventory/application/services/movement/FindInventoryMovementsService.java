@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.inventory.application.services.movement;
 
-import com.essenza.draco.modules.inventory.application.dto.InventoryMovementDto;
+import com.essenza.draco.modules.inventory.domain.dto.InventoryMovementDto;
 import com.essenza.draco.modules.inventory.application.input.movement.FindInventoryMovementsUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.InventoryMovementRepository;
 import lombok.RequiredArgsConstructor;

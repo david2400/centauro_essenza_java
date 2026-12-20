@@ -11,14 +11,14 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.EventDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.LineDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OptionDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OrderSummaryDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.ReceiptDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.StatsDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.SupplierOptionDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.SupplierProductDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.EventDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.LineDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OptionDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OrderSummaryDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.ReceiptDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.StatsDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.SupplierOptionDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.SupplierProductDto;
 import com.essenza.draco.modules.inventory.domain.model.purchase.ReorderPolicy;
 
 /** Órdenes de compra, sus líneas, recepciones e historial (JDBC, misma transacción que JPA). */

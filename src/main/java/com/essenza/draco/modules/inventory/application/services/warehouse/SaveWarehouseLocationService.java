@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.inventory.application.services.warehouse;
 
-import com.essenza.draco.modules.inventory.application.dto.warehouse.SaveLocationDto;
-import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseLocationDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.SaveLocationDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseLocationDto;
 import com.essenza.draco.modules.inventory.application.input.warehouse.SaveWarehouseLocationUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.WarehouseLocationRepository;
 import com.essenza.draco.modules.inventory.domain.model.warehouse.LocationType;

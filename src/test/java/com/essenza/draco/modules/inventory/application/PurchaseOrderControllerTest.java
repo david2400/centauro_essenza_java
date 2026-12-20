@@ -8,7 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.math.BigDecimal;
 import java.util.*;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.*;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.*;
 import com.essenza.draco.modules.inventory.application.input.purchase.*;
 import com.essenza.draco.modules.inventory.infrastructure.inbound.rest.PurchaseOrderController;
 import org.junit.jupiter.api.BeforeEach;

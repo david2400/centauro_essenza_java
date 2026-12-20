@@ -1,8 +1,8 @@
 package com.essenza.draco.modules.inventory.application.services.warehouse;
 
-import com.essenza.draco.modules.inventory.application.dto.SkuRef;
-import com.essenza.draco.modules.inventory.application.dto.warehouse.UpdateMinThresholdDto;
-import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseStockDto;
+import com.essenza.draco.modules.inventory.domain.dto.SkuRef;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.UpdateMinThresholdDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseStockDto;
 import com.essenza.draco.modules.inventory.application.input.warehouse.UpdateWarehouseMinUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.SkuCatalogPort;
 import com.essenza.draco.modules.inventory.application.output.repository.StockItemRepository;

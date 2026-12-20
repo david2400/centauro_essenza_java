@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.inventory.application.services.supplier;
 
-import com.essenza.draco.modules.inventory.application.dto.supplier.SupplierDto;
+import com.essenza.draco.modules.inventory.domain.dto.supplier.SupplierDto;
 import com.essenza.draco.modules.inventory.application.input.supplier.SearchSuppliersUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.SupplierFilter;
 import com.essenza.draco.modules.inventory.application.output.repository.SupplierRepository;

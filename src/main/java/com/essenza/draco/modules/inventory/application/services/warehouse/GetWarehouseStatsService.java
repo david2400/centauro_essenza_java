@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.inventory.application.services.warehouse;
 
-import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseStatsDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseStatsDto;
 import com.essenza.draco.modules.inventory.application.input.warehouse.GetWarehouseStatsUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.WarehouseFilter;
 import com.essenza.draco.modules.inventory.application.output.repository.WarehouseInsights;

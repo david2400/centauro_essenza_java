@@ -7,7 +7,7 @@ import static org.mockito.Mockito.*;
 import java.math.BigDecimal;
 import java.time.*;
 import java.util.*;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.*;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.*;
 import com.essenza.draco.modules.inventory.application.input.purchase.*;
 import com.essenza.draco.modules.inventory.application.output.repository.PurchaseOrderStore;
 import com.essenza.draco.modules.inventory.application.output.repository.PurchaseOrderStore.OrderRow;

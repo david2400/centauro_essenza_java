@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.inventory.application.services.warehouse;
 
-import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseLocationDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseLocationDto;
 import com.essenza.draco.modules.inventory.domain.model.warehouse.WarehouseLocation;
 
 /** Armado del DTO de las ubicaciones internas de una bodega. */

@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.inventory.application.services.movement;
 
-import com.essenza.draco.modules.inventory.application.dto.InventoryMovementDto;
-import com.essenza.draco.modules.inventory.application.dto.SkuRef;
+import com.essenza.draco.modules.inventory.domain.dto.InventoryMovementDto;
+import com.essenza.draco.modules.inventory.domain.dto.SkuRef;
 import com.essenza.draco.modules.inventory.application.input.movement.RegisterEntryUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

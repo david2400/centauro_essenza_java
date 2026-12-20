@@ -6,16 +6,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OptionDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OrderDetailDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OrderSummaryDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.ReceiveRequest;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.SaveOrderRequest;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.StatsDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.StatusRequest;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.SupplierOptionDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.SupplierProductDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.SuggestionsDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OptionDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OrderDetailDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OrderSummaryDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.ReceiveRequest;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.SaveOrderRequest;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.StatsDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.StatusRequest;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.SupplierOptionDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.SupplierProductDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.SuggestionsDto;
 import com.essenza.draco.modules.inventory.application.input.purchase.*;
 
 /**

@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.inventory.application.services.stock;
 
-import com.essenza.draco.modules.inventory.application.dto.StockItemDto;
+import com.essenza.draco.modules.inventory.domain.dto.StockItemDto;
 import com.essenza.draco.modules.inventory.application.input.stock.FindStockUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.StockItemRepository;
 import java.util.List;

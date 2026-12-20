@@ -6,7 +6,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
-import com.essenza.draco.modules.inventory.application.dto.InventoryMovementDto;
+import com.essenza.draco.modules.inventory.domain.dto.InventoryMovementDto;
 import com.essenza.draco.modules.inventory.application.output.repository.InventoryMovementRepository;
 import com.essenza.draco.modules.inventory.domain.model.StockReservation;
 

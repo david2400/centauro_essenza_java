@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.inventory.application.services.purchase;
 
 import java.util.List;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.SupplierOptionDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.SupplierOptionDto;
 import com.essenza.draco.modules.inventory.application.input.purchase.FindPurchaseSuppliersUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.PurchaseOrderStore;
 import lombok.RequiredArgsConstructor;

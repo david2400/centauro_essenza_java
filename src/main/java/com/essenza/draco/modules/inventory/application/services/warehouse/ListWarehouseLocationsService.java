@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.inventory.application.services.warehouse;
 
-import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseLocationDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseLocationDto;
 import com.essenza.draco.modules.inventory.application.input.warehouse.ListWarehouseLocationsUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.WarehouseLocationRepository;
 import org.springframework.stereotype.Service;

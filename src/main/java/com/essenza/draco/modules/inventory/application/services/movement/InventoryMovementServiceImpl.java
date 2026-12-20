@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.inventory.application.services.movement;
 
-import com.essenza.draco.modules.inventory.application.dto.InventoryMovementDto;
-import com.essenza.draco.modules.inventory.application.dto.StockItemDto;
+import com.essenza.draco.modules.inventory.domain.dto.InventoryMovementDto;
+import com.essenza.draco.modules.inventory.domain.dto.StockItemDto;
 import com.essenza.draco.modules.inventory.application.input.movement.FindInventoryMovementsUseCase;
 import com.essenza.draco.modules.inventory.application.input.movement.ReceiveInitialStockUseCase;
 import com.essenza.draco.modules.inventory.application.input.movement.RegisterEntryUseCase;

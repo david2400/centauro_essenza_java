@@ -3,8 +3,8 @@ package com.essenza.draco.modules.inventory.application.services.purchase;
 import static com.essenza.draco.modules.inventory.application.services.purchase.PurchaseOrderSupport.*;
 
 import java.time.Instant;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OrderDetailDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.SaveOrderRequest;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OrderDetailDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.SaveOrderRequest;
 import com.essenza.draco.modules.inventory.application.input.purchase.UpdatePurchaseOrderUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.PurchaseOrderStore;
 import com.essenza.draco.modules.inventory.domain.model.purchase.PurchaseOrderRules;

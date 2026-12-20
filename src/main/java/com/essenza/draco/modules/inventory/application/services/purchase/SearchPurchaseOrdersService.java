@@ -2,7 +2,7 @@ package com.essenza.draco.modules.inventory.application.services.purchase;
 
 import java.time.LocalDate;
 import java.util.Locale;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OrderSummaryDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OrderSummaryDto;
 import com.essenza.draco.modules.inventory.application.input.purchase.SearchPurchaseOrdersUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.PurchaseOrderStore;
 import com.essenza.draco.modules.inventory.domain.model.purchase.PurchaseOrderRules.PurchaseRuleViolation;

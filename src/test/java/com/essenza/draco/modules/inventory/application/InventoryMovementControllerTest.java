@@ -10,7 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.essenza.draco.modules.inventory.application.dto.InventoryMovementDto;
+import com.essenza.draco.modules.inventory.domain.dto.InventoryMovementDto;
 import com.essenza.draco.modules.inventory.application.input.movement.FindInventoryMovementsUseCase;
 import com.essenza.draco.modules.inventory.application.input.movement.RegisterEntryUseCase;
 import com.essenza.draco.modules.inventory.application.input.movement.RegisterExitUseCase;

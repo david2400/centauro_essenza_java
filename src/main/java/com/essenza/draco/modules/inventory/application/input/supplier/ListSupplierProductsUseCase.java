@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.inventory.application.input.supplier;
 
-import com.essenza.draco.modules.inventory.application.dto.supplier.SupplierProductDto;
+import com.essenza.draco.modules.inventory.domain.dto.supplier.SupplierProductDto;
 
 import java.util.List;
 

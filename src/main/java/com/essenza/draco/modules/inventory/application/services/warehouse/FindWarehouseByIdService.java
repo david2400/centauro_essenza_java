@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.inventory.application.services.warehouse;
 
-import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseDto;
 import com.essenza.draco.modules.inventory.application.input.warehouse.FindWarehouseByIdUseCase;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

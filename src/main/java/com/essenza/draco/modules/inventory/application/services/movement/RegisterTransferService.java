@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.inventory.application.services.movement;
 
-import com.essenza.draco.modules.inventory.application.dto.InventoryMovementDto;
-import com.essenza.draco.modules.inventory.application.dto.SkuRef;
+import com.essenza.draco.modules.inventory.domain.dto.InventoryMovementDto;
+import com.essenza.draco.modules.inventory.domain.dto.SkuRef;
 import com.essenza.draco.modules.inventory.application.input.movement.RegisterTransferUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.StockItemRepository;
 import com.essenza.draco.modules.inventory.domain.model.StockItem;

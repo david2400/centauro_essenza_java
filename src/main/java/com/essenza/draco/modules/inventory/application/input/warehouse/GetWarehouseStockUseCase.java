@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.inventory.application.input.warehouse;
 
-import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseStockDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseStockDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

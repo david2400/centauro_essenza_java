@@ -1,14 +1,14 @@
 package com.essenza.draco.modules.inventory.infrastructure.inbound.rest;
 
-import com.essenza.draco.modules.inventory.application.dto.warehouse.SaveLocationDto;
-import com.essenza.draco.modules.inventory.application.dto.warehouse.SaveWarehouseDto;
-import com.essenza.draco.modules.inventory.application.dto.warehouse.UpdateMinThresholdDto;
-import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseDto;
-import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseLinksDto;
-import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseLocationDto;
-import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseMovementDto;
-import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseStatsDto;
-import com.essenza.draco.modules.inventory.application.dto.warehouse.WarehouseStockDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.SaveLocationDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.SaveWarehouseDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.UpdateMinThresholdDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseLinksDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseLocationDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseMovementDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseStatsDto;
+import com.essenza.draco.modules.inventory.domain.dto.warehouse.WarehouseStockDto;
 import com.essenza.draco.modules.inventory.application.input.warehouse.ChangeWarehouseStatusUseCase;
 import com.essenza.draco.modules.inventory.application.input.warehouse.CreateWarehouseUseCase;
 import com.essenza.draco.modules.inventory.application.input.warehouse.DeleteWarehouseUseCase;

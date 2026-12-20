@@ -2,8 +2,8 @@ package com.essenza.draco.modules.inventory.application.services.purchase;
 
 import static com.essenza.draco.modules.inventory.application.services.purchase.PurchaseOrderSupport.*;
 
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OrderDetailDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.StatusRequest;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OrderDetailDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.StatusRequest;
 import com.essenza.draco.modules.inventory.application.input.purchase.CancelPurchaseOrderUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.PurchaseOrderStore;
 import com.essenza.draco.modules.inventory.domain.model.purchase.PurchaseOrderRules;

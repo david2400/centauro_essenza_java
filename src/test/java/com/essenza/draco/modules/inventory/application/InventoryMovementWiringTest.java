@@ -7,8 +7,8 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.essenza.draco.modules.inventory.application.dto.InventoryMovementDto;
-import com.essenza.draco.modules.inventory.application.dto.SkuRef;
+import com.essenza.draco.modules.inventory.domain.dto.InventoryMovementDto;
+import com.essenza.draco.modules.inventory.domain.dto.SkuRef;
 import com.essenza.draco.modules.inventory.application.input.movement.FindInventoryMovementsUseCase;
 import com.essenza.draco.modules.inventory.application.input.movement.ReceiveInitialStockUseCase;
 import com.essenza.draco.modules.inventory.application.input.movement.RegisterEntryUseCase;

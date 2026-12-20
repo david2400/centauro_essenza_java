@@ -1,7 +1,7 @@
 package com.essenza.draco.modules.inventory.application.services.purchase;
 
 import java.time.LocalDate;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.StatsDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.StatsDto;
 import com.essenza.draco.modules.inventory.application.input.purchase.GetPurchaseOrderStatsUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.PurchaseOrderStore;
 import lombok.RequiredArgsConstructor;

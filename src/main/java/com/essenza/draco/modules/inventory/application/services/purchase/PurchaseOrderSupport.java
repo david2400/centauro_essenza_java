@@ -12,12 +12,12 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.LineRequest;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OrderDetailDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.OrderSummaryDto;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.SaveOrderRequest;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.StatusRequest;
-import com.essenza.draco.modules.inventory.application.dto.purchase.PurchaseOrderDtos.SupplierProductDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.LineRequest;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OrderDetailDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.OrderSummaryDto;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.SaveOrderRequest;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.StatusRequest;
+import com.essenza.draco.modules.inventory.domain.dto.purchase.PurchaseOrderDtos.SupplierProductDto;
 import com.essenza.draco.modules.inventory.application.output.repository.PurchaseOrderStore;
 import com.essenza.draco.modules.inventory.application.output.repository.PurchaseOrderStore.NewLine;
 import com.essenza.draco.modules.inventory.application.output.repository.PurchaseOrderStore.OrderRow;

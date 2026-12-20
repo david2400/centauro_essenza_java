@@ -1,6 +1,6 @@
 package com.essenza.draco.modules.inventory.application.services.supplier;
 
-import com.essenza.draco.modules.inventory.application.dto.supplier.SupplierStatsDto;
+import com.essenza.draco.modules.inventory.domain.dto.supplier.SupplierStatsDto;
 import com.essenza.draco.modules.inventory.application.input.supplier.SupplierStatsUseCase;
 import com.essenza.draco.modules.inventory.application.output.repository.SupplierRepository;
 import org.springframework.stereotype.Service;
